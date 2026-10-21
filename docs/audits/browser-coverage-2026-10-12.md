@@ -5,7 +5,7 @@ partial-source merges, replacement confirmation, import review, localized
 errors, and persisted store migrations. In particular,
 `tests/components/game-account/imports/account-import.test.tsx` owns component
 interactions and `tests/providers/scanner/formats/scanner-import.test.ts` owns
-format validation. Audited GOODScanner experimental v2 and achievement v3
+format validation. Audited GGScanner experimental v2 and achievement v3
 byte fixtures remain independent producer evidence. Do not duplicate those
 cases in slower browser tests.
 
@@ -26,7 +26,7 @@ desktop and mobile widths:
   its lazy catalog/engine imports as well as the route bundle.
 
 The v4 browser fixture is the existing `tests/fixtures/scanner/hsr-scanner-v4.json`,
-not a claimed GGScanner-generated export. GOODScanner's read-only
+not a claimed GGScanner-generated export. GGScanner's read-only
 `experimental/hsr/src/scanner_export.rs` confirms the same HSR-Scanner v4
 discriminator; its independent provider-level fixture coverage remains in the
 fast suite. No scanner repository files are changed.

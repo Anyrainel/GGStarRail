@@ -45,7 +45,7 @@ and error recovery are localized in English and Simplified Chinese.
   scoring profile, including legal aggregate two-plus-two allocation.
 - Triage emits only `keep`, `review`, or `salvage-review`. Locked, equipped,
   and unknown-state pieces are protected or held for review. The optional
-  GOODScanner manager file contains review instructions, not an in-game
+  GGScanner manager file contains review instructions, not an in-game
   mutation claim.
 
 ## Local data boundary

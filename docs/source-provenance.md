@@ -33,7 +33,7 @@ npm run data:sync -- --source D:/verified/hsr-reference/v1
 `npm run data:check` verifies the ignored generated output used by the current
 build. The full `npm run check` stack includes `data:check`.
 
-## GOODScanner achievement import boundary
+## GGScanner achievement import boundary
 
 Production achievement captures use `schema: "goodscanner.hsr"` with
 `schemaVersion: 3`. The optional top-level `achievements` member has its own

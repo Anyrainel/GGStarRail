@@ -128,9 +128,9 @@ Contract evidence:
 
 ## Scanner files and manager instructions
 
-Current GOODScanner capture and screenshot exports follow `docs/HSR_EXPORT.md`
-at GOODScanner revision `4e4bc88`: HSR-Scanner format v4, `source: "HSR-Scanner"`,
-`build: "v1.2.0"`, and a `generator` object identifying GOODScanner. Both use
+Current GGScanner capture and screenshot exports follow `docs/HSR_EXPORT.md`
+at GGScanner revision `4e4bc88`: HSR-Scanner format v4, `source: "HSR-Scanner"`,
+`build: "v1.2.0"`, and a `generator` object retaining the historical `GOODScanner` producer identifier. Both use
 the same adapter as third-party v4 imports. The import receipt records the
 actual generator and capture revision. Synthetic `_uid` values are not stable
 item identities. Explicit section coverage is retained; absent coverage remains

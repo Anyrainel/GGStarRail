@@ -23,7 +23,7 @@ run `npm run data:restore`, `npm run assets:webp`, and `npm run check`.
 `data:website:check` reconstructs the full released/beta catalog and validates
 strict schema 2.0 field shapes, bilingual text, character skills/traces/stat scaling, Light Cone
 superimpositions, Relic properties and affixes, and achievement categories/rewards/
-chains. It also compares GOODCapture's public JSON field values against that
+chains. It also compares GGScanner's public JSON field values against that
 catalog, including bilingual names, equipment ownership keys, and numeric affix
 progression. Matching counts or IDs alone do not pass this check.
 

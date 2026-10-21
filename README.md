@@ -39,7 +39,7 @@ Use your imported account to review equipment and decide what to improve next.
 - Review Relic scores and how well equipped pieces match your build targets.
 - Find promising Relics to level, build slots to target with synthesis, and pieces to review for Variable Dice.
 - Sort Relics into keep, review, and salvage-review groups, with protection for equipped, locked, or uncertain pieces.
-- Preview and export lock and discard-mark instructions for the GOODScanner manager.
+- Preview and export lock and discard-mark instructions for the GGScanner manager.
 
 ### Builds
 
@@ -70,7 +70,7 @@ Browse game data without opening another reference site.
 
 ## Import And Data Notes
 
-- Supported files include GGStarRail, GOODScanner HSR, Reliquary, HSR-Scanner, Kel, and Fribbels v4 JSON. Review an import before applying it.
+- Supported files include GGStarRail, GGScanner HSR, Reliquary, HSR-Scanner, Kel, and Fribbels v4 JSON. Review an import before applying it.
 - Full inventory workflows require a scanner or capture export that includes your unequipped items.
 - Enka / MiHoMo UID import only includes public showcase Characters and their equipment. Partial imports preserve richer inventory data already imported for the same account.
 - HoYoLAB / Miyoushe import is also available for roster and equipped-gear data. It requires a user-provided cookie; authenticated imports have not yet been verified end to end. Any account verification must be completed in the official app or site.

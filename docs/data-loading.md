@@ -53,7 +53,7 @@ requests for game assets read the actual published files, while unexpected
 network requests remain blocked.
 
 
-## GOODCapture game data
+## GGScanner game data
 
 `/good/hsr_scanner_data.json` (formatVersion 2) is the shared inventory endpoint
 for the Windows companion's OCR scanner, packet capture and manager. It contains
