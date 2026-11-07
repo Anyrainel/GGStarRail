@@ -490,6 +490,56 @@ describe("Account import and demo workflows", () => {
     expect(screen.getByLabelText("Device fingerprint")).toHaveValue("");
   });
 
+  it("reviews CN credentials without device fields and still requires them for Global", async () => {
+    const account = makeAccountSnapshot();
+    let requests = 0;
+    const user = userEvent.setup();
+    render(
+      <I18nProvider>
+        <AccountImportPanel
+          hoYoLabImporter={async (input) => {
+            requests++;
+            expect(input.region).toBe("cn");
+            await input.auth.consumeOnce(async ({ device }) => {
+              expect(device).toBeUndefined();
+            });
+            return { account, warnings: [] };
+          }}
+        />
+      </I18nProvider>
+    );
+    await user.click(screen.getByRole("button", { name: /credential import/ }));
+    await user.selectOptions(screen.getByLabelText("Account service"), "cn");
+    expect(screen.queryByLabelText("Device ID")).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("Device fingerprint")
+    ).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("Star Rail UID"), "100000001");
+    await user.type(
+      screen.getByLabelText("Cookie header"),
+      "ltoken_v2=one-use-value"
+    );
+    const submit = screen.getByRole("button", {
+      name: "Review equipped account data",
+    });
+    expect(submit).toBeEnabled();
+    await user.click(submit);
+    expect(await screen.findByText("Review before import")).toBeInTheDocument();
+    expect(requests).toBe(1);
+    await user.click(screen.getByRole("button", { name: /Cancel/ }));
+    expect(screen.getByLabelText("Cookie header")).toHaveValue("");
+    await user.selectOptions(screen.getByLabelText("Account service"), "os");
+    await user.type(
+      screen.getByLabelText("Cookie header"),
+      "ltoken_v2=another-use"
+    );
+    expect(screen.getByLabelText("Device ID")).toHaveValue("");
+    expect(screen.getByLabelText("Device fingerprint")).toHaveValue("");
+    expect(
+      screen.getByRole("button", { name: "Review equipped account data" })
+    ).toBeDisabled();
+  });
+
   it("does not offer synthetic accounts or mutate an existing snapshot", () => {
     const existing = makeAccountSnapshot();
     useWorkspaceStore.getState().replaceAccount(existing);

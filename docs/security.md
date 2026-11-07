@@ -20,7 +20,9 @@ for storage/logging calls, and use synthetic one-use material to verify that
 failures and serialization do not disclose it.
 
 Global and CN HoYoLAB contracts use separate routes, hosts, fingerprints, and
-DS1 configuration. Requests and responses are never logged, Worker responses
+DS1 configuration. Device identity is required and forwarded for Global only;
+CN's ordinary web request uses Cookie credentials without app device headers.
+Requests and responses are never logged, Worker responses
 are `no-store`, upstream bodies are not echoed on failure, and failed imports
 do not mutate the workspace. Authenticated success remains explicitly
 unverified without a user-authorized live credential test.

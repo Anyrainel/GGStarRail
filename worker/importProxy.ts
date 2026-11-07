@@ -5,7 +5,7 @@ export interface ImportProxyEnv {
   /**
    * Exact deployed Battle Chronicle hash approved for the current CN bundle.
    * The first-party bundle derives x-rpc-page as
-   * `v4.5.0_${window.location.hash.replace(/(\?.*|\/\?.*|\/$)/, "")}`.
+   * `v4.6.0_${window.location.hash.replace(/(\?.*|\/\?.*|\/$)/, "")}`.
    */
   HOYOLAB_CN_PAGE_HASH?: string;
 }
@@ -38,7 +38,7 @@ interface HoYoLabDeviceIdentity {
 interface HoYoLabRequestBody {
   uid: string;
   cookie: string;
-  device: HoYoLabDeviceIdentity;
+  device?: HoYoLabDeviceIdentity;
 }
 
 const ENKA_URL = "https://enka.network/api/hsr/uid";
@@ -61,9 +61,8 @@ const HOYOLAB_FINGERPRINTS = {
   cn: {
     appVersion: "2.3.0",
     clientType: "5",
-    platform: "4",
     salt: "h8w582wxwgqvahcdkpvdhbh2w9casgfl",
-    toolVersion: "v4.5.0",
+    toolVersion: "v4.6.0",
   },
 } as const;
 
@@ -199,18 +198,26 @@ function parseHoYoLabBody(
 ): HoYoLabRequestBody | null {
   if (
     !isRecord(value) ||
-    !hasExactKeys(value, ["uid", "credentials", "device"]) ||
+    !hasExactKeys(
+      value,
+      region === "cn" && !("device" in value)
+        ? ["uid", "credentials"]
+        : ["uid", "credentials", "device"]
+    ) ||
     !isUid(value.uid) ||
-    !regionMatchesUid(region, value.uid) ||
-    !isRecord(value.device) ||
-    !hasExactKeys(value.device, ["deviceId", "deviceFp"])
+    !regionMatchesUid(region, value.uid)
   ) {
     return null;
   }
   const cookie = parseCredentials(value.credentials);
+  if (!cookie) return null;
+  // The CN web client has no device headers. Ignore those supplied by older
+  // clients rather than forwarding the embedded-app fingerprint to web DS1.
+  if (region === "cn") return { uid: value.uid, cookie };
   const device = value.device;
   if (
-    !cookie ||
+    !isRecord(device) ||
+    !hasExactKeys(device, ["deviceId", "deviceFp"]) ||
     !isSafeMaterial(device.deviceId, 128) ||
     !isSafeMaterial(device.deviceFp, 128)
   ) {
@@ -226,11 +233,14 @@ function parseHoYoLabBody(
   };
 }
 
-function isMissingHoYoLabConfiguration(value: unknown): boolean {
+function isMissingHoYoLabConfiguration(
+  value: unknown,
+  region: HoYoLabRegion
+): boolean {
   if (!isRecord(value)) return false;
   const credentials = value.credentials;
   const device = value.device;
-  if (!isRecord(credentials) || !isRecord(device)) return true;
+  if (!isRecord(credentials)) return true;
   const credentialInput = credentials as HoYoLabCredentialInput;
   const credentialMissing =
     (credentialInput.kind === "raw-cookie" && !credentialInput.rawCookie) ||
@@ -241,10 +251,12 @@ function isMissingHoYoLabConfiguration(value: unknown): boolean {
       credentialInput.kind !== "fields");
   return (
     credentialMissing ||
-    typeof device.deviceId !== "string" ||
-    device.deviceId.length === 0 ||
-    typeof device.deviceFp !== "string" ||
-    device.deviceFp.length === 0
+    (region === "os" &&
+      (!isRecord(device) ||
+        typeof device.deviceId !== "string" ||
+        device.deviceId.length === 0 ||
+        typeof device.deviceFp !== "string" ||
+        device.deviceFp.length === 0))
   );
 }
 
@@ -309,7 +321,8 @@ function preflight(
 }
 
 function secureRandomString(length: number): string {
-  const alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  // The current first-party CN/Global web DS1 helper uses this alphabet.
+  const alphabet = "ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678";
   const randomIndex = (): number => {
     const range = 0x1_0000_0000;
     const limit = range - (range % alphabet.length);
@@ -504,11 +517,12 @@ function hoYoLabHeaders(
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128 Safari/537.36",
     "x-rpc-app_version": fingerprint.appVersion,
     "x-rpc-client_type": fingerprint.clientType,
-    "x-rpc-device_fp": body.device.deviceFp,
-    "x-rpc-device_id": body.device.deviceId,
-    "x-rpc-platform": fingerprint.platform,
   });
   if (region === "os") {
+    if (!body.device) throw new Error("Global HoYoLAB device is missing");
+    headers.set("x-rpc-device_fp", body.device.deviceFp);
+    headers.set("x-rpc-device_id", body.device.deviceId);
+    headers.set("x-rpc-platform", HOYOLAB_FINGERPRINTS.os.platform);
     headers.set("Origin", "https://act.hoyolab.com");
     headers.set("Referer", "https://act.hoyolab.com/");
     headers.set("x-rpc-language", "en-us");
@@ -516,7 +530,6 @@ function hoYoLabHeaders(
     const toolVersion = HOYOLAB_FINGERPRINTS.cn.toolVersion;
     headers.set("Origin", "https://webstatic.mihoyo.com");
     headers.set("Referer", "https://webstatic.mihoyo.com/");
-    headers.set("x-rpc-language", "zh-cn");
     headers.set("x-rpc-page", `${toolVersion}_${cnPage ?? ""}`);
     headers.set("x-rpc-tool_verison", toolVersion);
   }
@@ -598,7 +611,7 @@ async function handleHoYoLab(
   } catch {
     return json({ error: "INVALID_REQUEST" }, 400, origin);
   }
-  if (isMissingHoYoLabConfiguration(parsed)) {
+  if (isMissingHoYoLabConfiguration(parsed, region)) {
     return json({ error: "HOYOLAB_CONFIGURATION_REQUIRED" }, 400, origin);
   }
   const body = parseHoYoLabBody(parsed, region);
@@ -628,6 +641,8 @@ async function handleHoYoLab(
     return json({ error: "HOYOLAB_UPSTREAM_INVALID_RESPONSE" }, 502, origin);
   }
   if (
+    retcode === 5003 ||
+    retcode === 1034 ||
     (region === "os" && (retcode === 10034 || retcode === 10035)) ||
     (region === "cn" && retcode === 10035)
   ) {
@@ -644,8 +659,11 @@ async function handleHoYoLab(
   if (retcode === 10041) {
     return json({ error: "HOYOLAB_RISK_BLOCKED", retcode }, 403, origin);
   }
-  if (retcode === -100 || retcode === -10001 || retcode === 10001) {
+  if (retcode === -100 || retcode === 10001 || retcode === 10103) {
     return json({ error: "HOYOLAB_AUTH_REQUIRED", retcode }, 401, origin);
+  }
+  if (retcode === -110 || retcode === 1028 || retcode === 10101) {
+    return json({ error: "HOYOLAB_RATE_LIMITED", retcode }, 503, origin);
   }
   if (retcode !== 0) {
     return json({ error: "HOYOLAB_UPSTREAM_REJECTED", retcode }, 502, origin);

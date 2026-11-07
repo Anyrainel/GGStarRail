@@ -1035,7 +1035,7 @@ export const messagesZhCn = {
   "imports.credentials.deviceId": "设备 ID",
   "imports.credentials.deviceFp": "设备指纹",
   "imports.credentials.help":
-    "Cookie、设备 ID 和设备指纹仅用于单次请求，不会保存、导出或写入日志。",
+    "所填凭据仅用于单次请求，不会保存、导出或写入日志。",
   "imports.credentials.action": "预览已装备账号数据",
   "imports.error.verification":
     "HoYoLAB 或米游社要求账号验证。请在官方应用或网站完成验证后重试；GGArtifact 无法代办或绕过验证。",
