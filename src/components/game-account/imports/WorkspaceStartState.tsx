@@ -11,6 +11,7 @@ import { Link } from "react-router-dom";
 import {
   AccountImportAction,
   AccountImportDialog,
+  useAccountImportHost,
 } from "@/components/game-account/imports/AccountImportAction";
 import type { AccountImportMethod } from "@/components/game-account/imports/AccountImportPanel";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -42,6 +43,7 @@ const CTA_CLASS = "h-10 gap-2 px-8";
 function ImportMethodTiles() {
   const { t } = useI18n();
   const [method, setMethod] = useState<AccountImportMethod | null>(null);
+  const host = useAccountImportHost();
   return (
     <>
       <div className="mx-auto grid w-full max-w-md grid-cols-1 gap-3 text-left sm:grid-cols-2">
@@ -49,7 +51,7 @@ function ImportMethodTiles() {
           <button
             key={value}
             type="button"
-            onClick={() => setMethod(value)}
+            onClick={() => (host ? host(value) : setMethod(value))}
             className="flex min-w-0 items-center gap-3 rounded-lg border border-border bg-card/50 p-3 text-left text-sm font-medium outline-hidden transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring"
             data-import-method={value}
           >

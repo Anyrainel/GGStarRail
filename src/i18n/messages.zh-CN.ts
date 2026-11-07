@@ -1502,4 +1502,17 @@ export const messagesZhCn = {
   "teamCharacters.superimposition34": "3–4★光锥叠影",
   "teamCharacters.superimposition5": "5★光锥叠影",
   "teamCharacters.unavailable": "即将开放",
+  "continuous.enable": "持续同步背包",
+  "continuous.off": "持续同步已关闭",
+  "continuous.waiting": "等待游戏背包数据…",
+  "continuous.synced": "背包已同步",
+  "continuous.review": "请先确认背包导入，再开始持续同步。",
+  "continuous.unsupported": "当前扫描器不支持持续同步，请更新 GGScanner。",
+  "continuous.disabled":
+    "请在 GGScanner 中启用「持续抓包同步」，然后重启管理器服务。",
+  "continuous.failed": "持续抓包失败，请查看诊断信息并重启扫描器服务。",
+  "continuous.equipment":
+    "同步已暂停：装备身份发生变化。请先导入最新扫描文件并确认，再重新连接。",
+  "continuous.limit":
+    "关闭导入面板后停止同步。部分删除、锁定和装备变更需要重新登录游戏才能捕获。",
 } satisfies Record<MessageKey, string>;

@@ -62,6 +62,30 @@ export class ScannerManagerError extends Error {
   }
 }
 
+const ContinuousSnapshotSchema = z.object({
+  sessionId: z.string().min(1).max(128),
+  revision: z.number().int().nonnegative().safe(),
+  updatedAt: z.number().int().nonnegative().safe(),
+  data: z
+    .object({ source: z.literal("HSR-Scanner"), version: z.literal(4) })
+    .passthrough(),
+});
+export type ContinuousSnapshot = z.infer<typeof ContinuousSnapshotSchema>;
+export class ContinuousCaptureError extends Error {
+  constructor(
+    public readonly code:
+      | "connect"
+      | "unsupported"
+      | "disabled"
+      | "waiting"
+      | "failed"
+      | "response",
+    public readonly details?: string
+  ) {
+    super(code);
+  }
+}
+
 export class ScannerManagerClient {
   private readonly base: string;
   constructor(port: number) {
@@ -106,6 +130,42 @@ export class ScannerManagerClient {
     } catch {
       throw new ScannerManagerError("response");
     }
+  }
+
+  async continuous(signal?: AbortSignal): Promise<ContinuousSnapshot> {
+    let response: Response;
+    try {
+      response = await fetch(`${this.base}/continuous`, {
+        method: "GET",
+        signal,
+        cache: "no-store",
+        credentials: "omit",
+      });
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      throw new ContinuousCaptureError("connect");
+    }
+    if (response.status === 404 || response.status === 405)
+      throw new ContinuousCaptureError("unsupported");
+    const body: unknown = await response.json().catch(() => null);
+    if (!response.ok) {
+      const failure = z
+        .object({ error: z.string(), details: z.string().optional() })
+        .safeParse(body);
+      if (failure.success) {
+        const code = failure.data.error;
+        if (response.status === 409 && code === "continuous_capture_disabled")
+          throw new ContinuousCaptureError("disabled");
+        if (response.status === 503 && code === "continuous_capture_no_data")
+          throw new ContinuousCaptureError("waiting");
+        if (response.status === 503 && code === "continuous_capture_failed")
+          throw new ContinuousCaptureError("failed", failure.data.details);
+      }
+      throw new ContinuousCaptureError("response");
+    }
+    const parsed = ContinuousSnapshotSchema.safeParse(body);
+    if (!parsed.success) throw new ContinuousCaptureError("response");
+    return parsed.data;
   }
 
   async status(signal?: AbortSignal): Promise<ScannerStatus> {

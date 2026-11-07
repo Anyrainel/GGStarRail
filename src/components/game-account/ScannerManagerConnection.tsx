@@ -36,8 +36,12 @@ export function ScannerManagerConnection({
   actionableCount,
   closeAction,
   onRunningChange,
+  onClientChange,
+  connectionOnly = false,
 }: {
   envelope: ManagerInstructionEnvelope | null;
+  onClientChange?: (client: ScannerManagerClient | null) => void;
+  connectionOnly?: boolean;
   onResult?: (
     result: ScannerResult,
     submitted: ManagerInstructionEnvelope
@@ -67,6 +71,10 @@ export function ScannerManagerConnection({
     submitting || status?.phase === "pending" || status?.phase === "running";
   const text = (value: { zh: string; en: string }) =>
     locale === "zh-CN" ? value.zh : value.en;
+
+  useEffect(() => {
+    onClientChange?.(client);
+  }, [client, onClientChange]);
 
   useEffect(() => {
     onRunningChange?.(running);
@@ -317,28 +325,30 @@ export function ScannerManagerConnection({
           )}
         </>
       )}
-      <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
-        {closeAction}
-        {running && status?.jobId ? (
-          <Button type="button" variant="outline" onClick={() => void stop()}>
-            <Square className="h-4 w-4" aria-hidden />
-            {t("manager.stop")}
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            disabled={
-              !client ||
-              !(actionableCount ?? envelope?.instructions.length) ||
-              submitting
-            }
-            onClick={() => void apply()}
-          >
-            <Play className="h-4 w-4" aria-hidden />
-            {t("manager.apply")}
-          </Button>
-        )}
-      </div>
+      {!connectionOnly && (
+        <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
+          {closeAction}
+          {running && status?.jobId ? (
+            <Button type="button" variant="outline" onClick={() => void stop()}>
+              <Square className="h-4 w-4" aria-hidden />
+              {t("manager.stop")}
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              disabled={
+                !client ||
+                !(actionableCount ?? envelope?.instructions.length) ||
+                submitting
+              }
+              onClick={() => void apply()}
+            >
+              <Play className="h-4 w-4" aria-hidden />
+              {t("manager.apply")}
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,4 +1,11 @@
-import { type ComponentProps, type ReactNode, useState } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useState,
+} from "react";
 import {
   type AccountImportMethod,
   AccountImportPanel,
@@ -14,6 +21,34 @@ import {
 } from "@/components/ui/responsive-dialog";
 import { useI18n } from "@/i18n/I18nContext";
 import { cn } from "@/lib/utils";
+
+const AccountImportHostContext = createContext<
+  ((method?: AccountImportMethod) => void) | null
+>(null);
+
+export function useAccountImportHost() {
+  return useContext(AccountImportHostContext);
+}
+
+/** Import sessions survive empty-state removal after the first account is applied. */
+export function AccountImportProvider({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const [method, setMethod] = useState<AccountImportMethod>();
+  const launch = useCallback((next?: AccountImportMethod) => {
+    setMethod(next);
+    setOpen(true);
+  }, []);
+  return (
+    <AccountImportHostContext.Provider value={launch}>
+      {children}
+      <AccountImportDialog
+        open={open}
+        onOpenChange={setOpen}
+        initialMethod={method}
+      />
+    </AccountImportHostContext.Provider>
+  );
+}
 
 interface AccountImportActionProps {
   variant?: ComponentProps<typeof Button>["variant"];
@@ -40,11 +75,15 @@ export function AccountImportAction({
 }: AccountImportActionProps) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const host = useAccountImportHost();
 
   return (
     <AccountImportDialog
-      open={open}
-      onOpenChange={setOpen}
+      open={host ? false : open}
+      onOpenChange={(next) => {
+        if (host && next) host(initialMethod);
+        else setOpen(next);
+      }}
       initialMethod={initialMethod}
     >
       <ResponsiveDialogTrigger asChild>

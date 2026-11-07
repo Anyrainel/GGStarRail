@@ -6,7 +6,13 @@ import {
   KeyRound,
   TriangleAlert,
 } from "lucide-react";
-import { type ChangeEvent, type FormEvent, useState } from "react";
+import {
+  type ChangeEvent,
+  type FormEvent,
+  useCallback,
+  useRef,
+  useState,
+} from "react";
 import { ImportMethodItem } from "@/components/shared/ImportMethodItem";
 import { Accordion } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
@@ -50,6 +56,11 @@ import {
 } from "@/providers/scanner/formats/schema";
 import type { AccountImportDraft } from "@/providers/types";
 import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
+import {
+  type ContinuousDraftHandler,
+  type ContinuousReview,
+  ScannerContinuousSync,
+} from "./ScannerContinuousSync";
 
 type SuccessState = "import" | null;
 
@@ -99,12 +110,25 @@ export function AccountImportPanel({
   const [deviceId, setDeviceId] = useState("");
   const [deviceFp, setDeviceFp] = useState("");
   const [replacementConfirmed, setReplacementConfirmed] = useState(false);
+  const continuousApply = useRef<ContinuousReview | null>(null);
+  const receiveContinuousDraft: ContinuousDraftHandler = useCallback(
+    (incoming, apply) => {
+      if (!incoming && !continuousApply.current) return;
+      continuousApply.current = apply;
+      setDraft(incoming);
+      setReplacementConfirmed(false);
+      setSuccess(null);
+    },
+    []
+  );
 
   const handleFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
     const file = input.files?.[0];
     input.value = "";
     if (!file) return;
+    continuousApply.current?.("cancel");
+    continuousApply.current = null;
     setBusy(true);
     setDraft(null);
     setError(null);
@@ -122,7 +146,10 @@ export function AccountImportPanel({
 
   const applyDraft = (mode: AccountImportMode) => {
     if (!draft) return;
-    applyAccountImport(draft.account, mode);
+    if (continuousApply.current) {
+      if (!continuousApply.current(mode)) return;
+      continuousApply.current = null;
+    } else applyAccountImport(draft.account, mode);
     setDraft(null);
     setError(null);
     setSuccess("import");
@@ -130,6 +157,8 @@ export function AccountImportPanel({
   };
 
   const beginImport = () => {
+    continuousApply.current?.("cancel");
+    continuousApply.current = null;
     setBusy(true);
     setDraft(null);
     setError(null);
@@ -306,6 +335,7 @@ export function AccountImportPanel({
 
   return (
     <section className="space-y-4">
+      <ScannerContinuousSync onDraft={receiveContinuousDraft} />
       {!draft && (
         <Accordion
           type="single"
@@ -509,7 +539,7 @@ export function AccountImportPanel({
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 pb-6">
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 [&>[data-slot=badge]]:max-w-full [&>[data-slot=badge]]:whitespace-normal">
               <Badge variant="secondary">
                 {t("imports.review.source", {
                   source: draft.account.source.provider,
@@ -635,6 +665,8 @@ export function AccountImportPanel({
                 type="button"
                 variant="outline"
                 onClick={() => {
+                  continuousApply.current?.("cancel");
+                  continuousApply.current = null;
                   setDraft(null);
                   setReplacementConfirmed(false);
                 }}

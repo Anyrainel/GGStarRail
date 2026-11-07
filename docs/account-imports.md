@@ -230,3 +230,25 @@ It is never placed in localStorage, sessionStorage, IndexedDB, Zustand,
 backups, URLs, logs, fixtures, error objects, or manager/scanner exports. The
 Worker applies `no-store` response headers and returns only bounded error
 codes, never request material or an upstream error body.
+
+## Continuous scanner inventory
+
+The account import panel reuses the Star Rail loopback manager connection for an
+explicit, non-persistent continuous sync toggle. Closing the panel, disconnecting,
+or disabling sync aborts requests and clears timers. GET /continuous is serialized
+at three-second intervals with an eight-second request deadline; revisions are
+deduplicated per server session. Unix-millisecond updatedAt is the import timestamp.
+
+Each baseline goes through the existing review and identity controls. Authorization
+is bound to the reviewed account object and server session. A no-data/login gap,
+network failure, external account change, or new session invalidates it. Continuous
+imports downgrade inventory coverage to unknown so missing items are retained, and
+omit quest and achievement evidence so existing progress survives a merge.
+
+HSR-Scanner synthetic IDs are scan-order IDs, not stable instance IDs. If equipment
+keys disappear while new keys appear, automatic import stops instead of treating a
+possible upgrade as an additional item. Review a fresh scanner file to reconcile
+such changes. Full automatic upgrade reconciliation requires a scanner contract
+that supplies stable, privacy-safe equipment identities. This client does not infer
+those identities from scan order. Scanner deletion-only and scalar-only updates
+are not all decoded; a fresh login supplies a new baseline.
