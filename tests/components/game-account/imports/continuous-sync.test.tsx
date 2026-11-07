@@ -1,14 +1,25 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ScannerContinuousSync } from "@/components/game-account/imports/ScannerContinuousSync";
+import { ScannerSyncStatus } from "@/components/game-account/imports/ScannerSyncStatus";
 import {
   type ContinuousReview,
-  ScannerContinuousSync,
-} from "@/components/game-account/imports/ScannerContinuousSync";
-import { I18nProvider } from "@/i18n/I18nContext";
+  ScannerSyncProvider,
+} from "@/contexts/ScannerSyncContext";
+import { I18nProvider as LanguageProvider } from "@/i18n/I18nContext";
 import { ScannerManagerClient } from "@/providers/scanner/companion/client";
 import { parseVersionedScannerExport } from "@/providers/scanner/formats/schema";
 import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
 import { makeAccountSnapshot } from "../../../fixtures";
+
+function I18nProvider({ children }: { children: ReactNode }) {
+  return (
+    <LanguageProvider>
+      <ScannerSyncProvider>{children}</ScannerSyncProvider>
+    </LanguageProvider>
+  );
+}
 
 vi.mock("@/providers/scanner/formats/schema", () => ({
   parseVersionedScannerExport: vi.fn(),
@@ -40,10 +51,8 @@ async function start(onDraft = vi.fn()) {
       <ScannerContinuousSync onDraft={onDraft} />
     </I18nProvider>
   );
-  fireEvent.click(screen.getByRole("button", { name: "Connect" }));
-  await tick();
   fireEvent.click(
-    screen.getByRole("checkbox", { name: "Continuous inventory sync" })
+    screen.getByRole("switch", { name: "Background inventory sync" })
   );
   await tick();
   return onDraft;
@@ -111,7 +120,9 @@ describe("continuous scanner capture", () => {
     const imported = useWorkspaceStore.getState().account;
     await tick(6000);
     expect(useWorkspaceStore.getState().account).toBe(imported);
-    expect(onDraft).toHaveBeenCalledOnce();
+    expect(onDraft.mock.calls.filter(([draft]) => draft !== null)).toHaveLength(
+      1
+    );
     revision = 2;
     vi.mocked(parseVersionedScannerExport).mockResolvedValue({
       account: { ...original, relics: [], lightCones: [] },
@@ -124,7 +135,7 @@ describe("continuous scanner capture", () => {
     expect(useWorkspaceStore.getState().account?.lightCones).toEqual(
       imported?.lightCones
     );
-    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("switch"));
     await tick();
     const count = fetch.mock.calls.filter(([url]) =>
       url.endsWith("/continuous")
@@ -158,6 +169,140 @@ describe("continuous scanner capture", () => {
     current = response(snapshot(1, "session-b"));
     await tick(3000);
     expect(onDraft.mock.calls.at(-1)?.[0]).not.toBeNull();
+  });
+  it("keeps syncing with the import panel closed and stops immediately from the global bar", async () => {
+    vi.useFakeTimers();
+    const original = makeAccountSnapshot();
+    act(() => useWorkspaceStore.getState().replaceAccount(original));
+    vi.mocked(parseVersionedScannerExport).mockResolvedValue({
+      account: original,
+      warnings: [],
+    });
+    let revision = 1;
+    let finish: ((response: Response) => void) | undefined;
+    let pendingSignal: AbortSignal | undefined;
+    const fetch = vi.fn((url: string, init?: RequestInit) => {
+      if (url.endsWith("/continuous") && revision === 3)
+        return new Promise<Response>((resolve) => {
+          finish = resolve;
+          pendingSignal = init?.signal ?? undefined;
+        });
+      return Promise.resolve(
+        response(url.endsWith("/continuous") ? snapshot(revision) : idle)
+      );
+    });
+    vi.stubGlobal("fetch", fetch);
+    const onDraft = vi.fn();
+    const view = render(
+      <I18nProvider>
+        <ScannerSyncStatus />
+        <ScannerContinuousSync onDraft={onDraft} />
+      </I18nProvider>
+    );
+    fireEvent.click(screen.getByRole("switch"));
+    await tick();
+    act(() =>
+      expect((onDraft.mock.calls[0][1] as ContinuousReview)("merge")).toBe(true)
+    );
+    const approved = useWorkspaceStore.getState().account;
+    view.rerender(
+      <I18nProvider>
+        <ScannerSyncStatus />
+        <p>Archive page</p>
+      </I18nProvider>
+    );
+    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("GGScanner · Syncing");
+    revision = 2;
+    await tick(3000);
+    expect(parseVersionedScannerExport).toHaveBeenCalledTimes(2);
+    expect(useWorkspaceStore.getState().account).not.toBe(approved);
+    revision = 3;
+    await tick(3000);
+    const stoppedAccount = useWorkspaceStore.getState().account;
+    fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
+    expect(pendingSignal?.aborted).toBe(true);
+    expect(
+      screen.queryByRole("button", { name: "Turn off" })
+    ).not.toBeInTheDocument();
+    finish?.(response(snapshot(3)));
+    await tick(9000);
+    expect(useWorkspaceStore.getState().account).toBe(stoppedAccount);
+    expect(parseVersionedScannerExport).toHaveBeenCalledTimes(2);
+  });
+  it("keeps pending review when import closes and restores it when reopened", async () => {
+    vi.useFakeTimers();
+    vi.mocked(parseVersionedScannerExport).mockResolvedValue({
+      account: makeAccountSnapshot(),
+      warnings: [],
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) =>
+        Promise.resolve(
+          response(url.endsWith("/continuous") ? snapshot() : idle)
+        )
+      )
+    );
+    const firstDraft = vi.fn();
+    const reopenedDraft = vi.fn();
+    const view = render(
+      <I18nProvider>
+        <ScannerSyncStatus />
+        <ScannerContinuousSync onDraft={firstDraft} />
+      </I18nProvider>
+    );
+    fireEvent.click(screen.getByRole("switch"));
+    await tick();
+    view.rerender(
+      <I18nProvider>
+        <ScannerSyncStatus />
+        <p>Archive page</p>
+      </I18nProvider>
+    );
+    await tick(3000);
+    expect(screen.getByRole("button", { name: "Review" })).toBeVisible();
+    expect(useWorkspaceStore.getState().account).toBeNull();
+    view.rerender(
+      <I18nProvider>
+        <ScannerSyncStatus />
+        <ScannerContinuousSync onDraft={reopenedDraft} />
+      </I18nProvider>
+    );
+    expect(reopenedDraft).toHaveBeenCalledWith(
+      firstDraft.mock.calls[0][0],
+      firstDraft.mock.calls[0][1]
+    );
+  });
+  it("retries a scanner error with a fresh session and review", async () => {
+    vi.useFakeTimers();
+    vi.mocked(parseVersionedScannerExport).mockResolvedValue({
+      account: makeAccountSnapshot(),
+      warnings: [],
+    });
+    let failed = true;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url.endsWith("/continuous")
+            ? failed
+              ? response({ error: "continuous_capture_failed" }, 503)
+              : response(snapshot())
+            : response(idle)
+        )
+      )
+    );
+    const onDraft = await start();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeVisible();
+    failed = false;
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await tick();
+    expect(onDraft.mock.calls.at(-1)?.[0]).not.toBeNull();
+    expect(useWorkspaceStore.getState().account).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Retry" })
+    ).not.toBeInTheDocument();
   });
   it("requires fresh review if the account changes while parsing a revision", async () => {
     vi.useFakeTimers();
@@ -255,9 +400,7 @@ describe("continuous scanner capture", () => {
         <ScannerContinuousSync onDraft={onDraft} />
       </I18nProvider>
     );
-    fireEvent.click(screen.getByRole("button", { name: "Connect" }));
-    await tick();
-    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("switch"));
     await tick(6000);
     expect(
       fetch.mock.calls.filter(([url]) => url.endsWith("/continuous"))

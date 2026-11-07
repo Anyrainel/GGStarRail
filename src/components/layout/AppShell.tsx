@@ -446,10 +446,12 @@ function SectionTabs() {
 
 export function AppShell({
   children,
+  statusBar,
   accountImportAction,
   renderAccountImportDialog,
 }: {
   children: ReactNode;
+  statusBar?: ReactNode;
   accountImportAction?: ReactNode;
   renderAccountImportDialog?: (props: {
     open: boolean;
@@ -475,6 +477,7 @@ export function AppShell({
         <div className="shrink-0 bg-primary px-4 py-2 text-center text-sm font-medium text-primary-foreground">
           {t("app.developmentNotice")}
         </div>
+        {statusBar}
         <header className="z-50 h-14 shrink-0 bg-card/20 backdrop-blur-xs">
           <div className="container mx-auto flex h-14 items-center justify-between gap-2 px-4">
             <div className="flex min-w-0 flex-1 items-center gap-1 md:gap-4">

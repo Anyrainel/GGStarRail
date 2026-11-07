@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
 import { STORAGE_KEYS } from "@/config/identity";
+import { ScannerSyncProvider } from "@/contexts/ScannerSyncContext";
 import type { Relic } from "@/domain/game-account/schemas";
 import { I18nProvider } from "@/i18n/I18nContext";
 import InventoryView from "@/pages/game-account/InventoryView";
@@ -17,9 +18,11 @@ import { createDemoAccount } from "../../fixtures/demoAccount";
 function renderInventory() {
   return render(
     <I18nProvider>
-      <MemoryRouter>
-        <InventoryView />
-      </MemoryRouter>
+      <ScannerSyncProvider>
+        <MemoryRouter>
+          <InventoryView />
+        </MemoryRouter>
+      </ScannerSyncProvider>
     </I18nProvider>
   );
 }

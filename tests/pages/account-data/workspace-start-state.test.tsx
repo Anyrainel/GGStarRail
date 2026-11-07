@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ScannerSyncProvider } from "@/contexts/ScannerSyncContext";
 import { I18nProvider } from "@/i18n/I18nContext";
 import CharacterBuildView from "@/pages/builds/CharacterBuildView";
 import CharacterView from "@/pages/game-account/CharacterView";
@@ -13,7 +14,9 @@ import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
 function renderPage(page: ReactElement) {
   return render(
     <I18nProvider>
-      <MemoryRouter>{page}</MemoryRouter>
+      <ScannerSyncProvider>
+        <MemoryRouter>{page}</MemoryRouter>
+      </ScannerSyncProvider>
     </I18nProvider>
   );
 }

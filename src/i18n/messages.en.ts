@@ -1565,7 +1565,17 @@ export const messagesEn = {
   "teamCharacters.superimposition34": "3–4★ Light Cones",
   "teamCharacters.superimposition5": "5★ Light Cones",
   "teamCharacters.unavailable": "Coming soon",
-  "continuous.enable": "Continuous inventory sync",
+  "continuous.enable": "Background inventory sync",
+  "continuous.connecting": "Waiting for GGScanner… Retrying automatically.",
+  "continuous.connectionSettings": "Connection settings",
+  "continuous.details": "Details",
+  "continuous.reviewAction": "Review",
+  "continuous.turnOff": "Turn off",
+  "continuous.retry": "Retry",
+  "continuous.status.syncing": "Syncing",
+  "continuous.status.waiting": "Waiting",
+  "continuous.status.review": "Review needed",
+  "continuous.status.attention": "Needs attention",
   "continuous.off": "Continuous sync off",
   "continuous.waiting": "Waiting for game inventory…",
   "continuous.synced": "Inventory synced",
@@ -1579,7 +1589,7 @@ export const messagesEn = {
   "continuous.equipment":
     "Sync paused: equipment identity changed. Review a fresh scanner file before reconnecting.",
   "continuous.limit":
-    "Sync stops when this import panel closes. Some deletions and lock or equipment changes require a new login to be captured.",
+    "Some deletions and lock or equipment changes require a new login to be captured.",
 } as const;
 
 export type MessageKey = keyof typeof messagesEn;

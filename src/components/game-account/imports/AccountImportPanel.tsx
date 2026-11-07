@@ -26,6 +26,10 @@ import {
 } from "@/components/ui/card";
 import { APP_PATHS } from "@/config/navigation";
 import {
+  type ContinuousReview,
+  useScannerSync,
+} from "@/contexts/ScannerSyncContext";
+import {
   type AccountImportMode,
   resolveAccountImportIdentity,
 } from "@/domain/game-account/merge";
@@ -58,7 +62,6 @@ import type { AccountImportDraft } from "@/providers/types";
 import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
 import {
   type ContinuousDraftHandler,
-  type ContinuousReview,
   ScannerContinuousSync,
 } from "./ScannerContinuousSync";
 
@@ -94,6 +97,7 @@ export function AccountImportPanel({
   initialMethod = "json",
 }: AccountImportPanelProps = {}) {
   const { t } = useI18n();
+  const scannerSync = useScannerSync();
   const account = useWorkspaceStore((state) => state.account);
   const applyAccountImport = useWorkspaceStore(
     (state) => state.applyAccountImport
@@ -127,7 +131,7 @@ export function AccountImportPanel({
     const file = input.files?.[0];
     input.value = "";
     if (!file) return;
-    continuousApply.current?.("cancel");
+    scannerSync.setEnabled(false);
     continuousApply.current = null;
     setBusy(true);
     setDraft(null);
@@ -157,7 +161,7 @@ export function AccountImportPanel({
   };
 
   const beginImport = () => {
-    continuousApply.current?.("cancel");
+    scannerSync.setEnabled(false);
     continuousApply.current = null;
     setBusy(true);
     setDraft(null);

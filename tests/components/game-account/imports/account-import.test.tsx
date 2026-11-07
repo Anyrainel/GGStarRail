@@ -1,9 +1,11 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { AccountImportPanel } from "@/components/game-account/imports/AccountImportPanel";
+import { ScannerSyncProvider } from "@/contexts/ScannerSyncContext";
 import { AccountSnapshotSchema } from "@/domain/game-account/schemas";
-import { I18nProvider } from "@/i18n/I18nContext";
+import { I18nProvider as LanguageProvider } from "@/i18n/I18nContext";
 import type { HoYoLabImportInput } from "@/providers/hoyolab/ephemeralAuth";
 import {
   loadCharacters,
@@ -25,6 +27,14 @@ import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
 import { makeAccountSnapshot } from "../../../fixtures";
 import { createDemoAccount } from "../../../fixtures/demoAccount";
 import goodScannerFixture from "../../../fixtures/goodscanner-hsr-experimental-v1.json";
+
+function I18nProvider({ children }: { children: ReactNode }) {
+  return (
+    <LanguageProvider>
+      <ScannerSyncProvider>{children}</ScannerSyncProvider>
+    </LanguageProvider>
+  );
+}
 
 afterEach(() => {
   act(() => useWorkspaceStore.getState().clearWorkspace());
