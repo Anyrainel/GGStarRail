@@ -3,9 +3,9 @@
 `/good/hsr_scanner_data.json` is the shared non-achievement reference for OCR,
 packet capture and manager operations. Its `formatVersion: 2` document contains
 `snapshot` and `packet` from the same source revision, without `achievementIds`.
-`/good/hsr_achievement_ids.json` contains `formatVersion: 1`, `sourceRevision`
-and `achievementIds`; only achievement capture needs this additional download.
-The two source revisions must agree. HoyoData generates and mirrors both files.
+HoyoData generates and mirrors this file. Achievement packet capture exports the
+complete Quest list; the website classifies entries using its current achievement
+catalog. The obsolete `/good/hsr_achievement_ids.json` is no longer generated.
 
 ## Scanner achievement mappings
 

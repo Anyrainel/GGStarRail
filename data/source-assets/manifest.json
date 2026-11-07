@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0.0",
-  "source_revision": "724b139d8c9c32d12552eb95745a4fee72bfe48b",
+  "source_revision": "74a7b96fba32f00cf495a5c00b0311bd02207aaf",
   "entries": [
     {
       "kind": "character",
@@ -2799,7 +2799,7 @@
       "primary_source_url": "https://static.nanoka.cc/assets/hsr/avataricon/avatar/1507.webp",
       "primary_source_http_status": 404,
       "source_page_url": "https://wiki.hoyolab.com/pc/hsr/entry/5217",
-      "source_page_sha256": "08b253e493e76958290ce3ca9c27b0e5b421e186c60f659a77995c5c20c379af",
+      "source_page_sha256": "b7addfeded979f915d05e01671b6232ecf8d2e8537353f4be1143d4d7a3d52c5",
       "width": 160,
       "height": 188,
       "encoding": "webp-avatar-160x188-q85-v1",
@@ -2966,7 +2966,7 @@
       "primary_source_url": "https://static.nanoka.cc/assets/hsr/avataricon/avatar/1512.webp",
       "primary_source_http_status": 404,
       "source_page_url": "https://wiki.hoyolab.com/pc/hsr/entry/6565",
-      "source_page_sha256": "3d426b7c0c0f77e399be830649e338d35de8fbe8493e69311071bf47e6bf3060",
+      "source_page_sha256": "83e45eec4500a97844cefec1d96e8f16031c5d013f58c4e30ea29730d420f639",
       "width": 160,
       "height": 188,
       "encoding": "webp-avatar-160x188-q85-v1",
