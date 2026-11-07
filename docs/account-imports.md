@@ -71,8 +71,9 @@ The normal UI accepts a raw Cookie for one request. The provider also accepts
 an explicit allowlist of the modern v2 fields: `cookie_token_v2`,
 `account_mid_v2`, `account_id_v2`, `ltoken_v2`, `ltmid_v2`, and `ltuid_v2`.
 The local Worker extracts only these names from raw input and sends only those
-allowlisted pairs upstream. A device ID and device fingerprint are required
-while the current browser request contract requires them.
+allowlisted pairs upstream. Global HoYoLAB additionally requires a device ID
+and device fingerprint. CN 米游社 uses only Cookie credentials; device inputs
+are not collected or forwarded for the ordinary web request.
 
 Global and CN contracts are deliberately separate:
 
@@ -87,17 +88,21 @@ contract is not mixed with the embedded-app `/app` route or DS2 signing.
 Fingerprint values are isolated so that an upstream change can be updated
 without changing canonical account data.
 
-The browser fingerprints implemented from the deployed 2026-09-02 bundles are:
+The browser fingerprints checked against the deployed 2026-11-07 bundles are
+documented in [the upstream audit](audits/hoyolab-upstream-2026-11-07.md):
 
 - Global: `x-rpc-client_type: 5`, `x-rpc-app_version: 1.5.0`,
   `x-rpc-platform: 4`, language and device headers, and DS1 salt
   `6s25p5ox5y14umn1p61aqyyvbvvl3lrt`.
-- CN: `x-rpc-client_type: 5`, `x-rpc-app_version: 2.3.0`,
-  `x-rpc-platform: 4`, language and device headers, DS1 salt
+- CN: `x-rpc-client_type: 5`, `x-rpc-app_version: 2.3.0`, DS1 salt
   `h8w582wxwgqvahcdkpvdhbh2w9casgfl`, `x-rpc-page` prefixed by
-  `v4.5.0`, and the deployed spelling `x-rpc-tool_verison: v4.5.0`.
+  `v4.6.0`, the `#/rpg/role` page hash for the `avatar/info` request, and the
+  deployed spelling `x-rpc-tool_verison: v4.6.0`.
+  Platform, language and device headers from the embedded-app branch are not
+  added to this web request.
 
-DS1 uses epoch seconds `t`, six random ASCII letters `r`, and
+DS1 uses epoch seconds `t`, a six-character random nonce `r` drawn from
+`ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678`, and
 `MD5("salt=<salt>&t=<t>&r=<r>")`, serialized as `t,r,digest`. These public
 compatibility constants are not authentication secrets. UID prefix mapping is
 `1/2 -> prod_gf_cn`, `5 -> prod_qd_cn`, `6 -> prod_official_usa`,
@@ -110,10 +115,13 @@ verified because no user-authorized credential was used during development.
 The UI and import receipt retain that limitation instead of claiming a tested
 live login.
 
-Global retcodes 10034 and 10035, and CN retcode 10035, are surfaced as an
-interactive verification requirement. Retcode 10041 is treated as a hard
+Global retcodes 10034 and 10035, CN retcode 10035, and both regions' 5003 / 1034
+are surfaced as an interactive verification requirement. Retcode 10041 is treated as a hard
 risk/forbidden state. GGStarRail does not automate Geetest solving; the user
 must complete verification in HoYoLAB or 米游社 and retry.
+Authentication errors include -100 / 10001 / 10103; rate-limit responses include
+-110 / 1028 / 10101. Retcode -10001 denotes an incompatible/malformed request,
+not expired credentials.
 
 Contract evidence:
 
@@ -233,9 +241,12 @@ codes, never request material or an upstream error body.
 
 ## Continuous scanner inventory
 
-The account import panel reuses the Star Rail loopback manager connection for an
-explicit, non-persistent continuous sync toggle. Closing the panel, disconnecting,
-or disabling sync aborts requests and clears timers. GET /continuous is serialized
+The account import panel enables a non-persistent background sync session using
+the Star Rail loopback manager connection. The app owns the session, so closing
+the panel and navigating between pages keep syncing. A global status bar shows
+the session state, opens settings or pending review, and turns sync off directly.
+Review never opens a blocking dialog automatically. Disabling sync, importing
+another source, or leaving the site aborts requests and clears timers. GET /continuous is serialized
 at three-second intervals with an eight-second request deadline; revisions are
 deduplicated per server session. Unix-millisecond updatedAt is the import timestamp.
 

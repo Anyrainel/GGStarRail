@@ -10,6 +10,7 @@ import { parseReferenceManifest } from "@/providers/reference/manifest";
 import { parseScannerExport } from "@/providers/scanner/formats/schema";
 import { PROVIDER_REGISTRY } from "@/providers/types";
 import { makeAccountSnapshot } from "../../fixtures";
+import hoyolabFixture from "../../fixtures/hoyolab-hsr-avatar-info.json";
 
 const credentialMarker = "ltoken=VERY_PRIVATE_MARKER_2026";
 const V1_COUNT_KEYS = [
@@ -153,17 +154,54 @@ describe("provider and credential boundaries", () => {
     expect(JSON.stringify(localStorage)).not.toContain(credentialMarker);
   });
 
-  it("reports absent transient device material as configuration required", () => {
-    expect(
-      () =>
-        new EphemeralAuthMaterial({
-          credentials: {
-            kind: "fields",
-            fields: { cookie_token_v2: credentialMarker },
-          },
-          device: undefined as never,
-        })
-    ).toThrow("HOYOLAB_CONFIGURATION_REQUIRED");
+  it("requires device material for Global before transport and clears credentials", async () => {
+    const auth = new EphemeralAuthMaterial({
+      credentials: {
+        kind: "fields",
+        fields: { cookie_token_v2: credentialMarker },
+      },
+    });
+    const transport = vi.fn();
+    await expect(
+      importFromHoYoLab({ uid: "600000001", region: "os", auth }, { transport })
+    ).rejects.toThrow("HOYOLAB_CONFIGURATION_REQUIRED");
+    expect(transport).not.toHaveBeenCalled();
+    await expect(auth.consumeOnce(async () => "nope")).rejects.toThrow(
+      /cleared/
+    );
+  });
+
+  it("imports CN without device material and sends only the one-use credentials", async () => {
+    const auth = new EphemeralAuthMaterial({
+      credentials: {
+        kind: "fields",
+        fields: { cookie_token_v2: credentialMarker },
+      },
+    });
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(hoyolabFixture));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const result = await importFromHoYoLab({
+        uid: "100000001",
+        region: "cn",
+        auth,
+      });
+      expect(result.account.uid).toBe("100000001");
+      expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({
+        uid: "100000001",
+        credentials: {
+          kind: "fields",
+          fields: { cookie_token_v2: credentialMarker },
+        },
+      });
+      await expect(auth.consumeOnce(async () => "nope")).rejects.toThrow(
+        /cleared/
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("prevents persisted modules from importing ephemeral credentials", () => {

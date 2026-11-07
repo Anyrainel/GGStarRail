@@ -34,7 +34,7 @@ export interface HoYoLabDeviceIdentity {
 
 export interface HoYoLabTransientAuthValues {
   credentials: HoYoLabCredentialInput;
-  device: HoYoLabDeviceIdentity;
+  device?: HoYoLabDeviceIdentity;
 }
 
 function validateSensitiveMaterial(
@@ -115,23 +115,25 @@ export class EphemeralAuthMaterial {
   #cleared = false;
 
   public constructor(value: HoYoLabTransientAuthValues) {
-    if (!value || typeof value !== "object" || !value.device) {
+    if (!value || typeof value !== "object") {
       throw new Error("HOYOLAB_CONFIGURATION_REQUIRED");
     }
     this.#value = {
       credentials: validateCredentialInput(value.credentials),
-      device: {
-        deviceId: validateSensitiveMaterial(
-          "DEVICE_ID",
-          value.device.deviceId,
-          128
-        ),
-        deviceFp: validateSensitiveMaterial(
-          "DEVICE_FP",
-          value.device.deviceFp,
-          128
-        ),
-      },
+      device: value.device
+        ? {
+            deviceId: validateSensitiveMaterial(
+              "DEVICE_ID",
+              value.device.deviceId,
+              128
+            ),
+            deviceFp: validateSensitiveMaterial(
+              "DEVICE_FP",
+              value.device.deviceFp,
+              128
+            ),
+          }
+        : undefined,
     };
   }
 
@@ -142,7 +144,7 @@ export class EphemeralAuthMaterial {
     try {
       return await consumer({
         credentials: copyCredentialInput(this.#value.credentials),
-        device: { ...this.#value.device },
+        device: this.#value.device ? { ...this.#value.device } : undefined,
       });
     } finally {
       this.clear();
@@ -152,7 +154,6 @@ export class EphemeralAuthMaterial {
   public clear(): void {
     this.#value = {
       credentials: { kind: "raw-cookie", rawCookie: "" },
-      device: { deviceId: "", deviceFp: "" },
     };
     this.#cleared = true;
   }
@@ -176,7 +177,7 @@ export interface HoYoLabProxyRequest {
   uid: string;
   region: HoYoLabRegion;
   credentials: Readonly<HoYoLabCredentialInput>;
-  device: Readonly<HoYoLabDeviceIdentity>;
+  device?: Readonly<HoYoLabDeviceIdentity>;
 }
 
 export type HoYoLabTransport = (
@@ -236,13 +237,16 @@ export async function importFromHoYoLab(
 ): Promise<AccountImportDraft> {
   try {
     return await input.auth.consumeOnce(async (auth) => {
+      if (input.region === "os" && !auth.device) {
+        throw new Error("HOYOLAB_CONFIGURATION_REQUIRED");
+      }
       const transport = options.transport ?? defaultHoYoLabTransport;
       const [response, catalog] = await Promise.all([
         transport({
           uid: input.uid,
           region: input.region,
           credentials: auth.credentials,
-          device: auth.device,
+          device: input.region === "os" ? auth.device : undefined,
         }),
         options.catalog ?? loadAccountImportCatalog(),
       ]);

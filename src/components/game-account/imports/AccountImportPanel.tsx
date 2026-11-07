@@ -184,7 +184,7 @@ export function AccountImportPanel({
     try {
       const auth = new EphemeralAuthMaterial({
         credentials: { kind: "raw-cookie", rawCookie },
-        device: { deviceId, deviceFp },
+        device: hoYoRegion === "os" ? { deviceId, deviceFp } : undefined,
       });
       setDraft(
         await hoYoLabImporter({
@@ -455,9 +455,11 @@ export function AccountImportPanel({
                   <select
                     className={FIELD_CLASS}
                     value={hoYoRegion}
-                    onChange={(event) =>
-                      setHoYoRegion(event.target.value as HoYoLabRegion)
-                    }
+                    onChange={(event) => {
+                      setHoYoRegion(event.target.value as HoYoLabRegion);
+                      setDeviceId("");
+                      setDeviceFp("");
+                    }}
                     disabled={busy}
                   >
                     <option value="os">
@@ -480,32 +482,34 @@ export function AccountImportPanel({
                   disabled={busy}
                 />
               </label>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block space-y-1.5 text-sm font-medium">
-                  <span>{t("imports.credentials.deviceId")}</span>
-                  <input
-                    className={FIELD_CLASS}
-                    type="password"
-                    value={deviceId}
-                    onChange={(event) => setDeviceId(event.target.value)}
-                    autoComplete="off"
-                    required
-                    disabled={busy}
-                  />
-                </label>
-                <label className="block space-y-1.5 text-sm font-medium">
-                  <span>{t("imports.credentials.deviceFp")}</span>
-                  <input
-                    className={FIELD_CLASS}
-                    type="password"
-                    value={deviceFp}
-                    onChange={(event) => setDeviceFp(event.target.value)}
-                    autoComplete="off"
-                    required
-                    disabled={busy}
-                  />
-                </label>
-              </div>
+              {hoYoRegion === "os" && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block space-y-1.5 text-sm font-medium">
+                    <span>{t("imports.credentials.deviceId")}</span>
+                    <input
+                      className={FIELD_CLASS}
+                      type="password"
+                      value={deviceId}
+                      onChange={(event) => setDeviceId(event.target.value)}
+                      autoComplete="off"
+                      required
+                      disabled={busy}
+                    />
+                  </label>
+                  <label className="block space-y-1.5 text-sm font-medium">
+                    <span>{t("imports.credentials.deviceFp")}</span>
+                    <input
+                      className={FIELD_CLASS}
+                      type="password"
+                      value={deviceFp}
+                      onChange={(event) => setDeviceFp(event.target.value)}
+                      autoComplete="off"
+                      required
+                      disabled={busy}
+                    />
+                  </label>
+                </div>
+              )}
               <p className="text-xs leading-5 text-muted-foreground">
                 {t("imports.credentials.help")}
               </p>
@@ -515,8 +519,7 @@ export function AccountImportPanel({
                   busy ||
                   !/^\d{9}$/.test(hoYoUid) ||
                   !rawCookie ||
-                  !deviceId ||
-                  !deviceFp
+                  (hoYoRegion === "os" && (!deviceId || !deviceFp))
                 }
               >
                 {busy ? t("common.loading") : t("imports.credentials.action")}

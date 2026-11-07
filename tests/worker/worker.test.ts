@@ -11,7 +11,7 @@ import mihomoFixture from "../fixtures/mihomo-hsr-raw.json";
 const env = {
   APP_ID: "ggstarrail-test",
   ALLOWED_ORIGIN: "http://localhost:5173,http://127.0.0.1:41737",
-  HOYOLAB_CN_PAGE_HASH: "#/hsr?fixture=1",
+  HOYOLAB_CN_PAGE_HASH: "#/rpg/role?fixture=1",
 };
 const credentialMarker = "PRIVATE_LTOKEN_MARKER_2026";
 const deviceMarker = "PRIVATE_DEVICE_MARKER_2026";
@@ -192,6 +192,9 @@ describe("GGStarRail Worker", () => {
     const fetchMock = vi.fn<typeof fetch>();
     fetchMock.mockResolvedValueOnce(jsonUpstream(hoyolabFixture));
     vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("crypto", {
+      getRandomValues: (value: Uint32Array) => value.fill(47),
+    });
 
     const response = await worker.fetch(
       proxyRequest("/api/hoyolab/os/avatar/info", {
@@ -219,7 +222,10 @@ describe("GGStarRail Worker", () => {
     expect(upstreamHeaders.get("cookie")).toContain(
       `ltoken_v2=${credentialMarker}`
     );
-    expect(upstreamHeaders.get("DS")).toMatch(/^\d+,[A-Za-z]{6},[a-f0-9]{32}$/);
+    expect(upstreamHeaders.get("DS")).toMatch(
+      /^\d+,[ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678]{6},[a-f0-9]{32}$/
+    );
+    expect(upstreamHeaders.get("DS")).toContain(",888888,");
     expect(body.source).toMatchObject({
       kind: "hoyolab-hkrpg-avatar-info",
       transport: "global-primary",
@@ -256,29 +262,45 @@ describe("GGStarRail Worker", () => {
     expect(text).not.toContain(unrelatedMarker);
   });
 
-  it("uses the CN browser DS1 base and configured page formula", async () => {
-    const fetchMock = vi.fn<typeof fetch>();
-    fetchMock.mockResolvedValueOnce(jsonUpstream(hoyolabFixture));
-    vi.stubGlobal("fetch", fetchMock);
+  it.each([false, true])(
+    "uses CN web DS1 without device headers (legacy input: %s)",
+    async (legacyDevice) => {
+      const fetchMock = vi.fn<typeof fetch>();
+      fetchMock.mockResolvedValueOnce(jsonUpstream(hoyolabFixture));
+      vi.stubGlobal("fetch", fetchMock);
+      const input = JSON.parse(authBody("100000001")) as Record<
+        string,
+        unknown
+      >;
+      if (!legacyDevice) delete input.device;
 
-    const response = await worker.fetch(
-      proxyRequest("/api/hoyolab/cn/avatar/info", {
-        method: "POST",
-        body: authBody("100000001"),
-      }),
-      env
-    );
-    const upstreamHeaders = new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
+      const response = await worker.fetch(
+        proxyRequest("/api/hoyolab/cn/avatar/info", {
+          method: "POST",
+          body: JSON.stringify(input),
+        }),
+        env
+      );
+      const upstreamHeaders = new Headers(
+        fetchMock.mock.calls[0]?.[1]?.headers
+      );
 
-    expect(response.status).toBe(200);
-    expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      "https://api-takumi-record.mihoyo.com/game_record/hkrpg/api/avatar/info?role_id=100000001&server=prod_gf_cn&need_wiki=true"
-    );
-    expect(upstreamHeaders.get("x-rpc-app_version")).toBe("2.3.0");
-    expect(upstreamHeaders.get("x-rpc-page")).toBe("v4.5.0_#/hsr");
-    expect(upstreamHeaders.get("x-rpc-tool_verison")).toBe("v4.5.0");
-    expect(upstreamHeaders.get("DS")).toMatch(/^\d+,[A-Za-z]{6},[a-f0-9]{32}$/);
-  });
+      expect(response.status).toBe(200);
+      expect(fetchMock.mock.calls[0]?.[0]).toBe(
+        "https://api-takumi-record.mihoyo.com/game_record/hkrpg/api/avatar/info?role_id=100000001&server=prod_gf_cn&need_wiki=true"
+      );
+      expect(upstreamHeaders.get("x-rpc-app_version")).toBe("2.3.0");
+      expect(upstreamHeaders.get("x-rpc-page")).toBe("v4.6.0_#/rpg/role");
+      expect(upstreamHeaders.get("x-rpc-tool_verison")).toBe("v4.6.0");
+      expect(upstreamHeaders.has("x-rpc-device_id")).toBe(false);
+      expect(upstreamHeaders.has("x-rpc-device_fp")).toBe(false);
+      expect(upstreamHeaders.has("x-rpc-platform")).toBe(false);
+      expect(upstreamHeaders.has("x-rpc-language")).toBe(false);
+      expect(upstreamHeaders.get("DS")).toMatch(
+        /^\d+,[ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678]{6},[a-f0-9]{32}$/
+      );
+    }
+  );
 
   it("fails closed when CN page fingerprint or transient device material is absent", async () => {
     const fetchMock = vi.fn<typeof fetch>();
@@ -315,7 +337,7 @@ describe("GGStarRail Worker", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it.each([10034, 10035])(
+  it.each([10034, 10035, 5003, 1034])(
     "surfaces global interactive Geetest retcode %i without solving it",
     async (retcode) => {
       const fetchMock = vi.fn<typeof fetch>();
@@ -340,6 +362,63 @@ describe("GGStarRail Worker", () => {
         challenge: { kind: "geetest", interactive: true },
       });
       expect(text).not.toContain(credentialMarker);
+    }
+  );
+
+  it.each([5003, 1034])(
+    "surfaces CN Geetest retcode %i without exposing the upstream message",
+    async (retcode) => {
+      const fetchMock = vi.fn<typeof fetch>();
+      fetchMock.mockResolvedValueOnce(
+        jsonUpstream({ retcode, message: credentialMarker, data: null })
+      );
+      vi.stubGlobal("fetch", fetchMock);
+
+      const response = await worker.fetch(
+        proxyRequest("/api/hoyolab/cn/avatar/info", {
+          method: "POST",
+          body: authBody("100000001"),
+        }),
+        env
+      );
+      const text = await response.text();
+
+      expect(response.status).toBe(409);
+      expect(JSON.parse(text)).toEqual({
+        error: "HOYOLAB_SECURITY_VERIFICATION_REQUIRED",
+        retcode,
+        challenge: { kind: "geetest", interactive: true },
+      });
+      expect(text).not.toContain(credentialMarker);
+    }
+  );
+
+  it.each([
+    [-100, 401, "HOYOLAB_AUTH_REQUIRED"],
+    [10001, 401, "HOYOLAB_AUTH_REQUIRED"],
+    [10103, 401, "HOYOLAB_AUTH_REQUIRED"],
+    [-110, 503, "HOYOLAB_RATE_LIMITED"],
+    [1028, 503, "HOYOLAB_RATE_LIMITED"],
+    [10101, 503, "HOYOLAB_RATE_LIMITED"],
+    [-10001, 502, "HOYOLAB_UPSTREAM_REJECTED"],
+  ] as const)(
+    "classifies upstream retcode %i with status %i and safe error %s",
+    async (retcode, status, error) => {
+      const fetchMock = vi.fn<typeof fetch>();
+      fetchMock.mockResolvedValueOnce(
+        jsonUpstream({ retcode, message: credentialMarker, data: null })
+      );
+      vi.stubGlobal("fetch", fetchMock);
+
+      const response = await worker.fetch(
+        proxyRequest("/api/hoyolab/os/avatar/info", {
+          method: "POST",
+          body: authBody(),
+        }),
+        env
+      );
+      expect(response.status).toBe(status);
+      await expect(response.json()).resolves.toEqual({ error, retcode });
     }
   );
 

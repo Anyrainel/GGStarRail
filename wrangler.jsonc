@@ -24,6 +24,6 @@
     "ALLOWED_ORIGIN": "https://hsr.ggartifact.com,http://localhost:5173,http://127.0.0.1:41737",
     // Current HSR Battle Chronicle browser hash. This is public request
     // fingerprint configuration, not an authentication secret.
-    "HOYOLAB_CN_PAGE_HASH": "#/hsr"
+    "HOYOLAB_CN_PAGE_HASH": "#/rpg/role"
   }
 }

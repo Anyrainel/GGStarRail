@@ -1095,7 +1095,7 @@ export const messagesEn = {
   "imports.credentials.deviceId": "Device ID",
   "imports.credentials.deviceFp": "Device fingerprint",
   "imports.credentials.help":
-    "Cookie, device ID, and fingerprint are used for one request only; never stored, exported, or logged.",
+    "Your credentials are used for one request only; never stored, exported, or logged.",
   "imports.credentials.action": "Review equipped account data",
   "imports.error.verification":
     "HoYoLAB or 米游社 requires account verification. Complete it in the official app or site, then retry; GGArtifact cannot solve or bypass it.",
