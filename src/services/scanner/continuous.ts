@@ -1,6 +1,6 @@
 import type { AccountSnapshot } from "@/domain/game-account/schemas";
 
-/** Continuous capture is additive. It has no quest or achievement evidence. */
+/** Live capture completeness is structural; missing records never prove deletion. */
 export function continuousInventory(account: AccountSnapshot): AccountSnapshot {
   const {
     questProgress: _quests,
@@ -10,7 +10,7 @@ export function continuousInventory(account: AccountSnapshot): AccountSnapshot {
   return {
     ...inventory,
     source: {
-      ...account.source,
+      ...inventory.source,
       coverage: {
         characters: "unknown",
         lightCones: "unknown",
@@ -18,42 +18,4 @@ export function continuousInventory(account: AccountSnapshot): AccountSnapshot {
       },
     },
   };
-}
-
-/** Keep missing keys in the comparison history: disappearance is not a deletion. */
-export function rememberContinuousEquipment(
-  previous: AccountSnapshot | null,
-  next: AccountSnapshot
-): AccountSnapshot {
-  return {
-    ...next,
-    lightCones: [
-      ...next.lightCones,
-      ...(previous?.lightCones ?? []).filter(
-        (item) =>
-          !next.lightCones.some((candidate) => candidate.key === item.key)
-      ),
-    ],
-    relics: [
-      ...next.relics,
-      ...(previous?.relics ?? []).filter(
-        (item) => !next.relics.some((candidate) => candidate.key === item.key)
-      ),
-    ],
-  };
-}
-
-/** Scan-order IDs cannot identify an upgrade. Never append a possible duplicate. */
-export function requiresEquipmentReview(
-  previous: AccountSnapshot,
-  next: AccountSnapshot
-): boolean {
-  return (["lightCones", "relics"] as const).some((section) => {
-    const oldKeys = new Set(previous[section].map((item) => item.key));
-    const newKeys = new Set(next[section].map((item) => item.key));
-    return (
-      previous[section].some((item) => !newKeys.has(item.key)) &&
-      next[section].some((item) => !oldKeys.has(item.key))
-    );
-  });
 }

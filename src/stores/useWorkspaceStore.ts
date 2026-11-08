@@ -17,6 +17,13 @@ import type {
   TriageRules,
 } from "@/domain/build/schemas";
 import {
+  replaceActiveAccountProfile,
+  routeCapturedAccount,
+  selectAccountProfile,
+  synchronizeAccountProfiles,
+  updateAccountProfile,
+} from "@/domain/game-account/accountProfiles";
+import {
   type AccountImportMode,
   applyAccountImport,
 } from "@/domain/game-account/merge";
@@ -48,6 +55,11 @@ interface WorkspaceActions {
   duplicateBuild: (buildId: string, name: string) => void;
   moveBuild: (buildId: string, direction: "up" | "down") => void;
   replaceAccount: (account: AccountSnapshot) => void;
+  setActiveAccountProfile: (profileId: string) => void;
+  syncCapturedAccount: (
+    account: AccountSnapshot,
+    fallbackProfileId: string | null
+  ) => string;
   applyAccountImport: (
     account: AccountSnapshot,
     mode: AccountImportMode
@@ -91,7 +103,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           );
           if (result.status !== "applied") return state;
           applied = true;
-          return { account: result.account };
+          return replaceActiveAccountProfile(state, result.account);
         });
         return applied;
       },
@@ -176,11 +188,38 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           [builds[index], builds[target]] = [builds[target]!, build];
           return { builds };
         }),
-      replaceAccount: (account) => set({ account }),
+      replaceAccount: (account) =>
+        set((state) => replaceActiveAccountProfile(state, account)),
+      setActiveAccountProfile: (profileId) =>
+        set((state) => selectAccountProfile(state, profileId)),
+      syncCapturedAccount: (account, fallbackProfileId) => {
+        let profileId = "";
+        set((state) => {
+          const routed = routeCapturedAccount(
+            state,
+            account,
+            fallbackProfileId
+          );
+          profileId = routed.profileId;
+          return routed.state;
+        });
+        return profileId;
+      },
       applyAccountImport: (account, mode) =>
-        set((state) => ({
-          account: applyAccountImport(state.account, account, mode),
-        })),
+        set((state) => {
+          const current = synchronizeAccountProfiles(state);
+          if (mode === "replace") {
+            return replaceActiveAccountProfile(current, account);
+          }
+          const merged = applyAccountImport(current.account, account, mode);
+          return current.activeAccountProfileId
+            ? updateAccountProfile(
+                current,
+                current.activeAccountProfileId,
+                merged
+              )
+            : replaceActiveAccountProfile(current, merged);
+        }),
       setSeriesAchievementStatus: (
         seriesIds,
         achievementId,
@@ -212,7 +251,10 @@ export const useWorkspaceStore = create<WorkspaceState>()(
             locallyModifiedAt: now.toISOString(),
           });
           return state.account
-            ? { account: { ...state.account, achievementCompletion } }
+            ? replaceActiveAccountProfile(state, {
+                ...state.account,
+                achievementCompletion,
+              })
             : { localAchievementCompletion: achievementCompletion };
         }),
       upsertBuild: (build) =>
@@ -261,7 +303,13 @@ export const useWorkspaceStore = create<WorkspaceState>()(
           characterLightConeIds,
           buildPresetSubscription,
         }),
-      replaceWorkspace: (workspace) => set(workspace),
+      replaceWorkspace: (workspace) =>
+        set(
+          PersistedWorkspaceSchema.parse({
+            ...workspace,
+            ...synchronizeAccountProfiles(workspace),
+          })
+        ),
       clearWorkspace: () => set(structuredClone(DEFAULT_WORKSPACE)),
     }),
     {
@@ -270,7 +318,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       partialize: (state) => ({
         schemaVersion: state.schemaVersion,
         characterLightConeIds: state.characterLightConeIds,
-        account: state.account,
+        ...synchronizeAccountProfiles(state),
         localAchievementCompletion: state.localAchievementCompletion,
         builds: state.builds,
         scoreProfiles: state.scoreProfiles,

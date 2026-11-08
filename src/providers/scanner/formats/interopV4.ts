@@ -106,6 +106,7 @@ export const InteroperableScannerV4Schema = z
           ])
           .nullable()
           .optional(),
+        nickname: z.string().trim().min(1).max(64).optional(),
         trailblazer: z.string().nullable().optional(),
         current_trailblazer_path: z.string().optional(),
       })
@@ -117,6 +118,7 @@ export const InteroperableScannerV4Schema = z
         version: z.string().min(1).max(128),
         captureRevision: z.string().min(1).max(128).optional(),
         compatibility: z.string().optional(),
+        itemIdentity: z.literal("account-instance-v1").optional(),
       })
       .strip()
       .optional(),
@@ -280,11 +282,24 @@ function canonicalVisibleIdentity(value: unknown): string {
 async function makeInstanceKeys(
   namespace: "light-cone" | "relic",
   records: readonly { sourceIdentity: unknown; visibleIdentity: unknown }[],
-  sourceKind: V4SourceKind
+  sourceKind: V4SourceKind,
+  accountInstanceUid?: string
 ): Promise<string[]> {
   const occurrences = new Map<string, number>();
+  const seenSourceIds = new Set<string>();
   return Promise.all(
     records.map(async ({ sourceIdentity, visibleIdentity }) => {
+      if (accountInstanceUid) {
+        if (
+          typeof sourceIdentity !== "string" ||
+          !/^[a-f0-9]{64}$/.test(sourceIdentity) ||
+          seenSourceIds.has(sourceIdentity)
+        ) {
+          throw new Error("INVALID_CAPTURE_INSTANCE_IDENTITY");
+        }
+        seenSourceIds.add(sourceIdentity);
+        return `capture-v1:${namespace}:${accountInstanceUid}:${sourceIdentity}`;
+      }
       const canUseSourceIdentity =
         sourceKind === "reliquary" &&
         sourceIdentity !== undefined &&
@@ -467,6 +482,17 @@ export async function parseInteroperableScannerV4Export(
   assertNoDeviceOrServerIdentifiers(input);
   const parsed = InteroperableScannerV4Schema.parse(input);
   const sourceKind = classifySource(parsed.source);
+  const uid = parsed.metadata.uid ? String(parsed.metadata.uid) : undefined;
+  const accountInstanceUid =
+    parsed.generator?.name === "GOODScanner" &&
+    parsed.generator.itemIdentity === "account-instance-v1" &&
+    uid &&
+    /^\d{8,12}$/.test(uid)
+      ? uid
+      : undefined;
+  if (parsed.generator?.itemIdentity && !accountInstanceUid) {
+    throw new Error("CAPTURE_INSTANCE_IDENTITY_REQUIRES_ACCOUNT_UID");
+  }
   const characterById = new Map(
     catalog.characters.map((definition) => [definition.id, definition])
   );
@@ -532,7 +558,8 @@ export async function parseInteroperableScannerV4Export(
         superimposition: record.superimposition,
       },
     })),
-    sourceKind
+    sourceKind,
+    accountInstanceUid
   );
   const lightCones = parsed.light_cones.map((record, index) => {
     const definition = lightConeById.get(record.id);
@@ -582,7 +609,8 @@ export async function parseInteroperableScannerV4Export(
           ),
       },
     })),
-    sourceKind
+    sourceKind,
+    accountInstanceUid
   );
   const relics: Relic[] = parsed.relics.map((record, index) => {
     const slot = resolveSlot(record.slot);
@@ -667,7 +695,6 @@ export async function parseInteroperableScannerV4Export(
     warnings.push("SCANNER_DISCARD_STATE_PARTIAL");
   }
 
-  const uid = parsed.metadata.uid ? String(parsed.metadata.uid) : undefined;
   if (parsed.achievements !== undefined) {
     if (!catalog.achievementIds) {
       throw new Error("Scanner achievement reference is unavailable");
@@ -698,6 +725,7 @@ export async function parseInteroperableScannerV4Export(
     schemaVersion: 5,
     profileId: `scanner:v4:${sourceKind}`,
     ...(uid ? { uid } : {}),
+    ...(parsed.metadata.nickname ? { nickname: parsed.metadata.nickname } : {}),
     characters,
     lightCones,
     relics,

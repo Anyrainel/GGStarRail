@@ -1565,29 +1565,29 @@ export const messagesEn = {
   "teamCharacters.superimposition34": "3–4★ Light Cones",
   "teamCharacters.superimposition5": "5★ Light Cones",
   "teamCharacters.unavailable": "Coming soon",
+  "continuous.profile": "Account profile",
+  "continuous.defaultProfile": "Default",
+  "continuous.routing":
+    "Identified accounts sync to their matching profiles automatically.",
+  "continuous.unidentifiedTarget": "Unidentified captures → profile",
   "continuous.enable": "Background inventory sync",
   "continuous.connecting": "Waiting for GGScanner… Retrying automatically.",
   "continuous.connectionSettings": "Connection settings",
   "continuous.details": "Details",
-  "continuous.reviewAction": "Review",
   "continuous.turnOff": "Turn off",
   "continuous.retry": "Retry",
   "continuous.status.syncing": "Syncing",
   "continuous.status.waiting": "Waiting",
-  "continuous.status.review": "Review needed",
   "continuous.status.attention": "Needs attention",
   "continuous.off": "Continuous sync off",
   "continuous.waiting": "Waiting for game inventory…",
   "continuous.synced": "Inventory synced",
-  "continuous.review": "Review the inventory before starting sync.",
   "continuous.unsupported":
     "This scanner does not support continuous sync. Update GGScanner.",
   "continuous.disabled":
     "Enable Continuous capture sync in GGScanner, then restart its server.",
   "continuous.failed":
     "Continuous capture failed. Check the diagnostics and restart the scanner server.",
-  "continuous.equipment":
-    "Sync paused: equipment identity changed. Review a fresh scanner file before reconnecting.",
   "continuous.limit":
     "Some deletions and lock or equipment changes require a new login to be captured.",
 } as const;

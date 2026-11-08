@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { STORAGE_KEYS } from "@/config/identity";
@@ -97,13 +97,53 @@ function accountWithKnownCompletion(completedIds: readonly number[]) {
 }
 
 afterEach(() => {
-  useWorkspaceStore.getState().clearWorkspace();
+  act(() => useWorkspaceStore.getState().clearWorkspace());
 });
 
 describe("AchievementArchiveContent completion coverage", () => {
+  it("isolates completion filters and edits across profiles with the same provider identity and timestamp", async () => {
+    const user = userEvent.setup();
+    setDesktopLayout(true);
+    const store = useWorkspaceStore.getState();
+    store.setSeriesAchievementStatus([201], 201, true);
+    store.replaceAccount(accountWithKnownCompletion([101]));
+    const first = useWorkspaceStore.getState().activeAccountProfileId!;
+    store.applyAccountImport(
+      { ...accountWithKnownCompletion([]), uid: "700000002" },
+      "replace"
+    );
+    const second = useWorkspaceStore.getState().activeAccountProfileId!;
+    store.setActiveAccountProfile(first);
+    renderArchive();
+    expect(await screen.findByText("A Secret Terminus")).toBeVisible();
+    expect(screen.queryByText("First Footstep")).toBeNull();
+
+    act(() => store.setActiveAccountProfile(second));
+    expect(await screen.findByText("First Footstep")).toBeVisible();
+    await user.click(
+      screen.getByRole("button", { name: "Mark A Secret Terminus finished" })
+    );
+    expect(
+      useWorkspaceStore.getState().accountProfiles[second]
+        ?.achievementCompletion?.completedIds
+    ).toEqual([101, 102]);
+
+    act(() => store.setActiveAccountProfile(first));
+    await waitFor(() =>
+      expect(screen.queryByText("First Footstep")).toBeNull()
+    );
+    expect(await screen.findByText("A Secret Terminus")).toBeVisible();
+    expect(
+      useWorkspaceStore.getState().accountProfiles[first]?.achievementCompletion
+        ?.completedIds
+    ).toEqual([101]);
+    expect(
+      useWorkspaceStore.getState().localAchievementCompletion.completedIds
+    ).toEqual([201]);
+  });
   it("treats captured empty completion as known zero with live progress", async () => {
     setDesktopLayout(true);
-    useWorkspaceStore.setState({ account: accountWithKnownCompletion([]) });
+    useWorkspaceStore.getState().replaceAccount(accountWithKnownCompletion([]));
     renderArchive();
 
     expect(await screen.findByText("First Footstep")).toBeVisible();
@@ -146,7 +186,7 @@ describe("AchievementArchiveContent completion coverage", () => {
   it("offers explicit local tracking for an account without coverage", async () => {
     const user = userEvent.setup();
     setDesktopLayout(true);
-    useWorkspaceStore.setState({ account: makeAccountSnapshot() });
+    useWorkspaceStore.getState().replaceAccount(makeAccountSnapshot());
     renderArchive();
 
     const startButton = await screen.findByRole("button", {
@@ -174,13 +214,11 @@ describe("AchievementArchiveContent completion coverage", () => {
   it("preserves captured progress without showing a coverage banner", async () => {
     setDesktopLayout(true);
     const account = accountWithKnownCompletion([101]);
-    useWorkspaceStore.setState({
-      account: {
-        ...account,
-        achievementCompletion: {
-          ...account.achievementCompletion,
-          locallyModifiedAt: "2026-09-04T01:00:00.000Z",
-        },
+    useWorkspaceStore.getState().replaceAccount({
+      ...account,
+      achievementCompletion: {
+        ...account.achievementCompletion,
+        locallyModifiedAt: "2026-09-04T01:00:00.000Z",
       },
     });
     renderArchive();
@@ -276,7 +314,7 @@ describe("AchievementArchiveContent visibility and filtering", () => {
 
   it("omits unknown-version clutter and internal IDs", async () => {
     setDesktopLayout(true);
-    useWorkspaceStore.setState({ account: accountWithKnownCompletion([]) });
+    useWorkspaceStore.getState().replaceAccount(accountWithKnownCompletion([]));
     render(
       <I18nProvider>
         <AchievementArchiveContent
@@ -301,7 +339,7 @@ describe("AchievementArchiveContent visibility and filtering", () => {
   it("shows real names, descriptions, and video image links for every hidden mode", async () => {
     const user = userEvent.setup();
     setDesktopLayout(true);
-    useWorkspaceStore.setState({ account: accountWithKnownCompletion([]) });
+    useWorkspaceStore.getState().replaceAccount(accountWithKnownCompletion([]));
     renderArchive();
 
     expect(await screen.findByText("A Secret Terminus")).toBeVisible();
@@ -342,7 +380,7 @@ describe("AchievementArchiveContent visibility and filtering", () => {
   it("searches real hidden achievement text and excludes category names", async () => {
     const user = userEvent.setup();
     setDesktopLayout(true);
-    useWorkspaceStore.setState({ account: accountWithKnownCompletion([]) });
+    useWorkspaceStore.getState().replaceAccount(accountWithKnownCompletion([]));
     renderArchive();
     const search = screen.getByRole("searchbox", {
       name: "Search achievements",
@@ -368,7 +406,7 @@ describe("AchievementArchiveContent visibility and filtering", () => {
   it("lets whitespace-token AND search override saved version chips and restores them", async () => {
     const user = userEvent.setup();
     setDesktopLayout(true);
-    useWorkspaceStore.setState({ account: accountWithKnownCompletion([]) });
+    useWorkspaceStore.getState().replaceAccount(accountWithKnownCompletion([]));
     renderArchive();
 
     await screen.findByText("First Footstep");
@@ -399,7 +437,7 @@ describe("AchievementArchiveContent visibility and filtering", () => {
   it("filters unknown release versions as their own honest item-level bucket", async () => {
     const user = userEvent.setup();
     setDesktopLayout(true);
-    useWorkspaceStore.setState({ account: accountWithKnownCompletion([]) });
+    useWorkspaceStore.getState().replaceAccount(accountWithKnownCompletion([]));
     renderArchive();
 
     await screen.findByText("First Footstep");
@@ -412,7 +450,7 @@ describe("AchievementArchiveContent visibility and filtering", () => {
   it("keeps a toggled row visible until a filter boundary refresh", async () => {
     const user = userEvent.setup();
     setDesktopLayout(true);
-    useWorkspaceStore.setState({ account: accountWithKnownCompletion([]) });
+    useWorkspaceStore.getState().replaceAccount(accountWithKnownCompletion([]));
     renderArchive();
 
     const toggle = await screen.findByRole("button", {
@@ -430,7 +468,7 @@ describe("AchievementArchiveContent visibility and filtering", () => {
   it("passes the full hidden chain to the completion cascade", async () => {
     const user = userEvent.setup();
     setDesktopLayout(true);
-    useWorkspaceStore.setState({ account: accountWithKnownCompletion([]) });
+    useWorkspaceStore.getState().replaceAccount(accountWithKnownCompletion([]));
     renderArchive();
 
     await user.click(
@@ -457,7 +495,7 @@ describe("AchievementArchiveContent at 390px", () => {
       configurable: true,
       value: 390,
     });
-    useWorkspaceStore.setState({ account: accountWithKnownCompletion([]) });
+    useWorkspaceStore.getState().replaceAccount(accountWithKnownCompletion([]));
     const { container } = renderArchive();
 
     expect(
@@ -495,7 +533,7 @@ describe("AchievementArchiveContent at 390px", () => {
       value: 390,
     });
     localStorage.setItem(STORAGE_KEYS.locale, "zh-CN");
-    useWorkspaceStore.setState({ account: accountWithKnownCompletion([]) });
+    useWorkspaceStore.getState().replaceAccount(accountWithKnownCompletion([]));
     renderArchive();
 
     await user.click(

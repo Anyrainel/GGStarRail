@@ -20,7 +20,12 @@ describe("build preset subscription", () => {
   it("migrates a subscribed v4 workspace and retains optional card controls through imports and updates", async () => {
     const preset = await loadInGameBuildPreset();
     useWorkspaceStore.getState().subscribeBuildPreset("in-game", preset);
-    const old = { ...useWorkspaceStore.getState(), schemaVersion: 4 };
+    const {
+      accountProfiles: _profiles,
+      activeAccountProfileId: _active,
+      ...previous
+    } = useWorkspaceStore.getState();
+    const old = { ...previous, schemaVersion: 4 };
     const persisted = JSON.parse(JSON.stringify(old));
     useWorkspaceStore.getState().clearWorkspace();
     localStorage.setItem(
@@ -159,7 +164,12 @@ describe("build preset subscription", () => {
       scoreProfiles: bundle.scoreProfiles,
       characterLightConeIds: bundle.characterLightConeIds,
     };
-    const { buildPresetSubscription: _subscription, ...v3 } = old;
+    const {
+      buildPresetSubscription: _subscription,
+      accountProfiles: _profiles,
+      activeAccountProfileId: _active,
+      ...v3
+    } = old;
     localStorage.setItem(
       STORAGE_KEYS.workspace,
       JSON.stringify({ version: 3, state: v3 })

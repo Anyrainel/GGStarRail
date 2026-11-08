@@ -1,0 +1,340 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { STORAGE_KEYS } from "@/config/identity";
+import { DEFAULT_ACCOUNT_PROFILE_ID } from "@/domain/game-account/accountProfiles";
+import type { AccountSnapshot } from "@/domain/game-account/schemas";
+import {
+  createBackupEnvelope,
+  parseBackup,
+  serializeBackup,
+} from "@/services/backup/workspace";
+import {
+  DEFAULT_WORKSPACE,
+  PersistedWorkspaceSchema,
+  WORKSPACE_SCHEMA_VERSION,
+} from "@/stores/schemas";
+import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
+import { makeAccountSnapshot } from "../fixtures";
+
+function account(uid?: string, nickname = "Trailblazer"): AccountSnapshot {
+  return { ...makeAccountSnapshot(), uid, nickname };
+}
+
+afterEach(() => {
+  useWorkspaceStore.getState().clearWorkspace();
+  localStorage.removeItem(STORAGE_KEYS.workspace);
+});
+
+describe("account profile routing", () => {
+  it("keeps separate UIDs and updates a background account without changing selection", () => {
+    const store = useWorkspaceStore.getState();
+    const first = store.syncCapturedAccount(
+      account("600000001", "First"),
+      null
+    );
+    const second = store.syncCapturedAccount(
+      account("700000002", "Second"),
+      first
+    );
+    expect(second).not.toBe(first);
+    expect(useWorkspaceStore.getState().activeAccountProfileId).toBe(first);
+    const destination = store.syncCapturedAccount(
+      { ...account("700000002", "Updated"), trailblazeLevel: 71 },
+      first
+    );
+    expect(destination).toBe(second);
+    expect(useWorkspaceStore.getState().account?.nickname).toBe("First");
+    expect(
+      useWorkspaceStore.getState().accountProfiles[second]?.trailblazeLevel
+    ).toBe(71);
+    store.setActiveAccountProfile(second);
+    expect(useWorkspaceStore.getState().account?.nickname).toBe("Updated");
+  });
+
+  it("binds the unbound Default once while preserving its profile settings identity", () => {
+    const legacy = account();
+    legacy.achievementCompletion = { completedIds: [101] };
+    legacy.questProgress = {
+      records: [{ id: 4000001, status: 3, progress: 100, counters: [2] }],
+      importedAt: legacy.source.importedAt,
+    };
+    const store = useWorkspaceStore.getState();
+    store.replaceAccount(legacy);
+    const incoming = {
+      ...account("600000001"),
+      profileId: "scanner:temporary-provider-id",
+    };
+    const id = store.syncCapturedAccount(incoming, DEFAULT_ACCOUNT_PROFILE_ID);
+    expect(id).toBe(DEFAULT_ACCOUNT_PROFILE_ID);
+    const bound = useWorkspaceStore.getState().accountProfiles[id]!;
+    expect(bound.profileId).toBe(legacy.profileId);
+    expect(bound.uid).toBe(incoming.uid);
+    expect(bound.achievementCompletion).toEqual(legacy.achievementCompletion);
+    expect(bound.questProgress).toEqual(legacy.questProgress);
+    expect(Object.keys(useWorkspaceStore.getState().accountProfiles)).toEqual([
+      id,
+    ]);
+  });
+
+  it("preserves Default when the captured UID already has a destination", () => {
+    const store = useWorkspaceStore.getState();
+    const defaultAccount = account(undefined, "Default data");
+    const known = account("600000001", "Known");
+    const knownId = "uid:600000001";
+    store.replaceWorkspace({
+      ...structuredClone(DEFAULT_WORKSPACE),
+      account: defaultAccount,
+      accountProfiles: { default: defaultAccount, [knownId]: known },
+      activeAccountProfileId: "default",
+    });
+    const savedDefault = useWorkspaceStore.getState().account;
+    store.syncCapturedAccount(account("600000001", "Updated"), "default");
+    expect(useWorkspaceStore.getState().accountProfiles.default).toBe(
+      savedDefault
+    );
+    expect(
+      useWorkspaceStore.getState().accountProfiles[knownId]?.nickname
+    ).toBe("Updated");
+    expect(
+      Object.keys(useWorkspaceStore.getState().accountProfiles)
+    ).toHaveLength(2);
+  });
+
+  it("augments an active unidentified Default during a normal file replacement", () => {
+    const store = useWorkspaceStore.getState();
+    const legacy = account();
+    legacy.achievementCompletion = { completedIds: [101] };
+    store.replaceAccount(legacy);
+    store.applyAccountImport(
+      { ...account("600000001", "Identified"), profileId: "provider:new" },
+      "replace"
+    );
+    const state = useWorkspaceStore.getState();
+    expect(state.activeAccountProfileId).toBe("default");
+    expect(Object.keys(state.accountProfiles)).toEqual(["default"]);
+    expect(state.account).toMatchObject({
+      uid: "600000001",
+      nickname: "Identified",
+      profileId: legacy.profileId,
+      achievementCompletion: legacy.achievementCompletion,
+    });
+    store.applyAccountImport(account("700000002"), "replace");
+    expect(useWorkspaceStore.getState().activeAccountProfileId).not.toBe(
+      "default"
+    );
+    expect(useWorkspaceStore.getState().accountProfiles.default?.uid).toBe(
+      "600000001"
+    );
+  });
+
+  it("writes UID-less updates to the fixed fallback and retains its known identity", () => {
+    const store = useWorkspaceStore.getState();
+    const first = store.syncCapturedAccount(
+      account("600000001", "First"),
+      null
+    );
+    const second = store.syncCapturedAccount(
+      account("700000002", "Second"),
+      first
+    );
+    store.setActiveAccountProfile(second);
+    const destination = store.syncCapturedAccount(
+      { ...account(undefined, "Unverified scanner name"), trailblazeLevel: 72 },
+      first
+    );
+    const current = useWorkspaceStore.getState();
+    expect(destination).toBe(first);
+    expect(current.activeAccountProfileId).toBe(second);
+    expect(current.accountProfiles[first]).toMatchObject({
+      uid: "600000001",
+      nickname: "First",
+      trailblazeLevel: 72,
+    });
+  });
+
+  it("creates one Default for repeated identity-less initial capture", () => {
+    const store = useWorkspaceStore.getState();
+    const first = store.syncCapturedAccount(account(), null);
+    expect(store.syncCapturedAccount(account(), first)).toBe(first);
+    expect(Object.keys(useWorkspaceStore.getState().accountProfiles)).toEqual([
+      "default",
+    ]);
+  });
+
+  it("rejects a removed fallback without writing while known UID routing remains independent", () => {
+    const store = useWorkspaceStore.getState();
+    const first = store.syncCapturedAccount(account("600000001"), null);
+    const before = useWorkspaceStore.getState();
+    expect(() => store.syncCapturedAccount(account(), "removed")).toThrow(
+      "CAPTURE_FALLBACK_PROFILE_MISSING"
+    );
+    expect(useWorkspaceStore.getState().accountProfiles).toBe(
+      before.accountProfiles
+    );
+    expect(store.syncCapturedAccount(account("600000001"), "removed")).toBe(
+      first
+    );
+    expect(() => store.syncCapturedAccount(account(), "constructor")).toThrow(
+      "CAPTURE_FALLBACK_PROFILE_MISSING"
+    );
+    store.setActiveAccountProfile("constructor");
+    expect(useWorkspaceStore.getState().activeAccountProfileId).toBe(first);
+  });
+
+  it("creates a collision-free key without replacing another profile", () => {
+    const first = account("700000002");
+    useWorkspaceStore.getState().replaceWorkspace({
+      ...structuredClone(DEFAULT_WORKSPACE),
+      account: first,
+      accountProfiles: { "uid:600000001": first },
+      activeAccountProfileId: "uid:600000001",
+    });
+    const id = useWorkspaceStore
+      .getState()
+      .syncCapturedAccount(account("600000001"), null);
+    expect(id).toBe("uid:600000001:2");
+    expect(
+      useWorkspaceStore.getState().accountProfiles["uid:600000001"]?.uid
+    ).toBe("700000002");
+  });
+
+  it("keeps account mutation actions synchronized with selection and persistence", async () => {
+    const store = useWorkspaceStore.getState();
+    store.replaceAccount(account("600000001"));
+    const first = useWorkspaceStore.getState().activeAccountProfileId!;
+    store.setSeriesAchievementStatus([101, 102], 102, true);
+    const edited = useWorkspaceStore.getState().account;
+    expect(useWorkspaceStore.getState().accountProfiles[first]).toBe(edited);
+    store.applyAccountImport(account("700000002"), "replace");
+    const second = useWorkspaceStore.getState().activeAccountProfileId!;
+    expect(second).not.toBe(first);
+    store.setActiveAccountProfile(first);
+    expect(useWorkspaceStore.getState().account).toBe(edited);
+    store.replaceAccount({ ...edited!, trailblazeLevel: 73 });
+    expect(
+      useWorkspaceStore.getState().accountProfiles[first]?.trailblazeLevel
+    ).toBe(73);
+    store.applyAccountImport(account("600000001"), "merge");
+    expect(useWorkspaceStore.getState().accountProfiles[first]).toBe(
+      useWorkspaceStore.getState().account
+    );
+    const saved = localStorage.getItem(STORAGE_KEYS.workspace)!;
+    store.clearWorkspace();
+    localStorage.setItem(STORAGE_KEYS.workspace, saved);
+    await useWorkspaceStore.persist.rehydrate();
+    expect(useWorkspaceStore.getState().activeAccountProfileId).toBe(first);
+    expect(
+      Object.keys(useWorkspaceStore.getState().accountProfiles)
+    ).toHaveLength(2);
+    expect(useWorkspaceStore.getState().account).toEqual(
+      useWorkspaceStore.getState().accountProfiles[first]
+    );
+  });
+});
+
+describe("multi-profile workspace compatibility", () => {
+  it.each([1, 2, 3, 4, 5])(
+    "preserves released workspace v%i through public hydration and backup",
+    async (version) => {
+      const {
+        accountProfiles: _profiles,
+        activeAccountProfileId: _active,
+        buildPresetSubscription: _subscription,
+        ...fields
+      } = structuredClone(DEFAULT_WORKSPACE);
+      const oldAccount = {
+        ...account(undefined, "Legacy Default"),
+        schemaVersion: version === 1 ? 3 : version === 5 ? 5 : 4,
+        achievementCompletion: { completedIds: [101] },
+      };
+      const previous = {
+        ...fields,
+        schemaVersion: version,
+        account: oldAccount,
+        characterLightConeIds: { "1101": ["20001"] },
+        localAchievementCompletion: { completedIds: [103] },
+        triageRules: { ...fields.triageRules, keepScoreAtLeast: 77 },
+        ...(version >= 4 ? { buildPresetSubscription: null } : {}),
+      };
+      localStorage.setItem(
+        STORAGE_KEYS.workspace,
+        JSON.stringify({ version, state: previous })
+      );
+      await useWorkspaceStore.persist.rehydrate();
+      const hydrated = useWorkspaceStore.getState();
+      expect(hydrated.schemaVersion).toBe(WORKSPACE_SCHEMA_VERSION);
+      expect(hydrated.activeAccountProfileId).toBe("default");
+      expect(hydrated.accountProfiles.default).toEqual(hydrated.account);
+      expect(hydrated.account).toMatchObject({
+        schemaVersion: 5,
+        profileId: oldAccount.profileId,
+        nickname: oldAccount.nickname,
+        achievementCompletion: oldAccount.achievementCompletion,
+      });
+      expect(hydrated.characterLightConeIds).toEqual(
+        previous.characterLightConeIds
+      );
+      expect(hydrated.localAchievementCompletion).toEqual(
+        previous.localAchievementCompletion
+      );
+      expect(hydrated.triageRules).toEqual(previous.triageRules);
+      const backup = createBackupEnvelope(DEFAULT_WORKSPACE);
+      const restored = parseBackup(
+        JSON.stringify({ ...backup, payload: previous })
+      ).payload;
+      expect(restored.accountProfiles.default).toEqual(hydrated.account);
+      expect(restored.activeAccountProfileId).toBe("default");
+      expect(restored.triageRules).toEqual(previous.triageRules);
+    }
+  );
+
+  it("backs up every profile, restores the selection, and rejects hidden credentials", () => {
+    const store = useWorkspaceStore.getState();
+    const first = store.syncCapturedAccount(account("600000001"), null);
+    const second = store.syncCapturedAccount(account("700000002"), first);
+    store.setActiveAccountProfile(second);
+    const workspace = JSON.parse(
+      localStorage.getItem(STORAGE_KEYS.workspace)!
+    ).state;
+    const backup = parseBackup(serializeBackup(workspace));
+    expect(Object.keys(backup.payload.accountProfiles)).toHaveLength(2);
+    expect(backup.payload.activeAccountProfileId).toBe(second);
+    expect(backup.payload.account?.uid).toBe("700000002");
+    expect(() =>
+      parseBackup(
+        JSON.stringify({
+          ...backup,
+          payload: {
+            ...backup.payload,
+            accountProfiles: {
+              ...backup.payload.accountProfiles,
+              [first]: {
+                ...backup.payload.accountProfiles[first],
+                cookie_token_v2: "sensitive",
+              },
+            },
+          },
+        })
+      )
+    ).toThrow(/Sensitive field/);
+  });
+
+  it("rejects ambiguous UID duplicates and an inconsistent active projection", () => {
+    const original = account("600000001");
+    expect(
+      PersistedWorkspaceSchema.safeParse({
+        ...DEFAULT_WORKSPACE,
+        account: original,
+        accountProfiles: { first: original, second: original },
+        activeAccountProfileId: "first",
+      }).success
+    ).toBe(false);
+    expect(
+      PersistedWorkspaceSchema.safeParse({
+        ...DEFAULT_WORKSPACE,
+        account: original,
+        accountProfiles: { first: original },
+        activeAccountProfileId: "missing",
+      }).success
+    ).toBe(false);
+  });
+});

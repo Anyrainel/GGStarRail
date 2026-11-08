@@ -22,17 +22,45 @@ export const WORKSPACE_USER_FIELDS = {
   triageRules: TriageRulesSchema,
 } as const;
 
-export const WORKSPACE_SCHEMA_VERSION = 5;
+export const WORKSPACE_SCHEMA_VERSION = 6;
 
 export const PersistedWorkspaceSchema = z
   .object({
     schemaVersion: z.literal(WORKSPACE_SCHEMA_VERSION),
     account: AccountSnapshotSchema.nullable(),
+    accountProfiles: z.record(
+      z.string().min(1).max(128),
+      AccountSnapshotSchema
+    ),
+    activeAccountProfileId: z.string().min(1).max(128).nullable(),
     ...WORKSPACE_USER_FIELDS,
     buildPresetSubscription: BuildPresetSubscriptionSchema.nullable(),
   })
   .strict()
   .superRefine((value, context) => {
+    const active = value.activeAccountProfileId;
+    const projected = active ? value.accountProfiles[active] : null;
+    if (
+      (active !== null && !projected) ||
+      JSON.stringify(value.account) !== JSON.stringify(projected ?? null)
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "Account projection must match the active profile",
+        path: ["activeAccountProfileId"],
+      });
+    }
+    const uids = new Set<string>();
+    for (const [id, account] of Object.entries(value.accountProfiles)) {
+      if (account.uid && uids.has(account.uid)) {
+        context.addIssue({
+          code: "custom",
+          message: "Duplicate account UID",
+          path: ["accountProfiles", id, "uid"],
+        });
+      }
+      if (account.uid) uids.add(account.uid);
+    }
     const seen = new Set<string>();
     const addDuplicateIssues = (
       values: readonly { id: string }[],
@@ -71,6 +99,8 @@ export const DEFAULT_WORKSPACE: PersistedWorkspace = {
   schemaVersion: WORKSPACE_SCHEMA_VERSION,
   characterLightConeIds: {},
   account: null,
+  accountProfiles: {},
+  activeAccountProfileId: null,
   localAchievementCompletion: { completedIds: [] },
   builds: [],
   buildPresetSubscription: null,

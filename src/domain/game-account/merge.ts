@@ -89,6 +89,23 @@ function withoutLightConeAssignment(lightCone: LightCone): LightCone {
   return unequipped;
 }
 
+function hasCaptureInstanceKey(item: { key: string }): boolean {
+  return /^capture-v1:(?:light-cone|relic):\d{8,12}:[a-f0-9]{64}$/.test(
+    item.key
+  );
+}
+
+function compatibleInstanceKeys(
+  left: { key: string },
+  right: { key: string }
+): boolean {
+  return (
+    !hasCaptureInstanceKey(left) ||
+    !hasCaptureInstanceKey(right) ||
+    left.key === right.key
+  );
+}
+
 function planCurrentRecordMatches<T extends { key: string }>(
   current: readonly T[],
   incoming: readonly T[],
@@ -133,20 +150,26 @@ function planCurrentRecordMatches<T extends { key: string }>(
     claimUniqueMatch(
       sourceIndex,
       (candidate) =>
-        candidate.key === source.key && sameVisibleIdentity(candidate, source)
+        candidate.key === source.key &&
+        (sameVisibleIdentity(candidate, source) ||
+          hasCaptureInstanceKey(source))
     );
   });
   incoming.forEach((source, sourceIndex) => {
     claimUniqueMatch(
       sourceIndex,
       (candidate) =>
+        compatibleInstanceKeys(candidate, source) &&
         sameEquippedTarget(candidate, source) &&
         sameVisibleIdentity(candidate, source)
     );
   });
   incoming.forEach((source, sourceIndex) => {
-    claimUniqueMatch(sourceIndex, (candidate) =>
-      sameVisibleIdentity(candidate, source)
+    claimUniqueMatch(
+      sourceIndex,
+      (candidate) =>
+        compatibleInstanceKeys(candidate, source) &&
+        sameVisibleIdentity(candidate, source)
     );
   });
 
@@ -213,7 +236,7 @@ function mergeLightCones(
     merged[index] = {
       ...existing,
       ...lightCone,
-      key: existing.key,
+      key: hasCaptureInstanceKey(lightCone) ? lightCone.key : existing.key,
       locked: lightCone.locked ?? existing.locked,
     };
   });
@@ -301,7 +324,7 @@ function mergeRelics(
     merged[index] = {
       ...existing,
       ...relic,
-      key: existing.key,
+      key: hasCaptureInstanceKey(relic) ? relic.key : existing.key,
       locked: relic.locked ?? existing.locked,
       discarded: relic.discarded ?? existing.discarded,
     };

@@ -1008,6 +1008,73 @@ describe("GOODScanner HSR import compatibility", () => {
 });
 
 describe("interoperable HSR scanner v4 imports", () => {
+  function identifiedCapture() {
+    const fixture = structuredClone(hsrScannerV4Fixture);
+    return {
+      ...fixture,
+      generator: {
+        name: "GOODScanner",
+        version: "0.2.0",
+        itemIdentity: "account-instance-v1",
+      },
+      metadata: {
+        ...fixture.metadata,
+        uid: "600000001",
+        nickname: "Captured nickname",
+      },
+      light_cones: fixture.light_cones.map((item, index) => ({
+        ...item,
+        _uid: String(index + 1).padStart(64, "a"),
+      })),
+      relics: fixture.relics.map((item, index) => ({
+        ...item,
+        _uid: String(index + 1).padStart(64, "b"),
+      })),
+    };
+  }
+
+  it("carries captured account identity and stable private item identities through upgrades", async () => {
+    const captured = identifiedCapture();
+    const initial = await parseVersionedScannerExport(captured);
+    expect(initial.account).toMatchObject({
+      uid: "600000001",
+      nickname: "Captured nickname",
+    });
+    const oldKey = initial.account.relics[0]!.key;
+    expect(oldKey).toMatch(/^capture-v1:relic:600000001:[a-f0-9]{64}$/);
+    captured.relics[0]!.level = captured.relics[0]!.level === 15 ? 14 : 15;
+    const updated = await parseVersionedScannerExport(captured);
+    expect(updated.account.relics[0]!.key).toBe(oldKey);
+    const merged = applyAccountImport(
+      initial.account,
+      updated.account,
+      "merge"
+    );
+    expect(merged.relics).toHaveLength(initial.account.relics.length);
+    expect(merged.relics[0]!.level).toBe(captured.relics[0]!.level);
+    captured.metadata.uid = "600000002";
+    expect(
+      (await parseVersionedScannerExport(captured)).account.relics[0]!.key
+    ).not.toBe(oldKey);
+  });
+
+  it("requires UID and valid unique opaque instance IDs for the capture identity contract", async () => {
+    const missingUid = { ...identifiedCapture(), metadata: { uid: null } };
+    await expect(parseVersionedScannerExport(missingUid)).rejects.toThrow(
+      "CAPTURE_INSTANCE_IDENTITY_REQUIRES_ACCOUNT_UID"
+    );
+    const malformed = identifiedCapture();
+    malformed.relics[0]!._uid = "scan-order-1";
+    await expect(parseVersionedScannerExport(malformed)).rejects.toThrow(
+      "INVALID_CAPTURE_INSTANCE_IDENTITY"
+    );
+    const duplicate = identifiedCapture();
+    duplicate.relics.push({ ...duplicate.relics[0]!, location: "" });
+    await expect(parseVersionedScannerExport(duplicate)).rejects.toThrow(
+      "INVALID_CAPTURE_INSTANCE_IDENTITY"
+    );
+  });
+
   function goodScannerV4(achievements?: number[]) {
     return {
       source: "HSR-Scanner",

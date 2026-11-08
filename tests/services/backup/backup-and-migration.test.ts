@@ -97,7 +97,11 @@ describe("independent persistence and backup identity", () => {
 
   it("rejects unsupported workspace versions instead of guessing", () => {
     const backup = createBackupEnvelope(DEFAULT_WORKSPACE);
-    for (const version of [0, 6, 7]) {
+    for (const version of [
+      0,
+      WORKSPACE_SCHEMA_VERSION + 1,
+      WORKSPACE_SCHEMA_VERSION + 2,
+    ]) {
       expect(() =>
         parseBackup(
           JSON.stringify({
@@ -188,6 +192,8 @@ describe("independent persistence and backup identity", () => {
         schemaVersion: WORKSPACE_SCHEMA_VERSION,
         buildPresetSubscription: null,
         account: hydrated.account,
+        accountProfiles: { default: hydrated.account },
+        activeAccountProfileId: "default",
       });
       const native = parseScannerExport({
         format: "ggstarrail-scanner-export",
@@ -236,8 +242,12 @@ describe("independent persistence and backup identity", () => {
 
 /** Pre-subscription workspace fields, as stored by released v1–v3 clients. */
 function historicalWorkspace() {
-  const { buildPresetSubscription: _subscription, ...fields } =
-    structuredClone(DEFAULT_WORKSPACE);
+  const {
+    buildPresetSubscription: _subscription,
+    accountProfiles: _profiles,
+    activeAccountProfileId: _active,
+    ...fields
+  } = structuredClone(DEFAULT_WORKSPACE);
   return fields;
 }
 

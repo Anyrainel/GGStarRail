@@ -100,8 +100,12 @@ describe("complete Quest capture imports", () => {
         completedIds: [[...(await loadAchievementIds())][0]!],
       },
     };
-    const { buildPresetSubscription: _subscription, ...oldFields } =
-      structuredClone(DEFAULT_WORKSPACE);
+    const {
+      buildPresetSubscription: _subscription,
+      accountProfiles: _profiles,
+      activeAccountProfileId: _active,
+      ...oldFields
+    } = structuredClone(DEFAULT_WORKSPACE);
     const old = {
       ...oldFields,
       schemaVersion: 1,

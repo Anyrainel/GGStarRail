@@ -86,3 +86,19 @@ technical details. Diagnostic redaction covers cookie/token labels, JWT-shaped
 values, and long hex values. Credential-adjacent providers should still throw
 bounded error codes so redaction is defense in depth rather than the primary
 control.
+
+## Automatic local inventory sync
+
+Enabling continuous sync authorizes hands-off writes: verified UID metadata
+routes each snapshot to its matching local profile, creating a separate profile
+for a previously unseen UID. Nicknames are display labels only. UID-less
+captures use the one explicitly selected fallback profile regardless of account
+identity. The setting and port remain device-local and are excluded from
+workspace backups. Capture session changes reset deduplication, not consent.
+Normal manual imports retain their review and UID conflict checks.
+
+The optional `account-instance-v1` scanner contract accepts opaque item IDs only
+with account UID, the exact generator marker, a 64-character lowercase hex
+shape and uniqueness within each item family. Raw server item identifiers and
+credentials remain forbidden. Account UID is routing metadata, not proof of
+ownership or website authentication.

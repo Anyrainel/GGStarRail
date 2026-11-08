@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { BACKUP_IDENTITY } from "@/config/identity";
+import { synchronizeAccountProfiles } from "@/domain/game-account/accountProfiles";
 import { migrateWorkspacePayload } from "@/stores/migration/workspace";
 import {
   type PersistedWorkspace,
@@ -29,7 +30,10 @@ export function createBackupEnvelope(
   workspace: PersistedWorkspace,
   now = new Date()
 ): BackupEnvelope {
-  const payload = PersistedWorkspaceSchema.parse(workspace);
+  const payload = PersistedWorkspaceSchema.parse({
+    ...workspace,
+    ...synchronizeAccountProfiles(workspace),
+  });
   assertNoSensitiveFields(payload);
   return {
     ...BACKUP_IDENTITY,

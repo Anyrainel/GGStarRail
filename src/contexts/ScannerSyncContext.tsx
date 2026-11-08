@@ -7,9 +7,6 @@ import {
   useRef,
   useState,
 } from "react";
-import type { AccountImportMode } from "@/domain/game-account/merge";
-import { applyAccountImport } from "@/domain/game-account/merge";
-import type { AccountSnapshot } from "@/domain/game-account/schemas";
 import { redactDiagnostic } from "@/lib/security/credentials";
 import {
   ContinuousCaptureError,
@@ -17,62 +14,75 @@ import {
   ScannerManagerError,
 } from "@/providers/scanner/companion/client";
 import { parseVersionedScannerExport } from "@/providers/scanner/formats/schema";
-import type { AccountImportDraft } from "@/providers/types";
-import {
-  continuousInventory,
-  rememberContinuousEquipment,
-  requiresEquipmentReview,
-} from "@/services/scanner/continuous";
+import { continuousInventory } from "@/services/scanner/continuous";
+import { useScannerSyncStore } from "@/stores/useScannerSyncStore";
 import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
 
-export type ContinuousReview = (mode: AccountImportMode | "cancel") => boolean;
 type SyncStatus =
   | "off"
   | "waiting"
   | "synced"
-  | "review"
   | "connect"
   | "wrong-game"
   | "unsupported"
   | "disabled"
   | "failed"
-  | "response"
-  | "equipment";
+  | "response";
 interface ScannerSyncState {
   enabled: boolean;
   setEnabled: (enabled: boolean) => void;
+  fallbackProfileId: string | null;
+  setFallbackProfileId: (profileId: string) => void;
+  syncedProfileId: string | null;
   retry: () => void;
   port: string;
   setPort: (port: string) => void;
   status: SyncStatus;
   details: string | undefined;
-  review: { draft: AccountImportDraft; apply: ContinuousReview } | null;
 }
 const ScannerSyncContext = createContext<ScannerSyncState | null>(null);
 
-/** One memory-only session per app, independent of routes and import dialogs. */
+/** One app-owned listener; UID routing never depends on the visible account. */
 export function ScannerSyncProvider({ children }: { children: ReactNode }) {
-  const [enabled, updateEnabled] = useState(false);
+  const enabled = useScannerSyncStore((state) => state.enabled);
+  const fallbackProfileId = useScannerSyncStore(
+    (state) => state.fallbackProfileId
+  );
+  const port = useScannerSyncStore((state) => state.port);
   const [attempt, setAttempt] = useState(0);
-  const [port, setPort] = useState("8765");
   const [status, setStatus] = useState<SyncStatus>("off");
   const [details, setDetails] = useState<string>();
-  const [review, setReview] = useState<ScannerSyncState["review"]>(null);
+  const [syncedProfileId, setSyncedProfileId] = useState<string | null>(null);
   const stop = useRef<(() => void) | null>(null);
   const setEnabled = useCallback((next: boolean) => {
     if (!next) stop.current?.();
-    updateEnabled(next);
+    const settings = useScannerSyncStore.getState();
+    settings.configure({
+      enabled: next,
+      ...(next
+        ? {
+            fallbackProfileId:
+              useWorkspaceStore.getState().activeAccountProfileId ??
+              settings.fallbackProfileId,
+          }
+        : {}),
+    });
+  }, []);
+  const setPort = useCallback((next: string) => {
+    useScannerSyncStore.getState().configure({ port: next });
+  }, []);
+  const setFallbackProfileId = useCallback((next: string) => {
+    useScannerSyncStore.getState().configure({ fallbackProfileId: next });
   }, []);
   const retry = useCallback(() => {
     stop.current?.();
     setAttempt((current) => current + 1);
   }, []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Retry deliberately starts a fresh connection and invalidates approval.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Retry deliberately starts a fresh connection.
   useEffect(() => {
     if (!enabled) {
       setStatus("off");
-      setReview(null);
       return;
     }
     const abort = new AbortController();
@@ -83,24 +93,12 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
     let session: string | undefined;
     let revision = -1;
     let content: string | undefined;
-    let baseline: AccountSnapshot | null = null;
-    let authorized: AccountSnapshot | null = null;
-    let pending = false;
-    let reviewAccount: AccountSnapshot | null | undefined;
-    let reviewGeneration = 0;
     setStatus("connect");
     setDetails(undefined);
-    function invalidate() {
-      authorized = null;
-      reviewGeneration += 1;
-      pending = false;
-      setReview(null);
-    }
     function dispose() {
       abort.abort();
       requestAbort?.abort();
       clearTimeout(timer);
-      invalidate();
     }
     stop.current = dispose;
     try {
@@ -123,23 +121,11 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
         if (session === snapshot.sessionId && snapshot.revision < revision)
           throw new ContinuousCaptureError("response");
         if (session !== snapshot.sessionId) {
-          invalidate();
           session = snapshot.sessionId;
           revision = -1;
-          baseline = null;
           content = undefined;
         }
-        const current = useWorkspaceStore.getState().account;
-        if (
-          (authorized && current !== authorized) ||
-          (pending && current !== reviewAccount)
-        ) {
-          invalidate();
-          revision = -1;
-          content = undefined;
-          baseline = null;
-        }
-        if (snapshot.revision !== revision && !pending) {
+        if (snapshot.revision !== revision) {
           const nextContent = JSON.stringify(snapshot.data);
           if (content !== nextContent) {
             const draft = await parseVersionedScannerExport(
@@ -148,79 +134,19 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
             );
             if (abort.signal.aborted) return;
             const incoming = continuousInventory(draft.account);
-            if (
-              authorized &&
-              useWorkspaceStore.getState().account !== authorized
-            ) {
-              invalidate();
-              baseline = null;
+            const settings = useScannerSyncStore.getState();
+            const target = useWorkspaceStore
+              .getState()
+              .syncCapturedAccount(incoming, settings.fallbackProfileId);
+            if (settings.fallbackProfileId === null) {
+              settings.configure({ fallbackProfileId: target });
             }
-            if (baseline && requiresEquipmentReview(baseline, incoming)) {
-              invalidate();
-              setStatus("equipment");
-              return;
-            }
-            if (!authorized) {
-              const expected = useWorkspaceStore.getState().account;
-              reviewAccount = expected;
-              const generation = ++reviewGeneration;
-              pending = true;
-              setStatus("review");
-              setReview({
-                draft: { ...draft, account: incoming },
-                apply: (mode) => {
-                  if (mode === "cancel") {
-                    setEnabled(false);
-                    return true;
-                  }
-                  if (
-                    abort.signal.aborted ||
-                    generation !== reviewGeneration ||
-                    useWorkspaceStore.getState().account !== expected
-                  )
-                    return false;
-                  const merged = applyAccountImport(expected, incoming, mode);
-                  if (
-                    mode === "merge" &&
-                    expected &&
-                    requiresEquipmentReview(expected, incoming) &&
-                    (merged.relics.length >
-                      Math.max(
-                        expected.relics.length,
-                        incoming.relics.length
-                      ) ||
-                      merged.lightCones.length >
-                        Math.max(
-                          expected.lightCones.length,
-                          incoming.lightCones.length
-                        ))
-                  ) {
-                    setStatus("equipment");
-                    return false;
-                  }
-                  useWorkspaceStore
-                    .getState()
-                    .applyAccountImport(incoming, mode);
-                  authorized = useWorkspaceStore.getState().account;
-                  baseline = incoming;
-                  pending = false;
-                  setReview(null);
-                  setStatus("synced");
-                  return true;
-                },
-              });
-            } else {
-              useWorkspaceStore
-                .getState()
-                .applyAccountImport(incoming, "merge");
-              authorized = useWorkspaceStore.getState().account;
-              baseline = rememberContinuousEquipment(baseline, incoming);
-              setStatus("synced");
-            }
+            setSyncedProfileId(target);
           }
           revision = snapshot.revision;
           content = nextContent;
         }
+        setStatus("synced");
         setDetails(undefined);
       } catch (error) {
         if (abort.signal.aborted) return;
@@ -236,10 +162,8 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
                   ? "connect"
                   : "response"
               );
-        invalidate();
         revision = -1;
         content = undefined;
-        baseline = null;
         setStatus(wrongGame ? "wrong-game" : failure.code);
         setDetails(
           failure.details ? redactDiagnostic(failure.details) : undefined
@@ -256,19 +180,21 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
       dispose();
       if (stop.current === dispose) stop.current = null;
     };
-  }, [enabled, port, setEnabled, attempt]);
+  }, [enabled, port, fallbackProfileId, attempt]);
 
   return (
     <ScannerSyncContext.Provider
       value={{
         enabled,
         setEnabled,
+        fallbackProfileId,
+        setFallbackProfileId,
+        syncedProfileId,
         retry,
         port,
         setPort,
         status,
         details,
-        review,
       }}
     >
       {children}

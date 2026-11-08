@@ -50,9 +50,12 @@ function completionAccountIdentity(
   account: {
     profileId: string;
     source: { importedAt: string };
-  } | null
+  } | null,
+  activeProfileId: string | null
 ): string | null {
-  return account ? `${account.profileId}\0${account.source.importedAt}` : null;
+  return account
+    ? `${activeProfileId ?? account.profileId}\0${account.source.importedAt}`
+    : null;
 }
 
 function CategoryList({
@@ -404,6 +407,9 @@ export function AchievementArchiveContent({
   const { t } = useI18n();
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const account = useWorkspaceStore((state) => state.account);
+  const activeAccountProfileId = useWorkspaceStore(
+    (state) => state.activeAccountProfileId
+  );
   const localAchievementCompletion = useWorkspaceStore(
     (state) => state.localAchievementCompletion
   );
@@ -417,7 +423,10 @@ export function AchievementArchiveContent({
     () => new Set(achievementCompletion?.completedIds ?? []),
     [achievementCompletion]
   );
-  const accountIdentity = completionAccountIdentity(account);
+  const accountIdentity = completionAccountIdentity(
+    account,
+    activeAccountProfileId
+  );
   const [filterSnapshot, setFilterSnapshot] =
     useState<CompletionFilterSnapshot>(() => ({
       accountIdentity,

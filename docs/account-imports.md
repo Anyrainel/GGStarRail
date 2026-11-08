@@ -241,25 +241,40 @@ codes, never request material or an upstream error body.
 
 ## Continuous scanner inventory
 
-The account import panel enables a non-persistent background sync session using
-the Star Rail loopback manager connection. The app owns the session, so closing
-the panel and navigating between pages keep syncing. A global status bar shows
-the session state, opens settings or pending review, and turns sync off directly.
-Review never opens a blocking dialog automatically. Disabling sync, importing
-another source, or leaving the site aborts requests and clears timers. GET /continuous is serialized
+The account import panel enables background sync using the Star Rail loopback
+manager connection. Its enabled choice and fallback target are device-local.
+The app owns the session, so closing the panel and navigating between pages
+keep syncing. A global status bar shows the destination, opens settings, and
+turns sync off directly. Disabling sync, importing another source, or leaving
+the site aborts requests and clears timers. GET /continuous is serialized
 at three-second intervals with an eight-second request deadline; revisions are
 deduplicated per server session. Unix-millisecond updatedAt is the import timestamp.
 
-Each baseline goes through the existing review and identity controls. Authorization
-is bound to the reviewed account object and server session. A no-data/login gap,
-network failure, external account change, or new session invalidates it. Continuous
-imports downgrade inventory coverage to unknown so missing items are retained, and
-omit quest and achievement evidence so existing progress survives a merge.
+Continuous sync is an explicit device-local setting. Once enabled, identified
+captures route by UID to an existing account profile or create a separate one;
+an unbound Default profile is augmented when no matching UID profile exists.
+Changing accounts and reconnecting do not require another review. The visible
+account does not determine the destination of an identified capture.
 
-HSR-Scanner synthetic IDs are scan-order IDs, not stable instance IDs. If equipment
-keys disappear while new keys appear, automatic import stops instead of treating a
-possible upgrade as an additional item. Review a fresh scanner file to reconcile
-such changes. Full automatic upgrade reconciliation requires a scanner contract
-that supplies stable, privacy-safe equipment identities. This client does not infer
-those identities from scan order. Scanner deletion-only and scalar-only updates
-are not all decoded; a fresh login supplies a new baseline.
+Unidentified captures write to the single selected fallback profile, even when
+the game account cannot be verified. The target is fixed when enabled and can be
+changed in connection settings. This preference is kept outside workspace
+backups, so restoring game data cannot enable automatic writes.
+
+Workspace v6 preserves every account profile and its selected active account.
+Legacy v1–v5 workspaces retain their account and local settings under Default;
+identified imports can bind it without discarding quests, achievements or other
+stored profiles. A matching UID profile always wins over an unbound Default.
+
+Capture exports marked `generator.itemIdentity=account-instance-v1` must contain
+a UID and unique opaque 64-character item IDs. These account-scoped identities
+survive upgrades and let partial updates replace the same instance. Legacy/OCR
+scan-order IDs remain untrusted. Continuous imports downgrade all inventory
+coverage to unknown: structural baseline detection does not prove every owned
+item was received. Missing records never delete richer local inventory. Stable
+capture identities still update an upgraded item in place without confirmation.
+Legacy unstable identities can retain older entries rather than guessing an
+upgrade or deletion. Normal file imports keep their declared coverage and can
+reconcile a fresh inventory. Quest and achievement progress absent from the
+live inventory feed is preserved. Unsupported packet changes can still require
+a fresh login baseline.
