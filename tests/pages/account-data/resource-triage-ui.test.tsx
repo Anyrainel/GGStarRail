@@ -18,6 +18,7 @@ import type { AccountSnapshot } from "@/domain/game-account/schemas";
 import { I18nProvider } from "@/i18n/I18nContext";
 import { ResourceView } from "@/pages/game-account/ResourceView";
 import { TriageView } from "@/pages/game-account/TriageView";
+import { generatedRelicMainStatDisplayValues } from "@/providers/relicMainStat";
 import { loadBuildReferences } from "@/services/catalog/buildReferences";
 import { useResourceSettingsStore } from "@/stores/useResourceSettingsStore";
 import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
@@ -355,6 +356,76 @@ describe("Resource and Relic Triage views", () => {
     expect(await countCardsAcrossTabs(user)).toBe(planarCount);
     expect(screen.queryByText(/Showing the first/)).not.toBeInTheDocument();
   }, 30_000);
+
+  it("renders supported four-star Relics in the decision tabs and total count", async () => {
+    const [baseAccount, references] = await Promise.all([
+      createDemoAccount(new Date("2026-09-02T00:00:00.000Z")),
+      loadBuildReferences(),
+    ]);
+    const equippedHead = baseAccount.relics.find(
+      (relic) => relic.slot === "head" && relic.equippedCharacterKey
+    );
+    const piece = [...references.relicPieces.byId.values()].find(
+      (candidate) =>
+        candidate.rarity === 4 &&
+        candidate.slot === "HEAD" &&
+        candidate.set_id === equippedHead?.setId
+    );
+    if (!equippedHead || !piece) {
+      throw new Error("Matching four-star head reference missing");
+    }
+    const account = await prepareBuildWorkspace({
+      ...baseAccount,
+      relics: [
+        ...baseAccount.relics,
+        {
+          ...equippedHead,
+          key: "triage-ui-four-star",
+          definitionId: piece.id,
+          rarity: piece.rarity,
+          level: piece.max_level,
+          equippedCharacterKey: undefined,
+          locked: false,
+          discarded: false,
+          substats: [],
+          mainStat: {
+            statId: "HPDelta",
+            value: generatedRelicMainStatDisplayValues(
+              piece,
+              "HPDelta",
+              piece.max_level,
+              references.properties.properties,
+              references.progression.relic_main_affixes
+            ).uiRounded,
+          },
+        },
+      ],
+    });
+    const workspace = useWorkspaceStore.getState();
+    workspace.replaceBuildWorkspace({
+      builds: workspace.builds,
+      scoreProfiles: workspace.scoreProfiles.map((profile) => ({
+        ...profile,
+        statWeights: {},
+        includeMainStat: true,
+        mainStatWeight: 1,
+      })),
+      triageRules: workspace.triageRules,
+    });
+    const user = userEvent.setup();
+    renderView(<TriageView />);
+
+    await user.click(await screen.findByRole("tab", { name: /^Keep/ }));
+    const fourStar = screen
+      .getAllByRole("article")
+      .find((card) => card.querySelector('[data-item-rarity="4"]'));
+    expect(fourStar).toHaveAttribute("data-triage-decision", "keep");
+    expect(within(fourStar!).getByText("Meets keep score")).toBeVisible();
+    expect(
+      screen.getByText(`${account.relics.length} Relics analyzed:`)
+    ).toBeInTheDocument();
+    expect(await countCardsAcrossTabs(user)).toBe(account.relics.length);
+  });
 
   it("updates triage thresholds from the rules popover and switches decision tabs", async () => {
     await prepareBuildWorkspace();
