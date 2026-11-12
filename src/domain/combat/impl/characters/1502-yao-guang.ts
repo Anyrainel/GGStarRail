@@ -175,6 +175,10 @@ export default defineCharacter("1502", (k) => {
     },
     after: (ctx) => {
       if (k.e(4)) ctx.setCounter(ctx.self, E4_PENDING, 1);
+      if (ctx.elationAscension > 0) {
+        ctx.gainEnergy(ctx.self, k.ascensionParam(ctx, 2), { fixed: true });
+        ctx.addTeamResource("punchline", k.ascensionParam(ctx, 4));
+      }
       ctx.ahaExtraTurn(fixedPunchline);
     },
   });
@@ -234,7 +238,7 @@ export default defineCharacter("1502", (k) => {
       ctx.deal(
         {
           shape: "bounce",
-          each: k.param("04", 1),
+          each: k.param("04", 1) * (1 + k.ascensionParam(ctx, 1)),
           bounces: 1 + ctx.self.counter(SP_SPENT),
           kind: "elation",
           combatType: event.unit.combatType,

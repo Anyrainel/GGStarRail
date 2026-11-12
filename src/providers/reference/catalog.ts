@@ -1,6 +1,9 @@
 import { getReferenceLocale } from "@/config/referenceLocale";
 import { canonicalCharacterId } from "@/domain/characterIdentity";
-import type { ReferenceLocale } from "@/domain/provenance";
+import type {
+  ReferenceLocale,
+  RuntimeReferenceManifest,
+} from "@/domain/provenance";
 import { RuntimeReferenceManifestSchema } from "@/domain/provenance";
 import manifestJson from "@/generated/catalog/manifest.json";
 import { loadAchievementLogic } from "@/providers/reference/achievementLoader";
@@ -29,7 +32,9 @@ async function loadMember<T>(
   locale: ReferenceLocale
 ): Promise<T> {
   const [document] = await Promise.all([
-    loadGameMember(collection, locale) as Promise<MemberDocument<T, "2.0.0">>,
+    loadGameMember(collection, locale) as Promise<
+      MemberDocument<T, RuntimeReferenceManifest["schema_version"]>
+    >,
     loadCatalogAssetLookup(),
   ]);
   if (
@@ -44,10 +49,10 @@ async function loadMember<T>(
 async function loadDefinitions<T extends { id: string | number }>(
   collection: string,
   locale: ReferenceLocale
-): Promise<DefinitionCatalog<T, "2.0.0">> {
+): Promise<DefinitionCatalog<T, RuntimeReferenceManifest["schema_version"]>> {
   const values = await loadMember<readonly T[]>(collection, locale);
   return {
-    schemaVersion: "2.0.0",
+    schemaVersion: HSR_REFERENCE_MANIFEST.schema_version,
     values,
     byId: new Map(values.map((entry) => [entry.id, entry])),
   };
@@ -108,7 +113,7 @@ export async function loadPropertyTables(
     relic_slots: relicSlots,
   } = await loadMember<PropertyTables>("property_tables", locale);
   return {
-    schemaVersion: "2.0.0",
+    schemaVersion: HSR_REFERENCE_MANIFEST.schema_version,
     properties,
     paths,
     combatTypes,

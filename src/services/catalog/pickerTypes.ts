@@ -3,7 +3,7 @@ export interface PickerItem {
   id: string;
   name: string;
   searchText: string;
-  iconPath: string;
+  iconPath: string | null;
   rarity: number | null;
   cornerAsset?: CatalogAssetRef & { alt: string };
   tags?: readonly string[];

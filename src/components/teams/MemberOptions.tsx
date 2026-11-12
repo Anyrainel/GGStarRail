@@ -34,7 +34,7 @@ type OptionValue = boolean | number | string;
 interface SourceArt {
   kind: "character" | "light-cone" | "relic-set";
   id: string;
-  sourcePath: string | undefined;
+  sourcePath: string | null | undefined;
 }
 
 function OptionControl({

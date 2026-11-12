@@ -101,7 +101,7 @@ describe("HSR Tier List views", () => {
     const { container } = renderView(<RelicTierListView />);
 
     expect(
-      await screen.findByText("0 ranked · 62 in Pool", {}, catalogTimeout)
+      await screen.findByText("0 ranked · 64 in Pool", {}, catalogTimeout)
     ).toBeVisible();
     expect(screen.getByRole("tab", { name: "Cavern Relic" })).toHaveAttribute(
       "aria-selected",

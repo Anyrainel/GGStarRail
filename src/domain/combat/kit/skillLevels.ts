@@ -26,9 +26,9 @@ const BONUS_PATTERNS: readonly [LeveledAbility, RegExp][] = [
   ["memospriteTalent", /Memosprite Talent Lv\. \+(\d+)/],
   ["elationSkill", /Elation Skill Lv\. \+(\d+)/],
   ["basic", /Basic ATK Lv\. \+(\d+)/],
-  ["skill", /(?:^|\n|\\n)Skill Lv\. \+(\d+)/],
+  ["skill", /(?:^|\n|\\n|[.;]\s+)Skill Lv\. \+(\d+)/],
   ["ultimate", /Ultimate Lv\. \+(\d+)/],
-  ["talent", /(?:^|\n|\\n)Talent Lv\. \+(\d+)/],
+  ["talent", /(?:^|\n|\\n|[.;]\s+)Talent Lv\. \+(\d+)/],
 ];
 
 export function eidolonLevelBonuses(

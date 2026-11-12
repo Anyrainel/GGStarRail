@@ -21,7 +21,7 @@ This repository requires no producer-root environment variable. For a fresh clon
 run `npm run data:restore`, `npm run assets:webp`, and `npm run check`.
 
 `data:website:check` reconstructs the full released/beta catalog and validates
-strict schema 2.0 field shapes, bilingual text, character skills/traces/stat scaling, Light Cone
+strict schema 2.0/2.1 field shapes, bilingual text, character skills/traces/stat scaling, Light Cone
 superimpositions, Relic properties and affixes, and achievement categories/rewards/
 chains. It also compares GGScanner's public JSON field values against that
 catalog, including bilingual names, equipment ownership keys, and numeric affix
@@ -77,6 +77,21 @@ skill parameters, Eidolon adaptations, and Light Cone adaptations. These fields
 use the same locale pointer and revision-token transport as other game text.
 The four catalogs retain recipes, upgrade relationships, stat modifiers,
 activation tiers, source handbook visibility, and season memberships.
+
+Schema 2.1 adds the independent `currency_war_shop_goods` member. Every shop
+record retains its stable ID, group, bilingual text, parameters, cost, quality,
+and icon. A generic shop has no inferred playable owner. Explicit NPC references
+on equipment and bonds remain separate from playable Character references.
+Shop goods with no release or handbook evidence stay in the opt-in source channel.
+
+Complete Nanoka Character and Light Cone records use the ordinary beta transports.
+The manifest binds their exact `external_preview_ids` to `nanoka_evidence` version
+and checksum. They remain outside the production Scanner population. Partial
+archive previews retain the `nanoka_*` transports when required gameplay fields
+are missing. Skill `combat_facts` preserves the supplied Energy, Skill Point and
+Toughness values. `source_levels` retains parameter rows beyond the attainable
+Trace/Eidolon cap. Unresolved caps and absent source metadata are null, and only
+verified external previews can use the nullable gameplay fields.
 
 Currency War visibility comes from its datamine handbook flags and season
 indexes in an `OSPRODWin` client snapshot. Hidden definitions and nonproduction

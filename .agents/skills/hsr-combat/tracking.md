@@ -10,8 +10,8 @@
 | `npx vitest run tests/combat` | Registry health (every kit at E0/E6, S1/S5, all set tiers) and reference tests |
 | `formatTimeline(log)` | Action-by-action timeline for a scratch test |
 
-The facts in the dossier come from TurnBasedGameData at the revision pinned in
-`data-bundle.lock.json`, cached under `.cache/combat-facts/`.
+The facts in the dossier come from TurnBasedGameData at the generated catalog's
+`manifest.json` source revision, cached under `.cache/combat-facts/`.
 
 ## Tracker files
 

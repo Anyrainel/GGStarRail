@@ -456,8 +456,15 @@
           "type": "number"
         },
         "icon_path": {
-          "title": "Icon Path",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Icon Path"
         },
         "stat_scaling": {
           "items": {
@@ -771,7 +778,14 @@
           "default": null
         },
         "description": {
-          "$ref": "#/$defs/LocalizedText"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocalizedText"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "simple_description": {
           "anyOf": [
@@ -785,12 +799,26 @@
           "default": null
         },
         "hide_in_ui": {
-          "title": "Hide In Ui",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Hide In Ui"
         },
         "icon_path": {
-          "title": "Icon Path",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Icon Path"
         },
         "ultimate_icon_path": {
           "anyOf": [
@@ -805,12 +833,26 @@
           "title": "Ultimate Icon Path"
         },
         "normal_max_level": {
-          "title": "Normal Max Level",
-          "type": "integer"
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Normal Max Level"
         },
         "max_level": {
-          "title": "Max Level",
-          "type": "integer"
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max Level"
         },
         "levels": {
           "items": {
@@ -818,6 +860,32 @@
           },
           "title": "Levels",
           "type": "array"
+        },
+        "source_levels": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/CharacterSkillLevel"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Levels"
+        },
+        "combat_facts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CharacterSkillCombatFacts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -831,6 +899,71 @@
         "levels"
       ],
       "title": "CharacterSkill",
+      "type": "object"
+    },
+    "CharacterSkillCombatFacts": {
+      "additionalProperties": false,
+      "properties": {
+        "energy_regeneration": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Energy Regeneration"
+        },
+        "battle_point_requirement": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Battle Point Requirement"
+        },
+        "battle_point_gain": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Battle Point Gain"
+        },
+        "toughness_reduction": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Toughness Reduction",
+          "type": "array"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Kind"
+        }
+      },
+      "required": [
+        "energy_regeneration",
+        "battle_point_requirement",
+        "battle_point_gain",
+        "toughness_reduction",
+        "kind"
+      ],
+      "title": "CharacterSkillCombatFacts",
       "type": "object"
     },
     "CharacterSkillEnhancement": {
@@ -1167,6 +1300,13 @@
             "type": "string"
           },
           "title": "Character Ids",
+          "type": "array"
+        },
+        "npc_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Npc Ids",
           "type": "array"
         },
         "tiers": {
@@ -1610,6 +1750,13 @@
           "title": "Recommended Character Ids",
           "type": "array"
         },
+        "recommended_npc_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Recommended Npc Ids",
+          "type": "array"
+        },
         "season_ids": {
           "items": {
             "type": "integer"
@@ -1821,6 +1968,56 @@
         "parameters"
       ],
       "title": "CurrencyWarRank",
+      "type": "object"
+    },
+    "CurrencyWarShopGood": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "group_id": {
+          "title": "Group Id",
+          "type": "integer"
+        },
+        "name": {
+          "$ref": "#/$defs/LocalizedText"
+        },
+        "description": {
+          "$ref": "#/$defs/LocalizedText"
+        },
+        "parameters": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Parameters",
+          "type": "array"
+        },
+        "cost": {
+          "title": "Cost",
+          "type": "integer"
+        },
+        "quality": {
+          "title": "Quality",
+          "type": "integer"
+        },
+        "icon_path": {
+          "title": "Icon Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "group_id",
+        "name",
+        "description",
+        "parameters",
+        "cost",
+        "quality",
+        "icon_path"
+      ],
+      "title": "CurrencyWarShopGood",
       "type": "object"
     },
     "CurrencyWarSkill": {
@@ -2418,7 +2615,14 @@
           "$ref": "#/$defs/LocalizedText"
         },
         "background_description": {
-          "$ref": "#/$defs/LocalizedText"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocalizedText"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "max_ascension": {
           "title": "Max Ascension",
@@ -2429,8 +2633,15 @@
           "type": "integer"
         },
         "icon_path": {
-          "title": "Icon Path",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Icon Path"
         },
         "stat_scaling": {
           "items": {
@@ -2558,10 +2769,17 @@
           "default": null
         },
         "properties": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/PropertyValue"
-          },
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/PropertyValue"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
           "title": "Properties"
         }
       },
@@ -3432,6 +3650,13 @@
       },
       "title": "Currency War Bonds",
       "type": "array"
+    },
+    "currency_war_shop_goods": {
+      "items": {
+        "$ref": "#/$defs/CurrencyWarShopGood"
+      },
+      "title": "Currency War Shop Goods",
+      "type": "array"
     }
   },
   "required": [
@@ -3446,7 +3671,8 @@
     "currency_war_equipment",
     "currency_war_environments",
     "currency_war_strategies",
-    "currency_war_bonds"
+    "currency_war_bonds",
+    "currency_war_shop_goods"
   ],
   "title": "ReferenceBundle",
   "type": "object"

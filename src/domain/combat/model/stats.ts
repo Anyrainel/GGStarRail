@@ -135,7 +135,7 @@ export const PROPERTY_STAT: Readonly<Record<string, PropertyStatMapping>> = {
   [STAT_IDS.def]: { stat: "defFlat" },
   [STAT_IDS.defPercent]: { stat: "defPct" },
   [STAT_IDS.spd]: { stat: "spdFlat" },
-  [STAT_IDS.baseSpd]: { stat: "spdFlat" },
+  [STAT_IDS.baseSpd]: { stat: "spdBase" },
   SpeedAddedRatio: { stat: "spdPct" },
   [STAT_IDS.critRate]: { stat: "critRate" },
   [STAT_IDS.critDmg]: { stat: "critDmg" },

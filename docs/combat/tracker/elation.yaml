@@ -372,3 +372,130 @@
     never reads scaling. The Skill is also used when an ally Character is
     at 50% HP or lower (the Talent's threshold). The Talent's damage
     reduction, A4's cleanse, and E1's revive stay unmodeled (U12).
+- id: aeon-aha-aha-action-advance
+  entity: "1511"
+  rule: U11
+  status: completed
+  category: engine-gap
+  summary: >
+    Aeon Aha's Ultimate does not advance the separate Aha battle unit by
+    20%, or by 100% after the first Ultimate at E6. Kit handlers cannot
+    obtain that unit before its first Aha Instant.
+  detail: >
+    C1511 uses ctx.aha for sourced 20% Ultimate advance and first-use E6 full advance.
+    Tests verify later E6 Ultimates only advance20% and Faces expires at the playable
+    Character third own turn start.
+- id: aeon-aha-instant-last-participant
+  entity: "1511"
+  rule: U8
+  status: completed
+  category: engine-gap
+  summary: >
+    Aeon Aha's Elation Skill follows team slot order instead of always
+    executing last in the Aha Instant, regardless of Participant ID.
+  detail: >
+    C1511 declares stable last Elation priority. Tests cover all four team slots,
+    ordinary/extra Instants, preserved other-participant order, queued reactions and
+    final tally boundaries.
+- id: aeon-aha-allied-path-ascension
+  entity: "1511"
+  rule: U8
+  status: completed
+  category: engine-gap
+  summary: >
+    Faces of Elation applies Aeon Aha's own CRIT Rate, DEF ignore, and
+    Bliss refund but does not activate allies' new Innate Trace effects.
+  detail: >
+    All supplied ending29 rows are integrated through actual Faces-scoped runtime state,
+    including damage/resource/cap changes, Pearl original-grant retention, Evanescia
+    overflow/refund and next-Ultimate state, Silver Wolf conversion, Waveflair A4/SPD
+    and both Trailblazer variants. Ordinary Trace levels cannot select row2; E0/E2
+    activation/expiry tests pass.
+- id: aeon-aha-elation-debt
+  entity: "1511"
+  rule: C1
+  status: open
+  category: engine-gap
+  summary: >
+    The True Story of Aha's Elation Debt and E6's minimum debt have no
+    implementation. Debt claims enemy Max HP and immediately removes any
+    current HP inside that claim rather than acting as ordinary hit damage.
+  detail: >
+    Blocked on engine-enemy-hp-phase-debt. The mechanic is known from dfdf
+    4.7 skill151131 parameters1/3, rank6 parameter1, and
+    ExtraEffect10015114. It claims 25% of HP lost, normally capped at 10%
+    Max HP, and E6 enforces a minimum 20% Max HP claim. Claiming a region
+    immediately removes any current HP in it, and the claim persists into
+    phase transitions. Concrete scenario enemy Max HP, starting/current HP,
+    and phase-transition HP/reset data are missing from the current battle
+    contract, as is damage feedback into that state. Those inputs and an
+    explicit phase contract are required before the known mechanic can be
+    evaluated. Keep this scope visible pending those data and engine work.
+- id: aeon-aha-instant-true-dmg-attribution
+  entity: "1511"
+  rule: C1
+  status: completed
+  category: engine-gap
+  summary: >
+    The Elation Skill's True DMG tally is applied to contributors during
+    the Aha Instant rather than released by Aeon Aha and split evenly at
+    its end. Aggregate damage is preserved, but attribution and targets differ.
+  detail: >
+    Replaced contributor trueDmg statuses with bounded C1511-owned deferred releases
+    including own final hits and Break-family damage. Inputs exclude prior True DMG and
+    rescore candidate panels; output splits evenly without a second formula. E4 ratio
+    25%, ordinary/extra windows, queued reactions and objective consistency have tests.
+- id: aeon-aha-a2-emanator-damage-owner
+  entity: "1511"
+  rule: C2
+  status: completed
+  category: bug
+  summary: >
+    A2's additional Elation hit copies the Emanator's Combat Type but uses
+    Aeon Aha as its attacker and damage-property source. The raw ability
+    assigns both to the ally holding Emanator of Elation.
+  detail: >
+    A2 finds the actual current Emanator and uses its attacker/property owner, Combat
+    Type and Certified Banger. The source A2 multiplier/origin and indirect silent
+    behavior remain. Tests select a different ally from the default option and verify
+    E0/E4 with Faces.
+
+- id: trailblazer-elation-ascension-buff-duration
+  entity: "8009"
+  rule: U5
+  status: completed
+  category: bug
+  summary: >
+    Activating or changing Faces of Elation reapplies Trailblazer's
+    conditional Ultimate CRIT DMG rider for a fresh full duration, allowing
+    it to remain after the original Ultimate buff expires.
+  detail: >
+    skill800903 param2 gives the Ultimate CRIT DMG effect three turns.
+    Conditional skill800929 param1 additionally increases that same
+    effect; it does not grant an independently renewed three-turn buff.
+    The elationAscensionChanged listener reapplies the separate
+    starward-ascended-crit-dmg status with its default three turns whenever
+    an ally still holds starward-crit-dmg. Verified through actual takeTurn
+    and checkUltimates calls: an original buff with one turn remaining
+    receives a three-turn row2 rider on Faces activation, then the base
+    expires at the next holder turn while the rider remains for two turns.
+    Preserve the original effect's remaining lifetime and remove its rider
+    when that grant ends, including row changes and expiry. The shared
+    canonical implementation also covers Trailblazer variant8010.
+    Triage confirms a source-supported duration bug. The rider inherits
+    the remaining lifetime of the actual Ultimate grant on each holder.
+    Faces activation or row1/row2 changes may change its magnitude while
+    that grant lasts. They must preserve its remaining turns. Base grant
+    removal or expiry removes the rider, and a real Ultimate refresh
+    refreshes both together. Verify the reproduced one-turn base receives
+    a one-turn rider and both expire together at the next holder turn.
+    Cover Faces off/on, row changes and a genuine Ultimate refresh through
+    the canonical turn/Ultimate entry points for both source variants.
+    Implemented same-applier/same-clock duration inheritance, including the
+    original skip-next-countdown state. The rider synchronizes on actual
+    Ultimate refresh, row changes and base removal, without extending the
+    original lifetime. Both variants pass real checkUltimates/takeTurn
+    regressions for one-turn remaining, Faces off/on, row1/row2, synchronized
+    expiry, mid-holder-turn activation and genuine three-turn refresh.
+    Reproduction: test-results/review-fixed-punchline.ts.
+    https://static.nanoka.cc/hsr/4.7.51/zh/character/8009.json

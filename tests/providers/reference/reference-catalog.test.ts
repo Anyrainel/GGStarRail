@@ -44,20 +44,20 @@ describe.each(["en", "zh-CN"] as const)(
           loadRelicPieces(),
         ]
       );
-      expect(achievements.size).toBe(1950);
-      expect(characters.values).toHaveLength(98);
-      expect(cones.values).toHaveLength(170);
-      expect(sets.values).toHaveLength(62);
-      expect(pieces.values).toHaveLength(774);
-      for (const id of ["133", "134", "327", "328"])
+      expect(achievements.size).toBe(1993);
+      expect(characters.values).toHaveLength(99);
+      expect(cones.values).toHaveLength(172);
+      expect(sets.values).toHaveLength(64);
+      expect(pieces.values).toHaveLength(790);
+      for (const id of ["133", "134", "327", "328", "329", "330"])
         expect(sets.byId.has(id)).toBe(true);
     });
     it("reconstructs all Currency War collections from independent bilingual members", async () => {
       const catalog = await loadCurrencyWarCatalog();
-      expect(catalog.equipment).toHaveLength(165);
-      expect(catalog.environments).toHaveLength(84);
-      expect(catalog.strategies).toHaveLength(334);
-      expect(catalog.bonds).toHaveLength(33);
+      expect(catalog.equipment).toHaveLength(269);
+      expect(catalog.environments).toHaveLength(120);
+      expect(catalog.strategies).toHaveLength(411);
+      expect(catalog.bonds).toHaveLength(67);
       for (const collection of [
         catalog.equipment,
         catalog.environments,
@@ -92,21 +92,21 @@ describe.each(["en", "zh-CN"] as const)(
       ]);
 
       expect(HSR_REFERENCE_REVISION).toBe(
-        "74a7b96fba32f00cf495a5c00b0311bd02207aaf"
+        "dfdfe3337bcfa14f000074d2dae7058118193ea6"
       );
-      expect(HSR_REFERENCE_MANIFEST.schema_version).toBe("2.0.0");
-      expect(achievementIds.size).toBe(1950);
-      expect(characters.values).toHaveLength(98);
-      expect(lightCones.values).toHaveLength(170);
-      expect(relicSets.values).toHaveLength(62);
-      expect(relicPieces.values).toHaveLength(774);
+      expect(HSR_REFERENCE_MANIFEST.schema_version).toBe("2.1.0");
+      expect(achievementIds.size).toBe(1993);
+      expect(characters.values).toHaveLength(101);
+      expect(lightCones.values).toHaveLength(174);
+      expect(relicSets.values).toHaveLength(64);
+      expect(relicPieces.values).toHaveLength(790);
       expect(propertyTables.properties).toHaveLength(56);
       expect(propertyTables.paths).toHaveLength(9);
       expect(propertyTables.combatTypes).toHaveLength(7);
       expect(propertyTables.relicSlots).toHaveLength(6);
-      expect(characters.schemaVersion).toBe("2.0.0");
-      expect(lightCones.schemaVersion).toBe("2.0.0");
-      expect(propertyTables.schemaVersion).toBe("2.0.0");
+      expect(characters.schemaVersion).toBe("2.1.0");
+      expect(lightCones.schemaVersion).toBe("2.1.0");
+      expect(propertyTables.schemaVersion).toBe("2.1.0");
 
       expect(achievementIds.has(4_010_101)).toBe(true);
       const march = characters.byId.get("1001");
@@ -149,13 +149,13 @@ describe.each(["en", "zh-CN"] as const)(
       const enhancements = expandedCharacters.flatMap(
         (character) => character.enhancements
       );
-      expect(skills).toHaveLength(648);
-      expect(ranks).toHaveLength(588);
-      expect(traces).toHaveLength(810);
-      expect(traces.flatMap((trace) => trace.levels)).toHaveLength(4_098);
+      expect(skills).toHaveLength(686);
+      expect(ranks).toHaveLength(606);
+      expect(traces).toHaveLength(856);
+      expect(traces.flatMap((trace) => trace.levels)).toHaveLength(4_249);
       expect(
         expandedCharacters.flatMap((character) => character.trace_stats)
-      ).toHaveLength(295);
+      ).toHaveLength(304);
       expect(march?.trace_stats).toEqual([
         { property_id: "DefenceAddedRatio", value: 0.225 },
         { property_id: "IceAddedRatio", value: 0.224 },
@@ -196,6 +196,11 @@ describe.each(["en", "zh-CN"] as const)(
       }
       for (const owner of [...expandedCharacters, ...enhancements, ...servants])
         for (const skill of owner.skills) {
+          if (skill.normal_max_level === null || skill.max_level === null) {
+            expect(skill.combat_facts).toBeTruthy();
+            expect(skill.source_levels).toEqual(skill.levels);
+            continue;
+          }
           expect(skill.normal_max_level).toBeGreaterThanOrEqual(1);
           expect(skill.max_level).toBeGreaterThanOrEqual(
             skill.normal_max_level
@@ -234,10 +239,10 @@ describe.each(["en", "zh-CN"] as const)(
         .flatMap((servant) => servant.skills)
         .find((skill) => skill.id === "1140710");
       expect(servantDescriptionFallback?.description).not.toBeNull();
-      expect(servantDescriptionFallback?.description.en?.value).toBe(
+      expect(servantDescriptionFallback?.description?.en?.value).toBe(
         servantDescriptionFallback?.simple_description?.en?.value
       );
-      expect(servantDescriptionFallback?.description["zh-CN"]?.value).toBe(
+      expect(servantDescriptionFallback?.description?.["zh-CN"]?.value).toBe(
         servantDescriptionFallback?.simple_description?.["zh-CN"]?.value
       );
 
@@ -245,7 +250,7 @@ describe.each(["en", "zh-CN"] as const)(
         lightCones.values.flatMap(
           (lightCone) => lightCone.effect.superimpositions
         )
-      ).toHaveLength(850);
+      ).toHaveLength(870);
       expect(
         lightCones.values.every(
           (lightCone) =>
@@ -286,10 +291,10 @@ describe.each(["en", "zh-CN"] as const)(
       expect(progression.relic_scoring.sub_affix_base_values).toHaveLength(12);
       expect(
         progression.relic_scoring.main_affix_character_weights
-      ).toHaveLength(98);
+      ).toHaveLength(99);
       expect(
         progression.relic_scoring.sub_affix_character_weights
-      ).toHaveLength(98);
+      ).toHaveLength(99);
       expect(Object.keys(progression).sort()).toEqual([
         "relic_main_affixes",
         "relic_scoring",

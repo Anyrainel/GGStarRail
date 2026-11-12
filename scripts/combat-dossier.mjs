@@ -8,8 +8,8 @@
 //   node scripts/combat-dossier.mjs R 108      Relic set
 //   node scripts/combat-dossier.mjs list C|L|R [--missing]
 //
-// Toughness, Energy, and Skill Point facts come from TurnBasedGameData at
-// the revision pinned in data-bundle.lock.json, cached under .cache/.
+// Toughness, Energy, and Skill Point facts use the generated catalog's
+// TurnBasedGameData revision, cached under .cache/.
 import {
   existsSync,
   mkdirSync,
@@ -19,6 +19,11 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
+import {
+  mergeBetaCharacterAdditions,
+  mergeReleasedData,
+} from "../src/providers/reference/gameDataUtil.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const gameDir = path.join(root, "src/generated/catalog");
@@ -27,13 +32,16 @@ const trackerDir = path.join(root, "docs/combat/tracker");
 const KIT_DIRS = { C: "characters", L: "lightCones", R: "relicSets" };
 
 function readJson(file) {
-  return JSON.parse(readFileSync(file, "utf8"));
+  const bytes = readFileSync(file);
+  return JSON.parse(file.endsWith(".gz") ? gunzipSync(bytes) : bytes);
 }
 
-function member(name) {
-  const stats = readJson(path.join(gameDir, `${name}_stats.json`)).value;
-  const en = readJson(path.join(gameDir, `${name}_en.json`));
-  const zh = readJson(path.join(gameDir, `${name}_zh.json`));
+function partition(name, beta) {
+  const prefix = beta ? `${name}_beta` : name;
+  const suffix = beta ? ".json.gz" : ".json";
+  const stats = readJson(path.join(gameDir, `${prefix}_stats${suffix}`));
+  const en = readJson(path.join(gameDir, `${prefix}_en${suffix}`));
+  const zh = readJson(path.join(gameDir, `${prefix}_zh${suffix}`));
   const text = (map, pointer) => {
     const value = map[pointer];
     return typeof value === "object" && value !== null ? value.value : value;
@@ -51,6 +59,17 @@ function member(name) {
     return value;
   };
   return resolve(stats);
+}
+
+function member(name) {
+  const released = partition(name, false);
+  if (!existsSync(path.join(gameDir, `${name}_beta_stats.json.gz`)))
+    return released.value;
+  const beta = partition(name, true);
+  const merged = mergeReleasedData(released, beta);
+  return (
+    name === "characters" ? mergeBetaCharacterAdditions(merged, beta) : merged
+  ).value;
 }
 
 function clean(textValue) {
@@ -112,8 +131,10 @@ function kitFile(kind, id) {
 }
 
 async function combatFacts() {
-  const lock = readJson(path.join(root, "data-bundle.lock.json"));
-  const revision = lock.sourceRevision;
+  const manifest = readJson(path.join(gameDir, "manifest.json"));
+  const revision = manifest.source_revision;
+  if (typeof revision !== "string" || !/^[0-9a-f]{40}$/.test(revision))
+    throw new Error("Generated catalog source revision must be a Git SHA");
   const cacheDir = path.join(root, ".cache/combat-facts", revision);
   mkdirSync(cacheDir, { recursive: true });
   const facts = new Map();
@@ -174,15 +195,6 @@ function trackerItems(entity) {
   return items;
 }
 
-const LEVELED = {
-  "001": 6,
-  "002": 10,
-  "003": 10,
-  "004": 10,
-  301: 6,
-  302: 6,
-  420: 10,
-};
 const TRACE_KIND = {
   "001": "basic",
   "002": "skill",
@@ -197,7 +209,6 @@ const TRACE_KIND = {
 async function character(id) {
   const data = member("characters").find((entry) => entry.id === id);
   if (!data) throw new Error(`Unknown Character ${id}`);
-  const facts = await combatFacts();
   const out = [];
   out.push(`# Character ${id} — ${data.name.en} / ${data.name.zh}`);
   out.push(
@@ -225,6 +236,9 @@ async function character(id) {
       servant.skills.map((skill) => ({ ...skill, servant: servant.id }))
     ),
   ];
+  const facts = skills.some((skill) => !skill.combat_facts)
+    ? await combatFacts()
+    : new Map();
   out.push(
     "\n## Abilities (param(skillId, n) reads #n at the effective level)"
   );
@@ -235,14 +249,16 @@ async function character(id) {
     )
       continue;
     const mapped = kindBySkill.get(skill.id);
-    const normal = LEVELED[mapped?.suffix] ?? 1;
+    const normal = skill.normal_max_level ?? 1;
     const levels = skill.levels;
     const at = (level) =>
       levels[Math.min(level, levels.length) - 1]?.parameters ?? [];
     out.push(
       `\n### ${skill.id} · ${mapped?.kind ?? "unmapped"}${skill.servant ? ` (servant ${skill.servant})` : ""} · ${skill.type_description?.en ?? "-"} | ${skill.tag?.en ?? "-"} · ${skill.name?.en} / ${skill.name?.zh}`
     );
-    out.push(`levels 1..${levels.length}; normal max ${normal}`);
+    out.push(
+      `levels 1..${levels.length}; normal max ${skill.normal_max_level ?? "unknown (base row shown)"}`
+    );
     out.push(
       `EN@L${Math.min(normal, levels.length)}: ${annotate(skill.description?.en, at(normal))}`
     );
@@ -252,10 +268,28 @@ async function character(id) {
     );
     if (levels.length > normal) {
       out.push(
-        `params L${levels.length} (Eidolon-boosted max): ${JSON.stringify(at(levels.length))}`
+        `params L${levels.length} (${skill.max_level === null ? "source row, cap unknown" : "Eidolon-boosted max"}): ${JSON.stringify(at(levels.length))}`
       );
     }
-    const fact = facts.get(skill.id);
+    const suppliedFacts = skill.combat_facts;
+    const fact = suppliedFacts
+      ? {
+          attackType: suppliedFacts.kind,
+          effect: null,
+          energy: suppliedFacts.energy_regeneration ?? "unknown",
+          skillPointCost:
+            suppliedFacts.battle_point_requirement === null
+              ? "unknown"
+              : Math.max(0, suppliedFacts.battle_point_requirement),
+          skillPointGain: suppliedFacts.battle_point_gain ?? "unknown",
+          ultimateCost: null,
+          toughness: {
+            main: (suppliedFacts.toughness_reduction[0] ?? 0) / 3,
+            each: (suppliedFacts.toughness_reduction[1] ?? 0) / 3,
+            adjacent: (suppliedFacts.toughness_reduction[2] ?? 0) / 3,
+          },
+        }
+      : facts.get(skill.id);
     if (fact) {
       const t = fact.toughness;
       out.push(

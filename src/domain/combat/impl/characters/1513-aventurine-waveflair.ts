@@ -1,6 +1,7 @@
 import type { BattleApi, UnitView } from "../../kit/api";
 import { defineCharacter } from "../../kit/character";
 import type { HitDef } from "../../kit/model";
+import { pathAscensionStatus } from "../../kit/pathAscension";
 
 /** Aventurine • Waveflair — Elation, Quantum. */
 export default defineCharacter("1513", (k) => {
@@ -19,6 +20,32 @@ export default defineCharacter("1513", (k) => {
   // Talent: "The duration of ... Certified Banger increases by 1 turn".
   const bangerTurns = 3;
   const solo = k.countPath("Elation") <= 1;
+  const otherElation = k.team.filter(
+    (member) => member.pathId === "Elation" && member.characterId !== k.id
+  );
+  const ascensionEligible =
+    otherElation.length === 1 && otherElation[0]?.characterId === "1511";
+  const ascendedSolo = (ctx: BattleApi) =>
+    ctx.elationAscension > 0 && ascensionEligible;
+  const soloBranch = (ctx: BattleApi) => solo || ascendedSolo(ctx);
+  pathAscensionStatus(
+    k,
+    "faces-of-elation",
+    (row) =>
+      k.a(2) && ascensionEligible
+        ? [{ stat: "spdPct", value: k.pathAscensionParam(row, 2) }]
+        : [],
+    "allies"
+  );
+  const ahaSpeed = k.status({
+    id: "revel-in-raging-tides-aha-speed",
+    origin: "a4",
+    maxStacks: Number.POSITIVE_INFINITY,
+    modifiers: [{ stat: "spdFlat", value: k.traceParam(2, 3) }],
+  });
+  k.on("ahaInstantEnd", "a4", { subject: "any" }, (ctx) => {
+    if (ctx.aha) ctx.removeStatus(ctx.aha, ahaSpeed);
+  });
 
   if (k.a(1)) {
     // "When SPD is 140 or higher, +30%; +1% per SPD exceeded, up to 200".
@@ -158,14 +185,17 @@ export default defineCharacter("1513", (k) => {
     if (k.e(2)) gainFervor(ctx, k.rankParam(2, 2));
   };
   // A4 alone: "considered as having launched Follow-Up ATK".
-  const followUpTags = k.a(2) && solo ? { tags: ["followUp" as const] } : {};
+  const withFollowUp = (ctx: BattleApi, hits: HitDef[]): HitDef[] =>
+    k.a(2) && soloBranch(ctx)
+      ? hits.map((hit) => ({ ...hit, tags: ["followUp"] }))
+      : hits;
 
   // Elation Skill in the Aha Instant: All In after the Talent's Cheers (or
   // always after E6's 2 uses), consuming all Fervor.
   k.ability({
     id: "elationSkill",
     kind: "elationSkill",
-    ...followUpTags,
+    conditionalTags: (ctx) => (k.a(2) && soloBranch(ctx) ? ["followUp"] : []),
     before: (ctx) => {
       const allIn = ctx.self.has(allInReady) || e6AllIn(ctx.self);
       ctx.scratch.set("allIn", allIn);
@@ -175,9 +205,12 @@ export default defineCharacter("1513", (k) => {
       ctx.removeStatus(ctx.self, allInReady);
     },
     hits: (ctx) =>
-      ctx.scratch.get("allIn")
-        ? allInHits(Number(ctx.scratch.get("fervor") ?? 0))
-        : cheersHits(),
+      withFollowUp(
+        ctx,
+        ctx.scratch.get("allIn")
+          ? allInHits(Number(ctx.scratch.get("fervor") ?? 0))
+          : cheersHits()
+      ),
     after: afterElationSkill,
   });
 
@@ -186,11 +219,14 @@ export default defineCharacter("1513", (k) => {
   k.ability({
     id: "talentCheers",
     kind: "elationSkill",
-    ...followUpTags,
+    conditionalTags: (ctx) => (k.a(2) && soloBranch(ctx) ? ["followUp"] : []),
     hits: (ctx) =>
-      e6AllIn(ctx.self)
-        ? allInHits(ctx.self.counter(FERVOR), k.param("04", 5))
-        : cheersHits(k.param("04", 5)),
+      withFollowUp(
+        ctx,
+        e6AllIn(ctx.self)
+          ? allInHits(ctx.self.counter(FERVOR), k.param("04", 5))
+          : cheersHits(k.param("04", 5))
+      ),
     after: (ctx) => {
       ctx.applyStatus(ctx.self, allInReady);
       afterElationSkill(ctx);
@@ -241,10 +277,14 @@ export default defineCharacter("1513", (k) => {
   k.on("actionEnd", "talent", { subject: "otherAlly", attack: true }, (ctx) => {
     ctx.addTeamResource(PUNCHLINE, k.param("04", 6));
     gainFervor(ctx, k.param("04", 7));
-    // A4 alone; Aha's SPD +25 is not modeled (tracked).
-    if (k.a(2) && solo) {
+    if (k.a(2) && soloBranch(ctx)) {
       ctx.grantCertifiedBanger(ctx.self, k.traceParam(2, 2), bangerTurns);
       ctx.addTeamResource(PUNCHLINE, k.traceParam(2, 4));
+      if (ctx.aha) ctx.applyStatus(ctx.aha, ahaSpeed);
+      if (ctx.elationAscension > 0) {
+        gainFervor(ctx, k.ascensionParam(ctx, 3));
+        ctx.addTeamResource(PUNCHLINE, k.ascensionParam(ctx, 4));
+      }
     }
   });
 

@@ -25,13 +25,13 @@ interface SkillLevel {
 interface SkillContent {
   id: string;
   name: LocalizedText;
-  description: LocalizedText;
+  description: LocalizedText | null;
   simple_description?: LocalizedText | null;
   tag?: LocalizedText | null;
   type_description?: LocalizedText | null;
   levels: readonly SkillLevel[];
-  normal_max_level?: number;
-  max_level?: number;
+  normal_max_level?: number | null;
+  max_level?: number | null;
   condition_description?: LocalizedText | null;
   condition_parameters?: readonly number[];
 }
@@ -293,7 +293,7 @@ export function CharacterSkillCard({
   const right =
     skill.levels.find((entry) => entry.level === rightLevel) ??
     skill.levels.at(-1);
-  const fullText = getLocalizedValue(skill.description, locale);
+  const fullText = getLocalizedValue(skill.description, locale) ?? "";
   const shortText = getLocalizedValue(skill.simple_description, locale) ?? "";
   const useSimple =
     (descriptionMode === "short" || !fullText.trim()) &&

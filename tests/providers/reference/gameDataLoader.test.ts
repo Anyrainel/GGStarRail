@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { STORAGE_KEYS } from "@/config/identity";
+import websiteManifest from "@/generated/catalog/manifest.json";
 
 beforeEach(() => vi.resetModules());
 
@@ -11,7 +12,10 @@ describe("published game transport", () => {
       "@/providers/reference/gameDataLoader"
     );
     const value = await loadGameMember("characters");
-    expect(value).toHaveProperty("schema_version", "2.0.0");
+    expect(value).toHaveProperty(
+      "schema_version",
+      websiteManifest.reference_manifest.schema_version
+    );
     const requests = vi.mocked(fetch).mock.calls.map(([url]) => String(url));
     expect(requests).toHaveLength(2);
     expect(

@@ -1224,3 +1224,28 @@
     memosprite) while the wearer has Noctis; the lc23049:present polling is
     gone. Checked with Evernight (Evey leaves and returns) and a scratch
     wearer.
+- id: upon-first-echo-base-speed
+  entity: "23065"
+  rule: U2
+  status: completed
+  category: bug
+  summary: >
+    The new Light Cone increases base SPD, but the combat property mapper
+    treats BaseSpeed as spdFlat, so SPD percentage bonuses do not scale it.
+  detail: >
+    Root mapped BaseSpeed to spdBase, applying sourced 12/14/16/18/20 once before
+    percentages. baseSpeed.test.ts passes S1/S5 source values, flat/percentage SPD,
+    first-turn timing, timed 15% SPD and holder SPD conversion.
+- id: upon-first-echo-memosprite-target
+  entity: "23065"
+  rule: U3
+  status: completed
+  category: bug
+  summary: >
+    The Skill trigger requires the selected ally to be a Character, although
+    the Light Cone says one other ally without excluding memosprites.
+  detail: >
+    Single-ally Skill events accept other Characters and memosprites while retaining
+    cooldown and self exclusion. S1/S5 real-event tests cover Character/memosprite
+    positives, self/enemy/all-allies negatives, team DEF ignore and no duplicate
+    cooldown proc.

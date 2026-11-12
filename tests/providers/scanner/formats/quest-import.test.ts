@@ -141,7 +141,7 @@ describe("complete Quest capture imports", () => {
 
   it("publishes every non-achievement Quest, including untitled and missing-condition rows", async () => {
     const { quests, achievementIds } = await loadQuestArchive();
-    expect(quests).toHaveLength(3833);
+    expect(quests).toHaveLength(4070);
     expect(quests.every((quest) => !achievementIds.has(quest.id))).toBe(true);
     expect(
       quests.some((quest) => quest.id === 4000001 && quest.name === null)

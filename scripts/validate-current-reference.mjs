@@ -62,6 +62,39 @@ export function validateCurrentReference(
   manifest,
   { separateAchievements = false } = {}
 ) {
+  const schemaVersion = manifest.reference_manifest.schema_version;
+  const externalPreviewIds =
+    schemaVersion === "2.1.0"
+      ? manifest.external_preview_ids
+      : { characters: [], light_cones: [] };
+  assert.deepEqual(Object.keys(externalPreviewIds).sort(), [
+    "characters",
+    "light_cones",
+  ]);
+  for (const [member, ids] of Object.entries(externalPreviewIds)) {
+    assert.ok(
+      Array.isArray(ids),
+      `Invalid external preview membership: ${member}`
+    );
+    assert.equal(
+      new Set(ids).size,
+      ids.length,
+      `Duplicate external preview ID: ${member}`
+    );
+    for (const id of ids)
+      assert.match(id, /^\d+$/, `Invalid preview ID: ${member}`);
+    assert.ok(
+      documents[member].released.every((entry) => !ids.includes(entry.id)),
+      `External previews overlap production ${member}`
+    );
+  }
+  if (Object.values(externalPreviewIds).some((ids) => ids.length)) {
+    assert.match(
+      manifest.nanoka_evidence?.version ?? "",
+      /^\d+(?:\.\d+){1,3}$/
+    );
+    assert.match(manifest.nanoka_evidence?.sha256 ?? "", /^[a-f0-9]{64}$/);
+  }
   if (/^OSPRODWin\d+\.\d+\.\d+(?:_|$)/.test(manifest.game_version)) {
     for (const member of [
       "characters",
@@ -72,8 +105,23 @@ export function validateCurrentReference(
       const { released, beta } = documents[member];
       assert.deepEqual(
         new Set(released.map((entry) => entry.id)),
-        new Set([...released, ...beta].map((entry) => entry.id)),
+        new Set(
+          [...released, ...beta]
+            .filter(
+              (entry) => !(externalPreviewIds[member] ?? []).includes(entry.id)
+            )
+            .map((entry) => entry.id)
+        ),
         `Production ${member} must not be hidden in previews`
+      );
+      assert.deepEqual(
+        new Set(
+          beta
+            .filter((entry) => !released.some((row) => row.id === entry.id))
+            .map((entry) => entry.id)
+        ),
+        new Set(externalPreviewIds[member] ?? []),
+        `Unverified external previews: ${member}`
       );
     }
   }
@@ -93,8 +141,12 @@ export function validateCurrentReference(
   }
   validateReferenceV2(catalog, manifest.reference_manifest.schema_version, {
     separateAchievements,
+    externalPreviewIds,
   });
-  validateCurrencyWarCatalog(catalog);
+  validateCurrencyWarCatalog(
+    catalog,
+    manifest.reference_manifest.schema_version
+  );
   const name = (text) => ({ en: text.en.value, zhCn: text["zh-CN"].value });
   const compare = (actual, expected, label) => {
     const stable = (value) =>
@@ -123,13 +175,15 @@ export function validateCurrentReference(
   ])
     compare(
       capture.snapshot[field],
-      catalog[member].map((row) => ({
-        gameId: Number(row.id),
-        key: row.id,
-        name: name(row.name),
-        rarity: row.rarity,
-        path: row.path_id,
-      })),
+      catalog[member]
+        .filter((row) => !externalPreviewIds[member].includes(row.id))
+        .map((row) => ({
+          gameId: Number(row.id),
+          key: row.id,
+          name: name(row.name),
+          rarity: row.rarity,
+          path: row.path_id,
+        })),
       field
     );
   const sets = new Map(catalog.relic_sets.map((row) => [row.id, row]));

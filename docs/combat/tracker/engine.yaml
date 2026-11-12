@@ -378,12 +378,16 @@
 - id: engine-damage-tally
   entity: engine
   rule: C1
-  status: open
+  status: completed
   category: engine-gap
   summary: >
     Damage amounts exist only after the battle is evaluated, so effects that
     deal a share of tallied DMG (Robin • Summeretto E1) cannot be modeled.
-  detail: ""
+  detail: >
+    Bounded ledger cursors and deferred True DMG releases now recompute source damage
+    from current panels, exclude prior True DMG, include Break/Super Break, preserve
+    C1511 attribution and split across targets without a second formula. C1511 and
+    Trailblazer integrate this API; unrelated historical kit ports remain separate.
 - id: engine-memosprite-max-hp
   entity: engine
   rule: C5
@@ -807,15 +811,15 @@
 - id: engine-aha-handle
   entity: engine
   rule: U11
-  status: open
+  status: completed
   category: engine-gap
   summary: >
     Kits have no handle on the Aha unit (an ownerless summon), so they cannot
     apply statuses to it, such as SPD buffs, before an Aha event names it.
   detail: >
-    Aha's SPD already reads SPD statuses on Aha. Expose Aha (for example
-    `ctx.aha`) so kits can apply them. Affects Aventurine • Waveflair's A4
-    (1513, aventurine-waveflair-aha-spd).
+    BattleApi.aha now exposes the existing Aha before its first Instant. C1511 Ultimate
+    advances it by 20% and first E6 Ultimate by 100%; Waveflair uses real Aha SPD
+    statuses. Focused timing tests pass.
 - id: engine-chained-scaling
   entity: engine
   rule: U7
@@ -946,3 +950,119 @@
     Emit hitByEnemy after the hit's HP change (or add a post-hit event with
     the same aggro weight). Affects Something Irreplaceable (23002), whose
     Kinship heal on being hit is lost while the wearer is at full HP.
+
+- id: engine-elation-last-participant
+  entity: engine
+  rule: U8
+  status: completed
+  category: engine-gap
+  summary: >
+    Aha Instant has no participant priority declaration for an Elation Skill
+    that must execute last regardless of Participant ID.
+  detail: >
+    Stable elationPriority last resolves C1511 after other participants and their queued
+    reactions in ordinary and extra Instants. All four team slots pass focused tests;
+    unknown default Participant ID ordering remains separate.
+- id: engine-elation-path-ascension
+  entity: engine
+  rule: U8
+  status: completed
+  category: engine-gap
+  summary: >
+    C1511's Faces of Elation needs a runtime ascension lifecycle and
+    conditional SkillAha source-row access for every affected Elation kit.
+  detail: >
+    Provider-scoped row0/1/2 lifetime and exact ending29 metadata access integrate all
+    nine source IDs and all supplied conditional effects. Faces activation/expiry and
+    E0/E2 mechanics have focused regressions. Pearl reduces the same original two-turn
+    SpecialEcho grant without refreshing expiry or emitting a new gain, confirmed by
+    dfdf Avatar_Pearl_00_Ability, AddElationEchoPoint and StageAbility_Elation.
+- id: engine-enemy-hp-phase-debt
+  entity: engine
+  rule: C1
+  status: open
+  category: needs-data
+  summary: >
+    C1511's Elation Debt needs concrete enemy HP and phase-transition
+    inputs, with evaluated HP-loss feedback and persistent claimed HP.
+  detail: >
+    Affects C1511, aeon-aha-elation-debt. The dfdf 4.7 source defines the
+    25%-of-HP-lost claim, normal 10%-Max-HP cap, E6 minimum 20% claim,
+    immediate HP removal inside the claim, and preservation across phase
+    transitions. Current battle inputs supply no concrete Max/current HP
+    or phase HP/reset schedule for the scenario. Obtain those inputs and
+    define the phase transition contract before implementing the known
+    claim mechanic with evaluated-damage feedback. The existing ally HP
+    share model and a damage multiplier cannot determine the claimed
+    enemy HP. Track this separately from deferred damage-tally work,
+    which can operate on evaluated records without enemy HP data.
+
+- id: engine-active-buff-providers
+  entity: engine
+  rule: U8
+  status: completed
+  category: engine-gap
+  summary: >
+    Kits cannot identify the distinct teammates supplying a unit's
+    currently effective beneficial statuses and permanent auras.
+  detail: >
+    BattleApi.buffProviders and evaluated buffProviders scaling use active beneficial
+    status/aura provenance, normalize summon/memosprite owners, include shields,
+    deduplicate providers and exclude self/zero/inactive/recipient-ineligible effects.
+    Candidate rescoring uses captured effect snapshots. Ellen A2 and focused
+    lifecycle/objective regressions use this path.
+    https://static.nanoka.cc/hsr/4.7.51/zh/character/1514.json
+- id: engine-astra-downstream-atk-conversion
+  entity: engine
+  rule: U7
+  status: completed
+  category: engine-gap
+  summary: >
+    Astra Yao's continuous A2 CRIT DMG conversion needs the ATK resolved
+    after her active Skill conversion and other active ATK modifiers.
+  detail: >
+    Explicit holder-ATK afterConversions input reads ordinary ATK grants and current
+    constants before downstream output, without feedback. Existing conversions keep
+    default independent inputs. Astra A2 now gives 0.9 total CRIT DMG at 2505.3257152
+    ATK in the E0 source regression; E2, floors/cap, timed buffs, every damage entry,
+    expiry/refresh and optimizer tests pass.
+    https://static.nanoka.cc/hsr/4.7.51/zh/character/1515.json
+
+- id: engine-fixed-punchline-base-input
+  entity: engine
+  rule: C2
+  status: completed
+  category: bug
+  summary: >
+    A queued Elation Skill's fixed Punchline overrides the final hit value,
+    erasing source-specific additions and multipliers rather than replacing
+    only the base Punchline input.
+  detail: >
+    Battle.recordHit prioritizes actionStack.punchline over hit.punchline.
+    With Trailblazer Ultimate targeting E4 Aeon Aha, the canonical normal
+    checkUltimates route records 20 Punchline on every Aha Elation hit even
+    when another ally holds 79 Certified Banger. Aha E4 still adds those
+    allies' values, so the required result is 20 + 79 = 99. Silver Wolf
+    LV.999 E4's sixfold Punchline calculation is likewise bypassed. Expose
+    the queued fixed amount as the base input consumed by each kit's
+    calculation; merely reversing the final precedence leaves kits reading
+    their ordinary Banger/team-pool base and is insufficient. Reproduced
+    with the canonical beta catalog and actual Aha/Trailblazer/Sparxie kits
+    in test-results/review-fixed-punchline.ts. Trailblazer skill800903
+    param5 fixes the base at20; Aha rank4 param1 supplies the addition.
+    Triage confirms a source-supported engine bug. The fixed queued amount
+    must replace the base input before each receiver's additions or
+    multipliers are evaluated. The final hit records their resolved result.
+    Verify the normal checkUltimates route gives 99 on all three E4 Aha
+    Elation hits in the stated 20-plus-79 case, and gives 120 when Silver
+    Wolf LV.999 E4 applies its sixfold calculation to fixed base20. Also
+    retain plain fixed20 behavior for a receiver without such adjustments
+    and verify ordinary unforced uses still read their documented base.
+    Implemented elationPunchline as a live queued base input. The receiver
+    resolves source additions/multipliers before recordHit retains the final
+    explicit value. Aeon Aha, Silver Wolf and Sparxie consume this base in
+    their respective calculations. Actual checkUltimates regressions give
+    Aha [99,99,99] with Faces off/on, Silver Wolf120, plain20, and unchanged
+    ordinary Aha116/Silver Wolf42 inputs.
+    https://static.nanoka.cc/hsr/4.7.51/zh/character/8009.json
+    https://static.nanoka.cc/hsr/4.7.51/zh/character/1511.json

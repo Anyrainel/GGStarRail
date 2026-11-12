@@ -51,17 +51,28 @@ const forbidden = new Set([
   "character_level_required",
 ]);
 
-function validatePublicValues(value, trail) {
+const v21Fields = new Set([
+  "combat_facts",
+  "source_levels",
+  "recommended_npc_ids",
+  "npc_ids",
+]);
+
+function validatePublicValues(value, trail, schemaVersion) {
   if (Array.isArray(value)) {
     for (const [index, child] of value.entries())
-      validatePublicValues(child, `${trail}/${index}`);
+      validatePublicValues(child, `${trail}/${index}`, schemaVersion);
   } else if (value && typeof value === "object") {
     for (const [key, child] of Object.entries(value)) {
       assert.ok(
         !forbidden.has(key),
         `Forbidden public metadata: ${trail}/${key}`
       );
-      validatePublicValues(child, `${trail}/${key}`);
+      assert.ok(
+        schemaVersion !== "2.0.0" || !v21Fields.has(key),
+        `Reference 2.0 cannot contain 2.1 fields: ${trail}/${key}`
+      );
+      validatePublicValues(child, `${trail}/${key}`, schemaVersion);
     }
     if ("en" in value || "zh-CN" in value) {
       for (const locale of ["en", "zh-CN"])
@@ -127,14 +138,59 @@ function statScaling(entity, label) {
   }
 }
 
-function skills(rows, label) {
+function skills(rows, label, externalPreview = false) {
   unique(rows, "id", label);
   for (const row of rows) {
-    assert.ok(
-      row.normal_max_level >= 1 && row.normal_max_level <= row.max_level,
-      `${label} skill ${row.id} has invalid normal level cap`
+    if (row.normal_max_level === null || row.max_level === null) {
+      assert.ok(
+        externalPreview,
+        `${label} skill ${row.id} has an unknown production cap`
+      );
+      assert.equal(row.normal_max_level, null);
+      assert.equal(row.max_level, null);
+      assert.ok(
+        row.combat_facts,
+        `${label} skill ${row.id} lacks preview combat facts`
+      );
+      assert.deepEqual(
+        row.levels,
+        row.source_levels,
+        `${label} unknown cap must retain source rows`
+      );
+    } else {
+      assert.ok(
+        row.normal_max_level >= 1 && row.normal_max_level <= row.max_level,
+        `${label} skill ${row.id} has invalid normal level cap`
+      );
+    }
+    if (!externalPreview) {
+      assert.ok(
+        row.description,
+        `${label} skill ${row.id} missing production description`
+      );
+      assert.equal(typeof row.hide_in_ui, "boolean");
+      assert.equal(typeof row.icon_path, "string");
+    }
+    sequence(
+      row.levels,
+      "level",
+      1,
+      row.max_level ?? row.levels.length,
+      `${label} skill ${row.id}`
     );
-    sequence(row.levels, "level", 1, row.max_level, `${label} skill ${row.id}`);
+    if (row.source_levels) {
+      sequence(
+        row.source_levels,
+        "level",
+        1,
+        row.source_levels.length,
+        `${label} source skill ${row.id}`
+      );
+      assert.deepEqual(
+        row.source_levels.slice(0, row.levels.length),
+        row.levels
+      );
+    }
   }
 }
 
@@ -279,13 +335,28 @@ function achievements(catalog) {
 export function validateReferenceV2(
   catalog,
   schemaVersion,
-  { separateAchievements = false } = {}
+  {
+    separateAchievements = false,
+    externalPreviewIds = { characters: [], light_cones: [] },
+  } = {}
 ) {
-  assert.equal(schemaVersion, "2.0.0", "Unsupported current reference schema");
-  validatePublicValues(catalog, "catalog");
+  assert.ok(
+    ["2.0.0", "2.1.0"].includes(schemaVersion),
+    "Unsupported current reference schema"
+  );
+  if (schemaVersion === "2.0.0")
+    assert.ok(
+      Object.values(externalPreviewIds).every((ids) => ids.length === 0),
+      "External source previews require schema 2.1"
+    );
+  validatePublicValues(catalog, "catalog", schemaVersion);
+  const versionShape =
+    schemaVersion === "2.0.0"
+      ? shape.omit({ currency_war_shop_goods: true })
+      : shape;
   const selectedShape = separateAchievements
-    ? shape.omit({ achievements: true, achievement_categories: true })
-    : shape;
+    ? versionShape.omit({ achievements: true, achievement_categories: true })
+    : versionShape;
   const parsed = selectedShape.safeParse(catalog);
   assert.ok(
     parsed.success,
@@ -310,10 +381,19 @@ export function validateReferenceV2(
     allTraces = [];
   for (const character of catalog.characters) {
     const label = `Character ${character.id}`;
+    const externalPreview = externalPreviewIds.characters.includes(
+      character.id
+    );
+    if (!externalPreview)
+      assert.equal(
+        typeof character.icon_path,
+        "string",
+        `${label} missing production icon`
+      );
     reference(character.path_id, pathIds, `${label} Path`);
     reference(character.combat_type_id, combatTypes, `${label} combat type`);
     statScaling(character, label);
-    skills(character.skills, label);
+    skills(character.skills, label, externalPreview);
     ranks(character.ranks, character.max_rank, label);
     traces(character.traces, propertyIds, label);
     traceStats(character.trace_stats, propertyIds, label);
@@ -322,7 +402,7 @@ export function validateReferenceV2(
     allTraces.push(...character.traces);
     unique(character.servants, "id", `${label} servants`);
     for (const servant of character.servants) {
-      skills(servant.skills, `Servant ${servant.id}`);
+      skills(servant.skills, `Servant ${servant.id}`, externalPreview);
       if (servants.has(servant.id))
         assert.deepEqual(
           servant,
@@ -334,7 +414,7 @@ export function validateReferenceV2(
     unique(character.enhancements, "enhanced_id", `${label} enhancements`);
     for (const variant of character.enhancements) {
       const variantLabel = `${label} enhancement ${variant.enhanced_id}`;
-      skills(variant.skills, variantLabel);
+      skills(variant.skills, variantLabel, externalPreview);
       ranks(variant.ranks, character.max_rank, variantLabel);
       traces(variant.traces, propertyIds, variantLabel);
       traceStats(variant.trace_stats, propertyIds, variantLabel);
@@ -370,6 +450,15 @@ export function validateReferenceV2(
   for (const cone of catalog.light_cones) {
     reference(cone.path_id, pathIds, `Light Cone ${cone.id} Path`);
     statScaling(cone, `Light Cone ${cone.id}`);
+    if (!externalPreviewIds.light_cones.includes(cone.id)) {
+      assert.ok(
+        cone.background_description,
+        `Light Cone ${cone.id} missing production background`
+      );
+      assert.equal(typeof cone.icon_path, "string");
+      for (const row of cone.effect.superimpositions)
+        assert.ok(Array.isArray(row.properties));
+    }
     sequence(
       cone.effect.superimpositions,
       "level",

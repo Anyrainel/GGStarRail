@@ -56,7 +56,7 @@ export function LightConeCatalog() {
             cone.background_description,
           ].some((text) =>
             formatGameText(
-              getLocalizedValue(text, searchLocale),
+              getLocalizedValue(text, searchLocale) ?? "",
               [],
               TRAILBLAZER_TERMS[searchLocale]
             )

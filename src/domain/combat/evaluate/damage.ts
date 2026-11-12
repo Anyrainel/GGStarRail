@@ -237,10 +237,15 @@ function groupKey(record: HitRecord): string {
     record.breakEffect ?? "",
     record.maxToughness ?? "",
     record.punchline ?? "",
+    record.damageTally
+      ? `${record.damageTally.start}/${record.damageTally.end}/${record.damageTally.ratio}`
+      : "",
     record.chance
       ? `${record.chance.base}@${record.chance.applierId}+${record.chance.bonus}`
       : "",
     modifierKey(record.attackerModifiers),
+    modifierKey(record.buffModifiers ?? []),
+    record.buffProviderMarkers?.join(",") ?? "",
     modifierKey(record.scalingModifiers ?? []),
     modifierKey(record.targetModifiers),
   ].join("|");
@@ -252,6 +257,7 @@ function groupKey(record: HitRecord): string {
  */
 export class DamageModel {
   readonly groups: HitGroup[] = [];
+  private readonly tallyGroups = new Map<string, readonly HitGroup[]>();
 
   constructor(
     readonly log: CombatLog,
@@ -268,6 +274,25 @@ export class DamageModel {
     }
     for (const records of buckets.values()) {
       this.groups.push(this.compileGroup(records));
+    }
+    for (const record of log.hits) {
+      const tally = record.damageTally;
+      if (!tally) continue;
+      const key = `${tally.start}/${tally.end}`;
+      if (this.tallyGroups.has(key)) continue;
+      const entries = new Map<string, HitRecord[]>();
+      for (const source of log.hits.slice(tally.start, tally.end)) {
+        // A tally never recursively counts True DMG releases.
+        if (source.damageTally || source.kind === "fixed") continue;
+        const sourceKey = groupKey(source);
+        const bucket = entries.get(sourceKey);
+        if (bucket) bucket.push(source);
+        else entries.set(sourceKey, [source]);
+      }
+      this.tallyGroups.set(
+        key,
+        [...entries.values()].map((records) => this.compileGroup(records))
+      );
     }
   }
 
@@ -476,37 +501,138 @@ export class DamageModel {
       combineStat(vector, stat, value * share(gate));
     }
     if (group.scaling.length === 0) return vector;
-    const phaseOne = vector.slice();
-    for (const modifier of group.scaling) {
-      const sourceVector =
-        modifier.scaling.source === "holder"
-          ? phaseOne
-          : this.panelOf(panels, modifier.applierId);
-      const sourceUnit =
-        modifier.scaling.source === "holder"
-          ? this.unit(modifier.holderId)
-          : this.unit(modifier.applierId);
-      const input = readScalingInput(
-        sourceVector,
-        sourceUnit,
-        modifier.scaling
-      );
-      combineStat(
-        vector,
-        modifier.stat,
-        (modifier.value + scaledValue(input, modifier.scaling)) *
-          share(modifier.gate)
-      );
+    for (const phase of [undefined, "afterConversions"] as const) {
+      const phaseInput = vector.slice();
+      for (const modifier of group.scaling) {
+        if (modifier.scaling.inputPhase !== phase) continue;
+        if (
+          modifier.scaling.stat === "buffProviders" &&
+          modifier.scaling.source !== "holder"
+        )
+          throw new Error("Buff provider scaling requires the holder");
+        if (
+          phase &&
+          (modifier.scaling.source !== "holder" ||
+            modifier.scaling.stat !== "atk" ||
+            modifier.stat.startsWith("atk"))
+        )
+          throw new Error("Unsupported downstream conversion dependency");
+        const sourceVector =
+          modifier.scaling.source === "holder"
+            ? phaseInput
+            : this.panelOf(panels, modifier.applierId);
+        const sourceUnit =
+          modifier.scaling.source === "holder"
+            ? this.unit(modifier.holderId)
+            : this.unit(modifier.applierId);
+        const input =
+          modifier.scaling.stat === "buffProviders"
+            ? this.buffProviderIds(group, panels, phaseInput).length
+            : readScalingInput(sourceVector, sourceUnit, modifier.scaling);
+        combineStat(
+          vector,
+          modifier.stat,
+          (modifier.value + scaledValue(input, modifier.scaling)) *
+            share(modifier.gate)
+        );
+      }
     }
     return vector;
+  }
+
+  private buffProviderIds(
+    group: HitGroup,
+    panels: UnitPanels,
+    holderPanel: StatVector
+  ): string[] {
+    const holder = this.unit(group.statUnitId);
+    const normalize = (unit: CombatUnit): CombatUnit =>
+      unit.owner ? normalize(unit.owner) : unit;
+    const own = normalize(holder);
+    const providers = new Set<string>();
+    const add = (id: string) => {
+      const source = this.units.get(id);
+      if (!source) return;
+      const provider = normalize(source);
+      if (provider.kind === "character" && provider.id !== own.id)
+        providers.add(provider.id);
+    };
+    for (const id of group.sample.buffProviderMarkers ?? []) add(id);
+    for (const modifier of group.sample.buffModifiers ?? []) {
+      const { def } = modifier;
+      if (
+        modifier.scale <= 0 ||
+        def.scaling?.stat === "buffProviders" ||
+        modifier.chance?.base === 0
+      )
+        continue;
+      // A Basic-only buff is still an active buff during an Ultimate.
+      // Recipient eligibility differs from this particular hit's filters.
+      if (
+        def.filter?.combatTypes &&
+        !def.filter.combatTypes.includes(holder.combatType)
+      )
+        continue;
+      if (
+        def.filter?.attackerKinds &&
+        !def.filter.attackerKinds.includes(holder.kind)
+      )
+        continue;
+      if (INCOMING_STATS.has(def.stat) && def.stat !== "dmgMitigation")
+        continue;
+      let value = def.value ?? 0;
+      if (def.scaling) {
+        const source =
+          def.scaling.source === "holder"
+            ? holder
+            : this.unit(modifier.applierId);
+        value += scaledValue(
+          readScalingInput(
+            def.scaling.source === "holder"
+              ? holderPanel
+              : this.panelOf(panels, source.id),
+            source,
+            def.scaling
+          ),
+          def.scaling
+        );
+      }
+      if (value * modifier.scale > 1e-12) add(modifier.source.providerId);
+    }
+    return [...providers];
   }
 
   evaluateGroup(
     group: HitGroup,
     panels: UnitPanels,
-    zonesOut?: DamageZones
+    zonesOut?: DamageZones,
+    includeTrueDamage = true
   ): number {
     const record = group.sample;
+    if (record.damageTally) {
+      const { start, end, ratio } = record.damageTally;
+      const sources = this.tallyGroups.get(`${start}/${end}`) ?? [];
+      const base = sources.reduce(
+        (sum, source) =>
+          sum + this.evaluateGroup(source, panels, undefined, false),
+        0
+      );
+      if (zonesOut)
+        Object.assign(zonesOut, {
+          base,
+          dmgBoost: 1,
+          crit: 1,
+          def: 1,
+          res: 1,
+          vulnerability: 1,
+          mitigation: 1,
+          toughness: 1,
+          multiplier: ratio,
+          trueDmg: 1,
+          special: 1,
+        });
+      return base * ratio * totalWeight(group);
+    }
     const stats = this.groupStats(group, panels);
     const statUnit = this.unit(group.statUnitId);
     const target = this.enemies.get(record.targetId);
@@ -561,7 +687,7 @@ export class DamageModel {
     const mitigation = 1 - incoming.mitigation;
     const toughness = toughnessMitigation(record.targetBroken);
     const multiplier = 1 + readStat(stats, "dmgMultiplier");
-    const trueDmg = 1 + readStat(stats, "trueDmg");
+    const trueDmg = includeTrueDamage ? 1 + readStat(stats, "trueDmg") : 1;
     const breakEffect = readStat(stats, "breakEffect");
     const levelBase = breakLevelBase(statUnit.level);
     let base = 0;
@@ -703,6 +829,8 @@ function readScalingInput(
     return finalStat(vector, stat);
   }
   if (stat === "maxEnergy") return unit.maxEnergy;
+  if (stat === "buffProviders")
+    throw new Error("Buff provider input requires a hit-state snapshot");
   return readStat(vector, stat);
 }
 

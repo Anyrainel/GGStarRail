@@ -55,6 +55,43 @@ export default defineCharacter("8009", (k) => {
     duration: { turns: k.param("03", 2) },
     modifiers: [{ stat: "critDmg", value: k.param("03", 1) }],
   });
+  const ascendedCritDmg = ([1, 2] as const).map((row) =>
+    k.status({
+      id: `starward-ascended-crit-dmg-${row}`,
+      origin: "ultimate",
+      duration: { turns: k.param("03", 2) },
+      modifiers: [{ stat: "critDmg", value: k.pathAscensionParam(row, 1) }],
+    })
+  );
+  const syncCritDmgRider = (ctx: BattleApi, ally: UnitView) => {
+    for (const state of ascendedCritDmg) ctx.removeStatus(ally, state);
+    if (ctx.elationAscension > 0 && ally.has(ultimateCritDmg, ctx.self)) {
+      ctx.applyStatus(ally, ascendedCritDmg[ctx.elationAscension - 1]!, {
+        durationFrom: ultimateCritDmg,
+      });
+    }
+  };
+  k.on("elationAscensionChanged", "elationSkill", { subject: "any" }, (ctx) => {
+    for (const ally of ctx.allies) syncCritDmgRider(ctx, ally);
+  });
+  k.on(
+    "statusApplied",
+    "ultimate",
+    { status: ultimateCritDmg },
+    (ctx, event) => {
+      if (event.target) syncCritDmgRider(ctx, event.target);
+    }
+  );
+  k.on(
+    "statusRemoved",
+    "ultimate",
+    { status: ultimateCritDmg },
+    (ctx, event) => {
+      if (event.target)
+        for (const state of ascendedCritDmg)
+          ctx.removeStatus(event.target, state);
+    }
+  );
   const e1Bonus = k.status({
     id: "e1-banger-bonus",
     origin: "e1",
@@ -177,18 +214,22 @@ export default defineCharacter("8009", (k) => {
         ctx.target && !isEnemy(ctx.target) && ctx.target.kind === "character"
           ? ctx.target
           : designatedAlly(ctx);
-      ctx.applyStatus(target, ultimateCritDmg);
+      for (const ally of ctx.elationAscension > 0 ? ctx.allies : [target]) {
+        ctx.applyStatus(ally, ultimateCritDmg);
+      }
       if (k.e(2)) ctx.applyStatus(target, e2Elation);
       // Elation Characters are the ones with an Elation Skill.
       if (target.pathId === "Elation") {
         const bonus = k.e(1) ? ctx.self.stacks(e1Bonus) * k.rankParam(1, 1) : 0;
         ctx.grantCertifiedBanger(target, k.param("03", 4) + bonus);
-        // Another Character's Elation Skill takes the current Punchline
-        // instead of the fixed amount (tracked: trailblazer-elation-ult-punchline).
         if (target === ctx.self) {
           ctx.queueAction(ctx.self, "ultimateElationSkill");
+        } else if (target.definitionId === "1511" && ctx.elationAscension > 0) {
+          ctx.queueAction(ctx.self, "ascendedUltimateElationSkill");
         } else {
-          ctx.queueAction(target, "elationSkill");
+          ctx.queueAction(target, "elationSkill", {
+            punchline: k.param("03", 5),
+          });
         }
       } else {
         ctx.advanceAction(target, k.param("03", 3));
@@ -197,6 +238,47 @@ export default defineCharacter("8009", (k) => {
     },
     after: (ctx) => {
       if (k.a(2)) ctx.gainSkillPoints(k.traceParam(2, 2));
+    },
+  });
+
+  k.ability({
+    id: "ascendedUltimateElationSkill",
+    kind: "elationSkill",
+    before: (ctx) => {
+      onElationSkill(ctx);
+      ctx.scratch.set("tally", ctx.beginDamageTally());
+    },
+    hits: (ctx) => {
+      const punchline = Math.max(
+        0,
+        ...ctx.allies
+          .filter((ally) => ally.kind === "character")
+          .map((ally) => ally.certifiedBanger())
+      );
+      return elationHits(punchline).map((hit) => ({
+        ...hit,
+        ...(hit.each === undefined
+          ? {}
+          : { each: hit.each * (1 + k.ascensionParam(ctx, 2)) }),
+        ...(hit.main === undefined
+          ? {}
+          : { main: hit.main * (1 + k.ascensionParam(ctx, 2)) }),
+      }));
+    },
+    after: (ctx) => {
+      const aha = ctx.allies.find(
+        (ally) => ally.kind === "character" && ally.definitionId === "1511"
+      );
+      if (aha)
+        ctx.queueAction(aha, "elationSkill", {
+          punchline: k.param("03", 5),
+          damageTally: {
+            start: Number(ctx.scratch.get("tally")),
+            end: ctx.beginDamageTally(),
+            ratio: k.ascensionParam(ctx, 3),
+            abilityId: "elationSkillTally",
+          },
+        });
     },
   });
 

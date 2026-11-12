@@ -180,6 +180,7 @@ k.ability({
 ctx.self / ctx.allies / ctx.enemies / ctx.target / ctx.mainTarget / ctx.weight
 ctx.skillPoints / ctx.maxSkillPoints / ctx.cycle / ctx.time          // live values
 ctx.applyStatus / setStatusStacks / removeStatus / consumeStacks
+ctx.applyStatus(unit, rider, { durationFrom: baseGrant })  // same applier/clock, no lifetime reset
 ctx.extendStatus(unit, status, turns) / unit.remainingTurns(status, applier?)
 ctx.consumeHp(unit, share) → consumed / heal(unit, share) → restored / setHp(unit, share) / unit.hpRatio
 ctx.gainEnergy(unit, n, { fixed? }) → overflow / setEnergy / gainSkillPoints(n) / setMaxSkillPoints(n)
@@ -195,12 +196,40 @@ ctx.addCounter(unit, name, d, max?) / setCounter / unit.counter(name)
 ctx.teamResource(name) / addTeamResource(name, d, max?)    // "punchline"
 ctx.summon(owner, servantId) / findSummon(owner, servantId) / dismiss(unit)
 ctx.grantCertifiedBanger(unit, value, turns?) / unit.certifiedBanger()
+ctx.setCertifiedBangerCap(unit, cap)
+ctx.reduceCertifiedBanger(unit, grantId, value)  // grant returns its ID; preserves remaining lifetime
+ctx.aha / ctx.elationAscension / ctx.setElationAscension(0 | 1 | 2)
+ctx.buffProviders(unit)                         // distinct effective other-Character providers
+ctx.beginDamageTally() → start / ctx.releaseDamageTally(start, ratio, { end?, abilityId? })
 ctx.ahaExtraTurn(punchline)                                 // "Aha takes an extra turn" (fixed Punchline)
 unit.pathId / unit.slot / unit.actionGauge / unit.speed / unit.countdown
 unit.panelStat(stat) / unit.currentStat(stat)              // steady panel / with current statuses
 ctx.endTime / view.endTime                                 // action value when the battle ends
 isEnemy(view)                                               // narrow event targets
 ```
+
+Conditional SkillAha parameters use `k.pathAscensionParam(row, index)` or
+`k.ascensionParam(ctx, index)` (zero while inactive), never `k.param`'s
+trained-level resolution. `pathAscensionStatus` synchronizes conditional
+self/team modifiers on activation, row changes, expiry and new allies.
+Declare `elationPriority: "last"` on a known final Instant participant;
+other participants retain their existing relative order. `conditionalTags`
+classifies a state-dependent action for both its hits and action events.
+
+Queued Elation Skills may specify a fixed `punchline` without changing the
+team pool. Read it through `ctx.elationPunchline` before source-specific
+additions or multipliers; an explicit hit Punchline is the resolved result.
+A queued action's `damageTally: { start, end, ratio, abilityId? }`
+releases a previously closed window as that action's owner. Tally cursors
+are opaque ledger positions: close the intended window before unrelated
+actions, and let evaluation compute amounts so optimization remains exact.
+
+For continuous provider-based bonuses, use `scaling.stat: "buffProviders"`
+instead of freezing a live count in an event handler. The evaluator checks
+the captured beneficial effects against each candidate panel. Explicit
+`inputPhase: "afterConversions"` supports a holder's ATK input after ordinary
+conversions (Astra Yao A2); it does not enable arbitrary recursive scaling
+or allow that output to feed ATK back into itself.
 
 - `deal` inside an ability's callbacks is credited to that ability (its row
   in the breakdown) unless you pass `origin` or `abilityId`. Elsewhere it is

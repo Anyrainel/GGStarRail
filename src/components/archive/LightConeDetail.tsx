@@ -113,7 +113,7 @@ export function LightConeDetail({
         </summary>
         <p className="mt-3 whitespace-pre-line text-sm leading-6 text-muted-foreground">
           {formatGameText(
-            getLocalizedValue(lightCone.background_description, locale),
+            getLocalizedValue(lightCone.background_description, locale) ?? "",
             [],
             t("terms.trailblazer")
           )}

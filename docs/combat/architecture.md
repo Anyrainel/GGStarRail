@@ -44,6 +44,13 @@ and the target, and the target's state. It holds no equipment-dependent
 numbers. `DamageModel` groups records that differ only in multiplier and
 weight; damage is linear in both, so one evaluation per group covers them.
 
+Deferred True DMG uses a bounded, half-open window of that same ledger.
+`beginDamageTally` captures a cursor and `releaseDamageTally` records an
+attributed release, split evenly among the current enemies. Evaluation
+recomputes the source damage from the candidate panels, including Break
+and Super Break, while excluding existing True DMG and prior releases.
+The released amount receives no second DEF, RES, crit or incoming zone.
+
 Changing a member's Relics then means evaluating the groups with a swapped
 panel (`UnitPanels`), which takes about 40 µs for a three-cycle team. A
 new timeline is simulated only when a timeline input changes.
@@ -103,9 +110,26 @@ they shape the timeline:
   Aureus.
 - Team resources: Punchline, which the Aha unit reads for its SPD and its
   Instants.
+- Elation ascension: provider-owned active conditional source rows (0/1/2),
+  synchronized to Faces of Elation's actual lifetime. These are independent
+  of trained Trace levels. Certified Banger gains, expiry and cap trimming
+  emit change events; cap trimming is never a new gain.
 - HP: an expected share of Max HP per ally, changed by kit costs and
   healing and by enemy attacks, reported as `hpChanged`. Heal amounts read
   the healer's and target's panels, so those reads join the timeline key.
+
+Beneficial-provider queries use active effect provenance, deduplicate by
+the owning Character (including effects supplied by their summons), and
+exclude the recipient's own effects. Hit records retain the beneficial
+effect snapshot, so zero-valued candidate-dependent auras are checked again
+when scoring equipment. Action tags do not remove an otherwise active
+buff from its provider count.
+
+Conversions keep their default independent input phase. A narrowly opted-in
+holder ATK input can use `afterConversions` for continuous downstream
+conversions such as Astra Yao's A2. It reads ordinary ATK grants and current
+constants before any downstream output, preventing feedback while retaining
+candidate-dependent thresholds, floors and caps.
 
 The optimizer never estimates Energy outside the battle; ERR is a timeline
 input.

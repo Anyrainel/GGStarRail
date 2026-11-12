@@ -41,6 +41,8 @@ export interface HitRecord {
   /** Expected occurrences (probability mass, detonation ratio included). */
   readonly weight: number;
   readonly attackerModifiers: readonly AppliedModifier[];
+  readonly buffModifiers?: readonly AppliedModifier[];
+  readonly buffProviderMarkers?: readonly string[];
   /** Statuses on the scaling unit when it is not the stat unit. */
   readonly scalingModifiers?: readonly AppliedModifier[];
   readonly targetModifiers: readonly AppliedModifier[];
@@ -61,6 +63,12 @@ export interface HitRecord {
   readonly punchline?: number;
   /** DoT from a debuff applied with a base chance. */
   readonly chance?: DebuffChance;
+  /** True DMG released from an earlier, half-open ledger window. */
+  readonly damageTally?: {
+    readonly start: number;
+    readonly end: number;
+    readonly ratio: number;
+  };
 }
 
 export interface ActionRecord {

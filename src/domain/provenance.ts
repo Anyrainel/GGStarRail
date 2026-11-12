@@ -23,6 +23,7 @@ export const BundleSchemaVersionSchema = z.enum([
   "1.2.0",
   "1.3.0",
   "2.0.0",
+  "2.1.0",
 ]);
 
 const CommonCountsShape = {
@@ -182,7 +183,7 @@ const V2CountsSchema = V1_3CountsSchema.omit({
   light_cone_experience_tables: true,
   relic_experience_tables: true,
 });
-export const RuntimeReferenceManifestSchema = z
+const RuntimeReferenceManifestV2Schema = z
   .object({
     bundle_id: z.literal("ggstarrail-reference"),
     game_id: z.literal("honkai_star_rail"),
@@ -191,6 +192,18 @@ export const RuntimeReferenceManifestSchema = z
     counts: V2CountsSchema,
   })
   .strict();
+export const RuntimeReferenceManifestSchema = z.discriminatedUnion(
+  "schema_version",
+  [
+    RuntimeReferenceManifestV2Schema,
+    RuntimeReferenceManifestV2Schema.extend({
+      schema_version: z.literal("2.1.0"),
+      counts: V2CountsSchema.extend({
+        currency_war_shop_goods: z.number().int().nonnegative(),
+      }),
+    }),
+  ]
+);
 export type RuntimeReferenceManifest = z.infer<
   typeof RuntimeReferenceManifestSchema
 >;

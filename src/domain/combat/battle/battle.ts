@@ -23,6 +23,7 @@ import {
   type HitDef,
   type StatusDef,
 } from "../kit/model";
+import { scaledValue } from "../kit/scaling";
 import type { CombatStat, CombatType } from "../model/stats";
 import type { DamageTag, StatusFamily, TargetRole } from "../model/tags";
 import { BREAK_EFFECT_STATUS, breakEffectFor } from "./breakEffects";
@@ -82,6 +83,13 @@ interface QueuedAction {
   abilityId: string;
   target: EnemyUnit | null;
   weight: number;
+  punchline?: number;
+  damageTally?: {
+    start: number;
+    end: number;
+    ratio: number;
+    abilityId?: string;
+  };
 }
 
 const MAX_ACTIONS = 2000;
@@ -110,6 +118,9 @@ export class Battle {
   readonly sources = new Map<CombatUnit, EffectSource>();
   readonly statusSources = new Map<StatusDef, EffectSource>();
   readonly teamResources = new Map<string, number>();
+  private readonly ascensionProviders = new Map<CombatUnit, 1 | 2>();
+  private readonly bangerCaps = new Map<CombatUnit, number>();
+  private nextBangerId = 1;
   readonly servantFactories = new Map<
     string,
     (owner: CombatUnit) => CombatUnit
@@ -122,6 +133,7 @@ export class Battle {
   private readonly actionStack: {
     abilityId: string;
     abilityKind: AbilityKind;
+    punchline?: number;
   }[] = [];
   /** Energy paid for the Ultimate about to execute. */
   private pendingEnergySpent = 0;
@@ -150,6 +162,8 @@ export class Battle {
     readonly options: BattleOptions
   ) {
     this.allies.push(...characters);
+    for (const unit of characters)
+      unit.buffProviderQuery = () => this.buffProviders(unit);
     this.enemies = [...enemies];
     this.skillPoints = options.startingSkillPoints;
     this.maxSkillPoints = options.maxSkillPoints;
@@ -170,6 +184,79 @@ export class Battle {
 
   get mainTarget(): EnemyUnit | null {
     return this.enemies[Math.floor((this.enemies.length - 1) / 2)] ?? null;
+  }
+
+  get elationAscension(): 0 | 1 | 2 {
+    return Math.max(0, ...this.ascensionProviders.values()) as 0 | 1 | 2;
+  }
+
+  private buffProviders(holder: CombatUnit): CombatUnit[] {
+    const units = [...this.allies, ...this.summons, ...this.retired];
+    const normalize = (unit: CombatUnit | undefined): CombatUnit | undefined =>
+      unit?.owner ? normalize(unit.owner) : unit;
+    const own = normalize(holder);
+    const providers = new Set<CombatUnit>();
+    const add = (id: string) => {
+      const provider = normalize(units.find((unit) => unit.id === id));
+      if (provider?.kind === "character" && provider !== own)
+        providers.add(provider);
+    };
+    for (const id of holder.beneficialProviderMarkers()) add(id);
+    for (const modifier of holder.beneficialModifiers()) {
+      const { def } = modifier;
+      if (
+        def.filter?.combatTypes &&
+        !def.filter.combatTypes.includes(holder.combatType)
+      )
+        continue;
+      if (
+        def.filter?.attackerKinds &&
+        !def.filter.attackerKinds.includes(holder.kind)
+      )
+        continue;
+      if (
+        def.stat === "vulnerability" ||
+        def.stat === "defReduction" ||
+        def.stat === "resReduction"
+      )
+        continue;
+      if (modifier.scale <= 0 || def.scaling?.stat === "buffProviders")
+        continue;
+      let value = def.value ?? 0;
+      if (def.scaling) {
+        const source =
+          def.scaling.source === "holder"
+            ? holder
+            : units.find((unit) => unit.id === modifier.applierId);
+        if (source)
+          value += scaledValue(source.scalingInput(def.scaling), def.scaling);
+      }
+      if (value > 1e-12) add(modifier.source.providerId);
+    }
+    return [...providers];
+  }
+
+  private grantBanger(
+    unit: CombatUnit,
+    value: number,
+    turns: number,
+    skip: boolean
+  ): number {
+    const gained = Math.max(
+      0,
+      Math.min(
+        value,
+        (this.bangerCaps.get(unit) ?? Infinity) - unit.certifiedBanger()
+      )
+    );
+    if (gained <= 1e-9) return 0;
+    const id = this.nextBangerId++;
+    unit.bangers.push({ id, value: gained, remaining: turns, skip });
+    this.emit(
+      { type: "certifiedBangerChanged", unit, delta: gained, weight: 1 },
+      unit
+    );
+    return id;
   }
 
   addListener(owner: CombatUnit, def: ListenerDef, source: EffectSource): void {
@@ -425,7 +512,18 @@ export class Battle {
           continue;
         }
         banger.remaining -= 1;
-        if (banger.remaining <= 0) unit.bangers.splice(index, 1);
+        if (banger.remaining <= 0) {
+          unit.bangers.splice(index, 1);
+          this.emit(
+            {
+              type: "certifiedBangerChanged",
+              unit,
+              delta: -banger.value,
+              weight: 1,
+            },
+            unit
+          );
+        }
       }
     }
     const expire = (holder: CombatUnit, status: StatusInstance) => {
@@ -445,7 +543,7 @@ export class Battle {
     for (const holder of this.everyUnit()) {
       for (const status of [...holder.statuses.values()]) {
         const duration = status.def.duration;
-        if (!duration || duration.clock !== "applier") continue;
+        if (duration?.clock !== "applier") continue;
         if (status.applier !== unit) continue;
         if ((duration.countdown ?? "turnEnd") === phase) expire(holder, status);
       }
@@ -538,8 +636,15 @@ export class Battle {
         ability,
         next.target ?? this.mainTarget,
         "queued",
-        next.weight
+        next.weight,
+        next.punchline
       );
+      if (next.damageTally)
+        this.api(next.unit, next.weight, next.unit).releaseDamageTally(
+          next.damageTally.start,
+          next.damageTally.ratio,
+          { end: next.damageTally.end, abilityId: next.damageTally.abilityId }
+        );
     }
   }
 
@@ -551,14 +656,19 @@ export class Battle {
     ability: AbilityDef,
     target: CombatUnit | null,
     mode: ActionRecord["mode"],
-    weight: number
+    weight: number,
+    punchline?: number
   ): void {
     const skillPoints =
       ability.skillPoints ?? DEFAULT_SKILL_POINTS[ability.kind] ?? 0;
     const energySpent =
       mode === "ultimate" ? this.pendingEnergySpent : undefined;
     this.pendingEnergySpent = 0;
-    this.actionStack.push({ abilityId: ability.id, abilityKind: ability.kind });
+    this.actionStack.push({
+      abilityId: ability.id,
+      abilityKind: ability.kind,
+      ...(punchline === undefined ? {} : { punchline }),
+    });
     for (const listener of this.listeners) listener.firedInAction = 0;
     const outerTargets = this.targetsHit;
     const targetsHit = new Set<EnemyUnit>();
@@ -568,6 +678,7 @@ export class Battle {
       ...new Set([
         ...DEFAULT_ABILITY_TAGS[ability.kind],
         ...(ability.tags ?? []),
+        ...(ability.conditionalTags?.(this.api(unit, weight, unit)) ?? []),
       ]),
     ];
     const context = this.actionContext(unit, ability, target, weight);
@@ -654,6 +765,7 @@ export class Battle {
       weight: number;
       targets?: readonly EnemyUnit[];
       gate?: StatusDef | StatusFamily;
+      damageTally?: HitRecord["damageTally"];
     }
   ): void {
     const main = context.mainTarget ?? this.mainTarget;
@@ -768,6 +880,7 @@ export class Battle {
       weight: number;
       toughness: number;
       gate?: StatusDef | StatusFamily;
+      damageTally?: HitRecord["damageTally"];
     }
   ): void {
     const statUnit = attacker.statUnit;
@@ -798,6 +911,8 @@ export class Battle {
         targetId: context.target.id,
         weight: context.weight,
         attackerModifiers: this.outgoingSnapshot(statUnit),
+        buffModifiers: statUnit.beneficialModifiers(),
+        buffProviderMarkers: statUnit.beneficialProviderMarkers(),
         ...(scalingUnit === statUnit
           ? {}
           : { scalingModifiers: this.outgoingSnapshot(scalingUnit) }),
@@ -805,7 +920,12 @@ export class Battle {
         targetBroken: broken,
         ...targetSnapshot(context.target),
         ...gateChance(context.target, context.gate),
-        punchline: hit.punchline ?? this.teamResources.get("punchline") ?? 0,
+        punchline:
+          hit.punchline ??
+          this.actionStack.at(-1)?.punchline ??
+          this.teamResources.get("punchline") ??
+          0,
+        ...(context.damageTally ? { damageTally: context.damageTally } : {}),
       });
     }
     if (context.toughness > 0) {
@@ -1067,9 +1187,19 @@ export class Battle {
     const extraTurn = fixedPunchline !== undefined;
     const punchline = fixedPunchline ?? held;
     if (extraTurn) this.teamResources.set("punchline", punchline);
-    const participants = this.allies.filter((ally) =>
-      ally.behaviour?.abilities.has("elationSkill")
-    );
+    const participants = this.allies
+      .filter((ally) => ally.behaviour?.abilities.has("elationSkill"))
+      .sort(
+        (left, right) =>
+          Number(
+            left.behaviour?.abilities.get("elationSkill")?.elationPriority ===
+              "last"
+          ) -
+          Number(
+            right.behaviour?.abilities.get("elationSkill")?.elationPriority ===
+              "last"
+          )
+      );
     this.emit(
       { type: "ahaInstantStart", unit: aha, extraTurn, weight: 1 },
       null
@@ -1082,7 +1212,7 @@ export class Battle {
     if (punchline > 0) {
       for (const unit of participants) {
         if (unit.kind === "character") {
-          unit.bangers.push({ value: punchline, remaining: 2, skip: false });
+          this.grantBanger(unit, punchline, 2, false);
         }
       }
     }
@@ -1205,6 +1335,20 @@ export class Battle {
     if (baseChance !== null && baseChance <= 0) return;
     const key = holder.statusKey(def, applier);
     const existing = holder.statuses.get(key);
+    const inherited = options.durationFrom
+      ? holder.findStatus(options.durationFrom, applier)
+      : null;
+    if (options.durationFrom && !inherited)
+      throw new Error(`Missing duration source ${options.durationFrom.id}`);
+    if (
+      inherited &&
+      (inherited.def === def ||
+        (inherited.def.duration?.clock ?? "holder") !==
+          (def.duration?.clock ?? "holder") ||
+        (inherited.def.duration?.countdown ?? "turnEnd") !==
+          (def.duration?.countdown ?? "turnEnd"))
+    )
+      throw new Error("Duration source must use the same countdown clock");
     const clockUnit =
       (def.duration?.clock ?? "holder") === "holder" ? holder : applier;
     const duringOwnTurn = this.currentActor === clockUnit;
@@ -1239,6 +1383,11 @@ export class Battle {
       instance.skipNextTurnEnd = duringOwnTurn;
       instance.ehrBonus = ehrBonus;
       holder.statuses.set(key, instance);
+    }
+    if (inherited) {
+      const instance = holder.statuses.get(key)!;
+      instance.remaining = inherited.remaining;
+      instance.skipNextTurnEnd = inherited.skipNextTurnEnd;
     }
     this.emit(
       {
@@ -1347,6 +1496,7 @@ export class Battle {
   policyView(unit: CombatUnit): PolicyView {
     return {
       self: unit,
+      elationAscension: this.elationAscension,
       allies: this.allies,
       enemies: this.enemies,
       skillPoints: this.skillPoints,
@@ -1395,6 +1545,67 @@ export class Battle {
     const asUnit = (view: UnitView) => view as CombatUnit;
     return {
       self,
+      get aha() {
+        return battle.aha;
+      },
+      get elationAscension() {
+        return battle.elationAscension;
+      },
+      get elationPunchline() {
+        return battle.actionStack.at(-1)?.punchline ?? null;
+      },
+      buffProviders: (unit) => battle.buffProviders(asUnit(unit)),
+      setElationAscension: (level) => {
+        const previous = battle.elationAscension;
+        if (level === 0) battle.ascensionProviders.delete(self);
+        else battle.ascensionProviders.set(self, level);
+        if (previous !== battle.elationAscension) {
+          battle.emit(
+            {
+              type: "elationAscensionChanged",
+              unit: self,
+              delta: battle.elationAscension - previous,
+              weight: 1,
+            },
+            self
+          );
+        }
+      },
+      beginDamageTally: () => battle.hits.length,
+      releaseDamageTally: (start, ratio, options = {}) => {
+        const end = options.end ?? battle.hits.length;
+        if (
+          !Number.isInteger(start) ||
+          !Number.isInteger(end) ||
+          start < 0 ||
+          end < start ||
+          end > battle.hits.length ||
+          !Number.isFinite(ratio) ||
+          ratio < 0
+        ) {
+          throw new Error("Invalid damage tally window");
+        }
+        if (end === start || battle.enemies.length === 0 || ratio === 0) return;
+        for (const target of battle.enemies) {
+          battle.recordHit(
+            self,
+            { shape: "single", main: 1, kind: "fixed", silent: true },
+            {
+              abilityId:
+                options.abilityId ?? dealDefaults?.abilityId ?? "damageTally",
+              abilityKind: dealDefaults?.abilityKind ?? "elationSkill",
+              origin: dealDefaults?.origin ?? "elationSkill",
+              tags: [],
+              target,
+              role: "main",
+              multiplier: 1,
+              weight,
+              toughness: 0,
+              damageTally: { start, end, ratio: ratio / battle.enemies.length },
+            }
+          );
+        }
+      },
       allies: this.allies,
       enemies: this.enemies,
       get skillPoints() {
@@ -1516,6 +1727,10 @@ export class Battle {
           abilityId,
           target: (options.target as EnemyUnit | undefined) ?? null,
           weight: (options.weight ?? 1) * weight,
+          ...(options.punchline === undefined
+            ? {}
+            : { punchline: options.punchline }),
+          ...(options.damageTally ? { damageTally: options.damageTally } : {}),
         });
       },
       deal: (hit, options: DealOptions = {}) => {
@@ -1618,11 +1833,60 @@ export class Battle {
       },
       grantCertifiedBanger: (unit, value, turns = 2) => {
         const target = asUnit(unit);
-        target.bangers.push({
-          value: value * weight,
-          remaining: turns,
-          skip: battle.currentTurnUnit() === target,
-        });
+        return battle.grantBanger(
+          target,
+          value * weight,
+          turns,
+          battle.currentTurnUnit() === target
+        );
+      },
+      reduceCertifiedBanger: (unit, grant, value) => {
+        const target = asUnit(unit);
+        const entry = target.bangers.find((banger) => banger.id === grant);
+        if (!entry) return;
+        const loss = Math.max(0, Math.min(entry.value, value * weight));
+        entry.value -= loss;
+        if (entry.value <= 1e-9)
+          target.bangers.splice(target.bangers.indexOf(entry), 1);
+        if (loss > 0)
+          battle.emit(
+            {
+              type: "certifiedBangerChanged",
+              unit: target,
+              delta: -loss,
+              weight: 1,
+            },
+            self
+          );
+      },
+      setCertifiedBangerCap: (unit, cap) => {
+        if (cap < 0 || Number.isNaN(cap))
+          throw new Error("Invalid Certified Banger cap");
+        const target = asUnit(unit);
+        battle.bangerCaps.set(target, cap);
+        let excess = Math.max(0, target.certifiedBanger() - cap);
+        const removed = excess;
+        for (
+          let index = target.bangers.length - 1;
+          index >= 0 && excess > 0;
+          index--
+        ) {
+          const banger = target.bangers[index]!;
+          const loss = Math.min(excess, banger.value);
+          banger.value -= loss;
+          excess -= loss;
+          if (banger.value <= 1e-9) target.bangers.splice(index, 1);
+        }
+        if (removed > 0)
+          battle.emit(
+            {
+              type: "certifiedBangerChanged",
+              unit: target,
+              delta: -removed,
+              weight: 1,
+            },
+            self
+          );
       },
       dismiss: (unit) => {
         const target = asUnit(unit);
@@ -1706,6 +1970,7 @@ export class Battle {
       throw new Error(`No summon ${servantId} for ${owner.definitionId}`);
     }
     const unit = factory(owner);
+    unit.buffProviderQuery = () => this.buffProviders(unit);
     const retiredIndex = this.retired.findIndex(
       (entry) => entry.id === unit.id
     );

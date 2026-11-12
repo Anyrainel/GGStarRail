@@ -69,6 +69,31 @@ export class CharacterKitBuilder extends KitBuilder {
     return this.levels.param(skillId, index);
   }
 
+  /** Conditional SkillAha source rows are independent of trained Trace levels. */
+  pathAscensionParam(row: 1 | 2, index: number): number {
+    const skillId = `${this.data.id}29`;
+    const skill = this.data.skills.find((entry) => entry.id === skillId);
+    if (skill?.normal_max_level !== 1 || skill.max_level !== 2) {
+      throw new Error(`Invalid conditional skill metadata for ${skillId}`);
+    }
+    const value = skill.levels.find((level) => level.level === row)?.parameters[
+      index - 1
+    ];
+    if (value === undefined) {
+      throw new Error(
+        `Conditional skill ${skillId} row ${row} has no #${index}`
+      );
+    }
+    return value;
+  }
+
+  /** Zero when inactive, otherwise the active conditional source row. */
+  ascensionParam(view: { elationAscension: 0 | 1 | 2 }, index: number): number {
+    return view.elationAscension === 0
+      ? 0
+      : this.pathAscensionParam(view.elationAscension, index);
+  }
+
   /** `#index` of Eidolon `rank` (1–6). */
   rankParam(rank: number, index: number): number {
     const value = this.data.ranks.find((entry) => entry.rank === rank)

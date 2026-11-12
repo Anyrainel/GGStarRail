@@ -39,7 +39,7 @@ describe("Published character and Light Cone text", () => {
           (entry) => !("hide_in_ui" in entry) || !entry.hide_in_ui
         ))
           for (const locale of [activeLocale]) {
-            const full = getLocalizedValue(skill.description, locale);
+            const full = getLocalizedValue(skill.description, locale) ?? "";
             const brief =
               getLocalizedValue(skill.simple_description, locale) ?? "";
             for (const useSimple of [false, true]) {

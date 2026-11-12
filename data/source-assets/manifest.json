@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0.0",
-  "source_revision": "74a7b96fba32f00cf495a5c00b0311bd02207aaf",
+  "source_revision": "dfdfe3337bcfa14f000074d2dae7058118193ea6",
   "entries": [
     {
       "kind": "character",
@@ -2936,7 +2936,6 @@
       "id": "1511",
       "variant": "avatar",
       "source_url": "https://static.nanoka.cc/assets/hsr/avataricon/avatar/1511.webp",
-      "preview": true,
       "availability": "unavailable",
       "source_http_status": 404
     },
@@ -2966,7 +2965,7 @@
       "primary_source_url": "https://static.nanoka.cc/assets/hsr/avataricon/avatar/1512.webp",
       "primary_source_http_status": 404,
       "source_page_url": "https://wiki.hoyolab.com/pc/hsr/entry/6565",
-      "source_page_sha256": "83e45eec4500a97844cefec1d96e8f16031c5d013f58c4e30ea29730d420f639",
+      "source_page_sha256": "8021f11ae7b061b809c0e5e45539a04a6c2218338a21b320421cdf9d303a4047",
       "width": 160,
       "height": 188,
       "encoding": "webp-avatar-160x188-q85-v1",
@@ -3005,7 +3004,7 @@
       "primary_source_url": "https://static.nanoka.cc/assets/hsr/avataricon/avatar/1513.webp",
       "primary_source_http_status": 404,
       "source_page_url": "https://wiki.hoyolab.com/pc/hsr/entry/6566",
-      "source_page_sha256": "24234e9b3eff52503ee6b6e67761e68c33831596a5165b0c0491204026aa734e",
+      "source_page_sha256": "d5fc2b49780d7b54a833c7a3a3699f524597e46a0ea4c5ca29f57120b12b7004",
       "width": 160,
       "height": 188,
       "encoding": "webp-avatar-160x188-q85-v1",
@@ -3034,6 +3033,56 @@
       "width": 128,
       "height": 128,
       "path": "webp/ad14febbe9ff257c8ee23b5199f0dd8d4b6755633cb183db3cf88f789675d2d9.webp"
+    },
+    {
+      "kind": "character",
+      "id": "1514",
+      "variant": "avatar",
+      "source_url": "https://static.nanoka.cc/assets/hsr/avataricon/avatar/1514.webp",
+      "availability": "unavailable",
+      "source_http_status": 404
+    },
+    {
+      "kind": "character",
+      "id": "1514",
+      "variant": "round",
+      "source_url": "https://static.nanoka.cc/assets/hsr/avatarroundicon/1514.webp",
+      "encoding": "webp-round-128-q85-v1",
+      "source_sha256": "0b2f3baa2c0062dcc275bfab28d24c87143623f12005788dd01a80747193226e",
+      "source_byte_count": 18388,
+      "source_width": 128,
+      "source_height": 128,
+      "source_format": "webp",
+      "sha256": "e60909a83c43ebbc0da10f417c5fcd56388b94c4f6cdae11a7c786aef60a923c",
+      "byte_count": 7044,
+      "width": 128,
+      "height": 128,
+      "path": "webp/e60909a83c43ebbc0da10f417c5fcd56388b94c4f6cdae11a7c786aef60a923c.webp"
+    },
+    {
+      "kind": "character",
+      "id": "1515",
+      "variant": "avatar",
+      "source_url": "https://static.nanoka.cc/assets/hsr/avataricon/avatar/1515.webp",
+      "availability": "unavailable",
+      "source_http_status": 404
+    },
+    {
+      "kind": "character",
+      "id": "1515",
+      "variant": "round",
+      "source_url": "https://static.nanoka.cc/assets/hsr/avatarroundicon/1515.webp",
+      "encoding": "webp-round-128-q85-v1",
+      "source_sha256": "1606fbcbf8bc039e6d353513da80a6fc020d076de710f34470e6b5d61a5845d4",
+      "source_byte_count": 21198,
+      "source_width": 128,
+      "source_height": 128,
+      "source_format": "webp",
+      "sha256": "684fc49995c548cba178d6106156fd95b5b7aaa6a74bb122b22c3f0ea4d6bbbb",
+      "byte_count": 7596,
+      "width": 128,
+      "height": 128,
+      "path": "webp/684fc49995c548cba178d6106156fd95b5b7aaa6a74bb122b22c3f0ea4d6bbbb.webp"
     },
     {
       "kind": "character",
@@ -3386,12 +3435,30 @@
     },
     {
       "kind": "currency-war-bond",
+      "id": "100102",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/100102.webp",
+      "source_sha256": "6951e6acf597c5fa6e04e2ca76d699f1225714a7e02b778a9b00e3deaf1bd455",
+      "path": "webp/59b753efef39c9169ca2544ad29f4cdedd0b4148c5b5e09fba5e8927c52b6a68.webp",
+      "sha256": "59b753efef39c9169ca2544ad29f4cdedd0b4148c5b5e09fba5e8927c52b6a68",
+      "byte_count": 3610
+    },
+    {
+      "kind": "currency-war-bond",
       "id": "1002",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/1002.webp",
       "source_sha256": "89362d5e5892766fa259658f1f01851b3d2e7c92cffbf91fa816b15d93c9ece1",
       "path": "webp/085f5043f3e77ed2876796b9d7c4761fd01df90b007398f49d85c6677741105e.webp",
       "sha256": "085f5043f3e77ed2876796b9d7c4761fd01df90b007398f49d85c6677741105e",
       "byte_count": 3606
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "100202",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/100202.webp",
+      "source_sha256": "3444a3c1204bea6e63f3a9918a26efc33d1baf28822234678086ed1c598c1451",
+      "path": "webp/c56cdfa7c66e57c0182602b28b15ae66be9d44b20273a1a3c9ea7de520895704.webp",
+      "sha256": "c56cdfa7c66e57c0182602b28b15ae66be9d44b20273a1a3c9ea7de520895704",
+      "byte_count": 4388
     },
     {
       "kind": "currency-war-bond",
@@ -3404,12 +3471,30 @@
     },
     {
       "kind": "currency-war-bond",
+      "id": "100302",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/100302.webp",
+      "source_sha256": "3a44d4d0b2093ba1c47aa47f8be8435c3d9079c5c3e84da4932bbc0d9a4c03e4",
+      "path": "webp/94d37a889c71de0dbb9b592acb4000d29865f746e0b0ca6dedfcd32358ed1543.webp",
+      "sha256": "94d37a889c71de0dbb9b592acb4000d29865f746e0b0ca6dedfcd32358ed1543",
+      "byte_count": 4204
+    },
+    {
+      "kind": "currency-war-bond",
       "id": "1004",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/1004.webp",
       "source_sha256": "0b870a11f01c236a6143941592fa74142d7612747620fd58e9ae2b60ba020ded",
       "path": "webp/689b564ea943129ee96d8d982f0ede9633ddac9c080b1fa56428246939eb40f2.webp",
       "sha256": "689b564ea943129ee96d8d982f0ede9633ddac9c080b1fa56428246939eb40f2",
       "byte_count": 3460
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "100402",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/100402.webp",
+      "source_sha256": "4137a2f2e6add7f4bf3974347280ca2f271ae8ab798642681fbb4f6a3584d4d8",
+      "path": "webp/937cb4696d06c3649bd10289d3f4cac7cba661f7105cb8b7614a15ff87cde1dd.webp",
+      "sha256": "937cb4696d06c3649bd10289d3f4cac7cba661f7105cb8b7614a15ff87cde1dd",
+      "byte_count": 3922
     },
     {
       "kind": "currency-war-bond",
@@ -3422,12 +3507,30 @@
     },
     {
       "kind": "currency-war-bond",
+      "id": "100502",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/100502.webp",
+      "source_sha256": "0f18dc8919512a0d2323d42065776b4821cec3ebc37ddf829fff9ea7d4208935",
+      "path": "webp/6b6a9a7ff3370fd868fb336d0bbda2cf2170a8a34cc70799106d0c32b52b6af2.webp",
+      "sha256": "6b6a9a7ff3370fd868fb336d0bbda2cf2170a8a34cc70799106d0c32b52b6af2",
+      "byte_count": 3446
+    },
+    {
+      "kind": "currency-war-bond",
       "id": "1006",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/1006.webp",
       "source_sha256": "ad66f808e759897c9762257b472097e81db41773eb256e21649bef80a22aaeed",
       "path": "webp/937cb4696d06c3649bd10289d3f4cac7cba661f7105cb8b7614a15ff87cde1dd.webp",
       "sha256": "937cb4696d06c3649bd10289d3f4cac7cba661f7105cb8b7614a15ff87cde1dd",
       "byte_count": 3922
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "100602",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/100602.webp",
+      "source_sha256": "8066ec0530da3805bddd558b706ce3246e28ff6b061af0dd05c5fff41caaf7d6",
+      "path": "webp/9927316fbbac1cfa533ee53dda58dcca8018ecab581621a4662d9ee55effef57.webp",
+      "sha256": "9927316fbbac1cfa533ee53dda58dcca8018ecab581621a4662d9ee55effef57",
+      "byte_count": 1824
     },
     {
       "kind": "currency-war-bond",
@@ -3440,12 +3543,30 @@
     },
     {
       "kind": "currency-war-bond",
+      "id": "100702",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/100702.webp",
+      "source_sha256": "62fab435734f53e939456edd6d463fbb5b234797869b46ad8aa093f7d0ed0de8",
+      "path": "webp/91677ff9b666b1322107893e94bc233cc3dfe71ef158f2e8042a2e40c6ed6961.webp",
+      "sha256": "91677ff9b666b1322107893e94bc233cc3dfe71ef158f2e8042a2e40c6ed6961",
+      "byte_count": 3216
+    },
+    {
+      "kind": "currency-war-bond",
       "id": "1008",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/1008.webp",
       "source_sha256": "18f9a86194486c1b33116ce3ad7c2cbfa6f0182e6b512c587594f90297694d97",
       "path": "webp/20f2ad9fa878c69c74cf8361f3e1191c3895bca5abcb9bdf6184c72056961cdd.webp",
       "sha256": "20f2ad9fa878c69c74cf8361f3e1191c3895bca5abcb9bdf6184c72056961cdd",
       "byte_count": 5188
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "100802",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/100802.webp",
+      "source_sha256": "8de10d3181453f81ee510ab66182c3cab7bcd68bfc17e14a7e4b41cd4dbe00c3",
+      "path": "webp/085f5043f3e77ed2876796b9d7c4761fd01df90b007398f49d85c6677741105e.webp",
+      "sha256": "085f5043f3e77ed2876796b9d7c4761fd01df90b007398f49d85c6677741105e",
+      "byte_count": 3606
     },
     {
       "kind": "currency-war-bond",
@@ -3458,12 +3579,30 @@
     },
     {
       "kind": "currency-war-bond",
+      "id": "100902",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/100902.webp",
+      "source_sha256": "77dfd3a90682cec03d98d422f062dab52d2e3f12e85bc8ed903dbcef56ff3f27",
+      "path": "webp/03e32d695bd381d258b0cf2daeb2a80cde991a3c6a6349da6bc4fdf622574054.webp",
+      "sha256": "03e32d695bd381d258b0cf2daeb2a80cde991a3c6a6349da6bc4fdf622574054",
+      "byte_count": 4210
+    },
+    {
+      "kind": "currency-war-bond",
       "id": "1010",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/1010.webp",
       "source_sha256": "7e3a7d00a23c757995508d6c6bc500f62d6a54f23070681d58238a9b2b658bf4",
       "path": "webp/3cd2060f1ec5d2d1062c344fe00c721d689c34cb1bae5f0078f249385df11607.webp",
       "sha256": "3cd2060f1ec5d2d1062c344fe00c721d689c34cb1bae5f0078f249385df11607",
       "byte_count": 3378
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "101002",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/101002.webp",
+      "source_sha256": "580892e0cbf644263fb25bdd36c5d24539bfd2cbbb30a69c66818b43df516150",
+      "path": "webp/923ddcc1c46427e15559be84347701275ac8c79730b081c1dcc26d5e9546cd24.webp",
+      "sha256": "923ddcc1c46427e15559be84347701275ac8c79730b081c1dcc26d5e9546cd24",
+      "byte_count": 3356
     },
     {
       "kind": "currency-war-bond",
@@ -3476,12 +3615,30 @@
     },
     {
       "kind": "currency-war-bond",
+      "id": "101102",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/101102.webp",
+      "source_sha256": "777ae7f1e636f4b0d608b5f5bf4e89bdc43b9ddd61c516a7624cd01fbb582a8f",
+      "path": "webp/15fe707877d18a0c41f0c8ed3e8e4999d3e0896d821c6b619824f6568c8e2e32.webp",
+      "sha256": "15fe707877d18a0c41f0c8ed3e8e4999d3e0896d821c6b619824f6568c8e2e32",
+      "byte_count": 3212
+    },
+    {
+      "kind": "currency-war-bond",
       "id": "1012",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/1012.webp",
       "source_sha256": "accc659bf6013ab46fc57c37af65ff55a732365936629464adbead6aa2947b70",
       "path": "webp/d1fd0833aae9df01c6c23841cc47206fe787a6121a70919693e2324fd7367eac.webp",
       "sha256": "d1fd0833aae9df01c6c23841cc47206fe787a6121a70919693e2324fd7367eac",
       "byte_count": 4130
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "101202",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/101202.webp",
+      "source_sha256": "5dad2d86d2a1c970a493a0b898ffb59d50b0211df61cfafcccd8bad7ada36f32",
+      "path": "webp/5a9f73ab75242141125761a65559c9e39ec2b8f14db1676fa30ce441d0abf907.webp",
+      "sha256": "5a9f73ab75242141125761a65559c9e39ec2b8f14db1676fa30ce441d0abf907",
+      "byte_count": 3522
     },
     {
       "kind": "currency-war-bond",
@@ -3512,12 +3669,30 @@
     },
     {
       "kind": "currency-war-bond",
+      "id": "200102",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/200102.webp",
+      "source_sha256": "9bb2026a3ff496dcc70882dff28f19eef52be4faf913e24f59205fbf0b05341d",
+      "path": "webp/752d7633beb6f98dcdccefdb4e94d4ea3943563bc6bf56da8f4f432074981e16.webp",
+      "sha256": "752d7633beb6f98dcdccefdb4e94d4ea3943563bc6bf56da8f4f432074981e16",
+      "byte_count": 3728
+    },
+    {
+      "kind": "currency-war-bond",
       "id": "2002",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/2002.webp",
       "source_sha256": "83fa8217f69ba2a66b1934681ae84841bfcbfbcf2c20c33bc53ce0bc1ea94d7f",
       "path": "webp/2e9959d36c95c78dd2f70c97319b3d3437a60c0453fa771490bd53e33b4821f9.webp",
       "sha256": "2e9959d36c95c78dd2f70c97319b3d3437a60c0453fa771490bd53e33b4821f9",
       "byte_count": 4000
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "200202",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/200202.webp",
+      "source_sha256": "fc558b032fca51c49d5108618569a066c87fa0a70806a085a0bec857bb93e639",
+      "path": "webp/185f06f4d344251c0c34d49da8feda5a2f078cafacff8bcf618e4fdf034c488b.webp",
+      "sha256": "185f06f4d344251c0c34d49da8feda5a2f078cafacff8bcf618e4fdf034c488b",
+      "byte_count": 3142
     },
     {
       "kind": "currency-war-bond",
@@ -3530,12 +3705,30 @@
     },
     {
       "kind": "currency-war-bond",
+      "id": "200302",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/200302.webp",
+      "source_sha256": "f475dcf6227ca7c856bb7da276ffe733612fe97c1228b2a9ab386ca5b3f3cb74",
+      "path": "webp/d478564e7b09a2d2af68db0cac91d1e781fa98725bd88be0372a18b6a9d22139.webp",
+      "sha256": "d478564e7b09a2d2af68db0cac91d1e781fa98725bd88be0372a18b6a9d22139",
+      "byte_count": 3464
+    },
+    {
+      "kind": "currency-war-bond",
       "id": "2004",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/2004.webp",
       "source_sha256": "85a107dceffff83fce9843096ac2ed6309464eab369dd6e2624c7d200ed07331",
       "path": "webp/d9494ab7588dd13aefa365968d5fa6d2d63cc6d56e09a1ddc5d491a73125bcd0.webp",
       "sha256": "d9494ab7588dd13aefa365968d5fa6d2d63cc6d56e09a1ddc5d491a73125bcd0",
       "byte_count": 2156
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "200402",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/200402.webp",
+      "source_sha256": "88d15f6695b6b1f3667eadf78596bb83503fc43cca65500bc324b34b9817d2d7",
+      "path": "webp/c8c4a6f641d1181c5de4f3df960f43e06ed10e6b2529fd31566c9d61b65be681.webp",
+      "sha256": "c8c4a6f641d1181c5de4f3df960f43e06ed10e6b2529fd31566c9d61b65be681",
+      "byte_count": 3548
     },
     {
       "kind": "currency-war-bond",
@@ -3548,12 +3741,30 @@
     },
     {
       "kind": "currency-war-bond",
+      "id": "200502",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/200502.webp",
+      "source_sha256": "83fa8217f69ba2a66b1934681ae84841bfcbfbcf2c20c33bc53ce0bc1ea94d7f",
+      "path": "webp/2e9959d36c95c78dd2f70c97319b3d3437a60c0453fa771490bd53e33b4821f9.webp",
+      "sha256": "2e9959d36c95c78dd2f70c97319b3d3437a60c0453fa771490bd53e33b4821f9",
+      "byte_count": 4000
+    },
+    {
+      "kind": "currency-war-bond",
       "id": "2006",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/2006.webp",
       "source_sha256": "663658ec3e28aadb05591d77b7792e195abb19e389bdd188a2cc70e4a6841997",
       "path": "webp/be853c861f78fca554a474aa7375733d73b917f4adaebe5a470af592f6038256.webp",
       "sha256": "be853c861f78fca554a474aa7375733d73b917f4adaebe5a470af592f6038256",
       "byte_count": 4796
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "200602",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/200602.webp",
+      "source_sha256": "ab8033a70bd496ddc1f066794182eb2b0d314f5230bcba7701e28ebe95dbdbea",
+      "path": "webp/96958c0341f4e088c303998641b96123fad65449c1c17e68c23251091cb0b6dc.webp",
+      "sha256": "96958c0341f4e088c303998641b96123fad65449c1c17e68c23251091cb0b6dc",
+      "byte_count": 2846
     },
     {
       "kind": "currency-war-bond",
@@ -3566,12 +3777,30 @@
     },
     {
       "kind": "currency-war-bond",
+      "id": "200702",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/200702.webp",
+      "source_sha256": "1f03ef78efea06a7b3ad91a8e36f45b283d9aa1cabfcf711a835d477bcb18233",
+      "path": "webp/ab1be29f3f0c03e69b27162de50f07d488b557ab14c894088206293443e3bab4.webp",
+      "sha256": "ab1be29f3f0c03e69b27162de50f07d488b557ab14c894088206293443e3bab4",
+      "byte_count": 4826
+    },
+    {
+      "kind": "currency-war-bond",
       "id": "2008",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/2008.webp",
       "source_sha256": "fc558b032fca51c49d5108618569a066c87fa0a70806a085a0bec857bb93e639",
       "path": "webp/185f06f4d344251c0c34d49da8feda5a2f078cafacff8bcf618e4fdf034c488b.webp",
       "sha256": "185f06f4d344251c0c34d49da8feda5a2f078cafacff8bcf618e4fdf034c488b",
       "byte_count": 3142
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "200802",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/200802.webp",
+      "source_sha256": "1885fbaeb19eda29b2341b64ac4df892fc4a60b354232d43d6192cdbe40ad699",
+      "path": "webp/9d8660c740d8f2f25b6da0fe187db42e0d4490cca1d87bf554ea90cf508882eb.webp",
+      "sha256": "9d8660c740d8f2f25b6da0fe187db42e0d4490cca1d87bf554ea90cf508882eb",
+      "byte_count": 3472
     },
     {
       "kind": "currency-war-bond",
@@ -3584,6 +3813,15 @@
     },
     {
       "kind": "currency-war-bond",
+      "id": "200902",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/200902.webp",
+      "source_sha256": "7916f2dca2e8a63a64eea1ecdef78333511c9c6bfce169a5b2ae906a791f11b8",
+      "path": "webp/d9494ab7588dd13aefa365968d5fa6d2d63cc6d56e09a1ddc5d491a73125bcd0.webp",
+      "sha256": "d9494ab7588dd13aefa365968d5fa6d2d63cc6d56e09a1ddc5d491a73125bcd0",
+      "byte_count": 2156
+    },
+    {
+      "kind": "currency-war-bond",
       "id": "2010",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/2010.webp",
       "source_sha256": "000c3f3eb4ab338e6b613c568f6d2b664775ca044e3a1c67538ddf9ccbfe9d1f",
@@ -3593,12 +3831,30 @@
     },
     {
       "kind": "currency-war-bond",
+      "id": "201002",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/201002.webp",
+      "source_sha256": "009ec8ea61cb0a2f54bef2f9df9ea50d1ccd2dfd9e1771664977b7f23060ed90",
+      "path": "webp/6af679628795441393ea981f7a5ac1264d4dd1dd02d8dc9e4b492d6d0a0347bd.webp",
+      "sha256": "6af679628795441393ea981f7a5ac1264d4dd1dd02d8dc9e4b492d6d0a0347bd",
+      "byte_count": 2960
+    },
+    {
+      "kind": "currency-war-bond",
       "id": "2011",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/2011.webp",
       "source_sha256": "84cac49c495ffd51b4466cca60a1366fd19a6f414795a111fdc247870993395b",
       "path": "webp/e686ecebf87bd85cbee81eb56cd3526b210e888095e9c238b0f2ed2a4258c8e9.webp",
       "sha256": "e686ecebf87bd85cbee81eb56cd3526b210e888095e9c238b0f2ed2a4258c8e9",
       "byte_count": 4642
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "201102",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/201102.webp",
+      "source_sha256": "892417d0d448dcf8d37784da910fae093c4399c8b254cf67ddaa6132fcc9a6ce",
+      "path": "webp/d788820356389acf586c2540f8d2b138f69c93e8e38c58fa5fa5d4f8cd1acfa0.webp",
+      "sha256": "d788820356389acf586c2540f8d2b138f69c93e8e38c58fa5fa5d4f8cd1acfa0",
+      "byte_count": 4646
     },
     {
       "kind": "currency-war-bond",
@@ -3620,12 +3876,30 @@
     },
     {
       "kind": "currency-war-bond",
+      "id": "300102",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/300102.webp",
+      "source_sha256": "86b22296d9897b82c6d6c626ebd6c74159c764b53e2db4ba3b0efc63ff21ab2a",
+      "path": "webp/d9661b578b028c5865c1eea1b7308c74e8ea88c98b2d89f973bc419153946a0c.webp",
+      "sha256": "d9661b578b028c5865c1eea1b7308c74e8ea88c98b2d89f973bc419153946a0c",
+      "byte_count": 3532
+    },
+    {
+      "kind": "currency-war-bond",
       "id": "3002",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/3002.webp",
       "source_sha256": "c74bc3fb6579d52637e743eac0f835ef133d853bd4e2de3884ab1e8b9f6a1760",
       "path": "webp/147df695934827d626e1ce7fe1911e080e6413e66fbbf1e5e3dbf08f73954f51.webp",
       "sha256": "147df695934827d626e1ce7fe1911e080e6413e66fbbf1e5e3dbf08f73954f51",
       "byte_count": 4668
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "300202",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/300202.webp",
+      "source_sha256": "5fcebda39fd878fdbc8ccae17722425f2d0849a58d9c9ef888fff8ee5d596d5f",
+      "path": "webp/34001931a1d9f0cacfa504662072456d14ba75bf0822223558cd3dd8a9127271.webp",
+      "sha256": "34001931a1d9f0cacfa504662072456d14ba75bf0822223558cd3dd8a9127271",
+      "byte_count": 3780
     },
     {
       "kind": "currency-war-bond",
@@ -3638,12 +3912,30 @@
     },
     {
       "kind": "currency-war-bond",
+      "id": "300302",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/300302.webp",
+      "source_sha256": "7cc3d06b0f726fdf967fa6aed0ee346c77c243f50139b7998c39a5d32fc673dd",
+      "path": "webp/d316ce8e193ce3d93caaf8686f83a21accde0455209b7b6c99da2f6fa7f8cf23.webp",
+      "sha256": "d316ce8e193ce3d93caaf8686f83a21accde0455209b7b6c99da2f6fa7f8cf23",
+      "byte_count": 4534
+    },
+    {
+      "kind": "currency-war-bond",
       "id": "3004",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/3004.webp",
       "source_sha256": "c86b2d211383d6b0d4081e1b03c072ca47ade1abe87c833bcb16a72fe83dbaf3",
       "path": "webp/c3ce6514cbb94406c40ee8104944666f2f0884db73b005d5605779b54c90111b.webp",
       "sha256": "c3ce6514cbb94406c40ee8104944666f2f0884db73b005d5605779b54c90111b",
       "byte_count": 5724
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "300402",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/300402.webp",
+      "source_sha256": "0034825d6a7ed1d1512f36adfc42b3ae06ce43481671a5616e677cbd2935309a",
+      "path": "webp/472dac95a4cb688b2ce80b27d43640fb49eca13ef396b4975e3aa86153b00c13.webp",
+      "sha256": "472dac95a4cb688b2ce80b27d43640fb49eca13ef396b4975e3aa86153b00c13",
+      "byte_count": 4852
     },
     {
       "kind": "currency-war-bond",
@@ -3656,6 +3948,15 @@
     },
     {
       "kind": "currency-war-bond",
+      "id": "300502",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/300502.webp",
+      "source_sha256": "3fef468e7cffa9c99f458c43497bd112cf6038c4957dd8ce5baca249b34b6459",
+      "path": "webp/03fd5b672f64b063cdcaedf11491b47dcc718ab34ed3cbf5f1a292aa3025f7c4.webp",
+      "sha256": "03fd5b672f64b063cdcaedf11491b47dcc718ab34ed3cbf5f1a292aa3025f7c4",
+      "byte_count": 4588
+    },
+    {
+      "kind": "currency-war-bond",
       "id": "3006",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/3006.webp",
       "source_sha256": "ecb0057d8bf377375b557183c58eae99d3552b819d8326aeff9fc2c7461e9cc0",
@@ -3665,12 +3966,66 @@
     },
     {
       "kind": "currency-war-bond",
+      "id": "300602",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/300602.webp",
+      "source_sha256": "f0cdb908a3b9306ee1b213f7468a5791fd083ebe961754d65d671c7b47b78650",
+      "path": "webp/13135545a2d085a780fe2970e82552adf3add22dfc829ea90b5a45f7931c88ab.webp",
+      "sha256": "13135545a2d085a780fe2970e82552adf3add22dfc829ea90b5a45f7931c88ab",
+      "byte_count": 5314
+    },
+    {
+      "kind": "currency-war-bond",
       "id": "3007",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/3007.webp",
       "source_sha256": "044be9a702f64b8c3ea5e0d1b41d0e37307671393051bed222f3e4e509442bb4",
       "path": "webp/cdfd744b633c6b1998235d2e6620258b1e0b5571c6feea11f938026360f81854.webp",
       "sha256": "cdfd744b633c6b1998235d2e6620258b1e0b5571c6feea11f938026360f81854",
       "byte_count": 5268
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "400102",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/400102.webp",
+      "source_sha256": "82dc037eeb98bcf1909f92732435a75b6d0d3f759e2d1aa55448e20b375bafcc",
+      "path": "webp/70fb37ae6c221aae1715f8d68c110b7f583cfb20310d584bda4a23b0f3ab015a.webp",
+      "sha256": "70fb37ae6c221aae1715f8d68c110b7f583cfb20310d584bda4a23b0f3ab015a",
+      "byte_count": 3472
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "400202",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/400101.webp",
+      "source_sha256": "31b7958e9cf49abd26877292b6d6c3497e6ddc25fd013160bfe66ea1f7f8a1f5",
+      "path": "webp/1b47c2a67dc6e132d32a2787a15fd785757bf2e3e459fce495208aa030134502.webp",
+      "sha256": "1b47c2a67dc6e132d32a2787a15fd785757bf2e3e459fce495208aa030134502",
+      "byte_count": 2916
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "400302",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/400302.webp",
+      "source_sha256": "f3fe179cf90a357a5dd223f4959c7e26cbde4fa52abda086e899e2667fe85643",
+      "path": "webp/9795f82aa9541be904a387a6a205220eb67883d2e4ff50bfa2713703a1f69e54.webp",
+      "sha256": "9795f82aa9541be904a387a6a205220eb67883d2e4ff50bfa2713703a1f69e54",
+      "byte_count": 5562
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "400402",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/3005.webp",
+      "source_sha256": "868f0add7604eec3aac4f0624d186f2300ef3f091940099cc40006478b82e37f",
+      "path": "webp/02f6f930190d9379386af03eaf08258906bdf317c6cefd7049df2c04cf58895c.webp",
+      "sha256": "02f6f930190d9379386af03eaf08258906bdf317c6cefd7049df2c04cf58895c",
+      "byte_count": 4848
+    },
+    {
+      "kind": "currency-war-bond",
+      "id": "400502",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/icon/400103.webp",
+      "source_sha256": "7c52a279d84e94777ca4197606c89e45aaa2e783b3e917dc82d08400a641eb01",
+      "path": "webp/0ec38ae2e839b3d5ec57092e3346d84b305725014632561fbb536140965c175d.webp",
+      "sha256": "0ec38ae2e839b3d5ec57092e3346d84b305725014632561fbb536140965c175d",
+      "byte_count": 2578
     },
     {
       "kind": "currency-war-environment",
@@ -4429,6 +4784,330 @@
       "byte_count": 1566
     },
     {
+      "kind": "currency-war-environment",
+      "id": "149",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/149.webp",
+      "source_sha256": "f99d77f421d1f94afca5101f8a53669b3811cf00e21b6d1ca64553ac51db9f5f",
+      "path": "webp/64851ddfcfac262d871f1c374d192d0bce967d0dd7801a857da135c8a9ee7b1b.webp",
+      "sha256": "64851ddfcfac262d871f1c374d192d0bce967d0dd7801a857da135c8a9ee7b1b",
+      "byte_count": 472
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "150",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/150.webp",
+      "source_sha256": "f99d77f421d1f94afca5101f8a53669b3811cf00e21b6d1ca64553ac51db9f5f",
+      "path": "webp/64851ddfcfac262d871f1c374d192d0bce967d0dd7801a857da135c8a9ee7b1b.webp",
+      "sha256": "64851ddfcfac262d871f1c374d192d0bce967d0dd7801a857da135c8a9ee7b1b",
+      "byte_count": 472
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "151",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/151.webp",
+      "source_sha256": "b936f35ee47113aec0f3aa5330c768760b6f20929a2dd6975d3fd34455390f3c",
+      "path": "webp/56184d6cf823a35b0e4cf734ad75e6454303837e9dcb5c8ec5889438feb28b93.webp",
+      "sha256": "56184d6cf823a35b0e4cf734ad75e6454303837e9dcb5c8ec5889438feb28b93",
+      "byte_count": 13692
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "152",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/152.webp",
+      "source_sha256": "6ffba112bba63fdad8f4ce1b79686fb99f6699c6a15cba7314da4cd4a2982b2c",
+      "path": "webp/c643d0205e5f177fa5a74e2fcc2702fb6ff2ac8536a26e4a1c3bf57a1a33278a.webp",
+      "sha256": "c643d0205e5f177fa5a74e2fcc2702fb6ff2ac8536a26e4a1c3bf57a1a33278a",
+      "byte_count": 15216
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2101",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2101.webp",
+      "source_sha256": "14a3ab3f9fd1169add55fce2c088fb4178425a4c34877459061ce2dabe6156a5",
+      "path": "webp/9d900763fe11c9aa5767af2dbe60b5d2c54e0a9357030ed9d1497daea8d0b43a.webp",
+      "sha256": "9d900763fe11c9aa5767af2dbe60b5d2c54e0a9357030ed9d1497daea8d0b43a",
+      "byte_count": 2000
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2102",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2102.webp",
+      "source_sha256": "584e62e15145a6d770cf337cf217381054c655dc3d3c912e7f6665c02d5788f2",
+      "path": "webp/829d54006199a0740bcd5bacd99deb976d2b2f876086af96f0d449a854eecccf.webp",
+      "sha256": "829d54006199a0740bcd5bacd99deb976d2b2f876086af96f0d449a854eecccf",
+      "byte_count": 2168
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2103",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2103.webp",
+      "source_sha256": "83a8fdfd4342299f864d516c899bf3489b8fcd08c93f99ae1fe6e80bb117429b",
+      "path": "webp/8d68628ec3fae71930e4e88ced39fd66199e6bf285852e2a94977273fb8f63ec.webp",
+      "sha256": "8d68628ec3fae71930e4e88ced39fd66199e6bf285852e2a94977273fb8f63ec",
+      "byte_count": 2026
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2104",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2104.webp",
+      "source_sha256": "ebf0b61a3a490e787a801b14dc7107fc42908faf2cd2fae388cda8c894133fb0",
+      "path": "webp/0ab0769f68b143799710fef5b5a70817e4f1d9445c93ba3a9a284f9d3d7478e4.webp",
+      "sha256": "0ab0769f68b143799710fef5b5a70817e4f1d9445c93ba3a9a284f9d3d7478e4",
+      "byte_count": 1952
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2105",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2105.webp",
+      "source_sha256": "65bca1579a6c463a1858f5c666b7225116ddecf8db3285104fb7b394be6fb9cf",
+      "path": "webp/216ae7e33c0b388cb0b780b7ea64c1c4ecc954c2bb032b6815f3f40c8c9cc2fa.webp",
+      "sha256": "216ae7e33c0b388cb0b780b7ea64c1c4ecc954c2bb032b6815f3f40c8c9cc2fa",
+      "byte_count": 2016
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2107",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2107.webp",
+      "source_sha256": "2223e29cecf0ee1ea0daecfa6d0e29d0dfdd8357fcb2e56589464849d2b4ccff",
+      "path": "webp/21817dfd281e562b4c757f2b6bfec2edd2d0248f67420166fe5f0b058aa8be98.webp",
+      "sha256": "21817dfd281e562b4c757f2b6bfec2edd2d0248f67420166fe5f0b058aa8be98",
+      "byte_count": 1836
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2108",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2108.webp",
+      "source_sha256": "e137a9e08b89730c40315e8962db6431a1eaa8761674673683d55e857d1bf67d",
+      "path": "webp/6e509c0dd44060530f3f334ddab5874e483ba5393412d60d6b233cf2029eac4f.webp",
+      "sha256": "6e509c0dd44060530f3f334ddab5874e483ba5393412d60d6b233cf2029eac4f",
+      "byte_count": 1978
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2109",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2109.webp",
+      "source_sha256": "b85d57460a413f0a60fc2f0bccf7486df107749656f67d967790d84a526a29c7",
+      "path": "webp/4bbd727149ca71778cf1c915c57ca94edae8ec88434ddaa167e9a63bc8120afc.webp",
+      "sha256": "4bbd727149ca71778cf1c915c57ca94edae8ec88434ddaa167e9a63bc8120afc",
+      "byte_count": 1870
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2110",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2110.webp",
+      "source_sha256": "8a555c71dbea0d1b7871c5689f2cd1b0c62bbf8a41e10cc79c49d2d68460ce03",
+      "path": "webp/9c071ae03360994cc4cde6ab55668292874a707e52b6a1ee6d4d34baf65e8e8a.webp",
+      "sha256": "9c071ae03360994cc4cde6ab55668292874a707e52b6a1ee6d4d34baf65e8e8a",
+      "byte_count": 2058
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2111",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2111.webp",
+      "source_sha256": "a4233de066e71151dc8ab552d4415a8a01951c7f2730d4966c83af7843d08830",
+      "path": "webp/e7cb7f3d4213082bab41bf06fdbcbc0c6e254c83c8a039ee9f88cbaa9073c561.webp",
+      "sha256": "e7cb7f3d4213082bab41bf06fdbcbc0c6e254c83c8a039ee9f88cbaa9073c561",
+      "byte_count": 1806
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2112",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2112.webp",
+      "source_sha256": "032235a7ccc06984a418f80851835fe2c1b5ea3667cb582e878d9e4292fb6a47",
+      "path": "webp/c6fc82936d6b13dee6488b6aa3c5fa1ec4a07ea97c9672dfb4efa1c36a9f6c42.webp",
+      "sha256": "c6fc82936d6b13dee6488b6aa3c5fa1ec4a07ea97c9672dfb4efa1c36a9f6c42",
+      "byte_count": 1874
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2113",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2113.webp",
+      "source_sha256": "204bbdbbe2b979a8abbaf5ed63bc15d53005082574e1b599678d978708dbc1e8",
+      "path": "webp/f3d46466b786990030015b8315dedfa29747242334087123c639e39b557da34f.webp",
+      "sha256": "f3d46466b786990030015b8315dedfa29747242334087123c639e39b557da34f",
+      "byte_count": 1980
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2114",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2114.webp",
+      "source_sha256": "8c41ec485b9cdb4b3142a0372b9048e6408b145a6f8d1a74e9ae912485939e8e",
+      "path": "webp/e470d4d4f9c2bc4ba7f46c8baa97e25454003b1d9d9330222f376ccdfbcc17a7.webp",
+      "sha256": "e470d4d4f9c2bc4ba7f46c8baa97e25454003b1d9d9330222f376ccdfbcc17a7",
+      "byte_count": 1852
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2115",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2115.webp",
+      "source_sha256": "945d373e7a20186da43dfd8a359212c310b6f51df9f4f48da090e1e56c045e53",
+      "path": "webp/335fbdc73f3d7cf59cf169bc0600a3a6541ddebf5948b36544065b0217c1fee3.webp",
+      "sha256": "335fbdc73f3d7cf59cf169bc0600a3a6541ddebf5948b36544065b0217c1fee3",
+      "byte_count": 1878
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2116",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2116.webp",
+      "source_sha256": "5a80bc9c480bf7922992099289d5785e6359b0731aaba26d949df3038da9b505",
+      "path": "webp/193091bbb70385299551307de240ccefc78089cdf4b846e45135a79719eada81.webp",
+      "sha256": "193091bbb70385299551307de240ccefc78089cdf4b846e45135a79719eada81",
+      "byte_count": 1924
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2117",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2117.webp",
+      "source_sha256": "f255ed007a37e7f2dafa7e976789490848160eb47a8c2255006005cc4a65d079",
+      "path": "webp/4ccafb2203629e7b36d9aa8ab93d48a3c790c81e723b6ea64c996db19f2f1785.webp",
+      "sha256": "4ccafb2203629e7b36d9aa8ab93d48a3c790c81e723b6ea64c996db19f2f1785",
+      "byte_count": 2060
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2118",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2118.webp",
+      "source_sha256": "84098c9c338deec663e6630efb0cc489398ad94c0fe1a9a5b46af82b70b26715",
+      "path": "webp/e7d134611c97c18ae7022bb677c3caeb486bbbcde14a9c6921ae920fc7f96937.webp",
+      "sha256": "e7d134611c97c18ae7022bb677c3caeb486bbbcde14a9c6921ae920fc7f96937",
+      "byte_count": 1988
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2119",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2119.webp",
+      "source_sha256": "517f6d7e0499b7a73e9ed7fbb20c8da9d700eac2bf5a5baaf37ec0620c366a6f",
+      "path": "webp/ac66215d4ad9e31b2e825ab6906400ef0056a20639a813c2d8b9d95f822b81a6.webp",
+      "sha256": "ac66215d4ad9e31b2e825ab6906400ef0056a20639a813c2d8b9d95f822b81a6",
+      "byte_count": 1678
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2201",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2201.webp",
+      "source_sha256": "2076ca526185501526f18faf8f231de5ed15b07c402f208151b3c338389eec3e",
+      "path": "webp/e64930c65e2e005856941ea1bc894392acc8c318da6b5fac5e34e6b2464c2d92.webp",
+      "sha256": "e64930c65e2e005856941ea1bc894392acc8c318da6b5fac5e34e6b2464c2d92",
+      "byte_count": 1654
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2202",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2202.webp",
+      "source_sha256": "1fd143cb6cd8b332c18ea8cf486ce4bdf092276d52ccb75dddcbd230d80aa320",
+      "path": "webp/d4ae6bb5353819dacac5c88f2d659e25c05b2d0bfcdcc56edd1c93accf6110f4.webp",
+      "sha256": "d4ae6bb5353819dacac5c88f2d659e25c05b2d0bfcdcc56edd1c93accf6110f4",
+      "byte_count": 1768
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2203",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2203.webp",
+      "source_sha256": "c9a6bfcb0634d68362fdfc525d86e7158e180e3159d8127b7ee0e1458536d4d9",
+      "path": "webp/9dba122c07917ea3eb850bbba981ed2eec11e876cebef3b1c0995b0bf3531542.webp",
+      "sha256": "9dba122c07917ea3eb850bbba981ed2eec11e876cebef3b1c0995b0bf3531542",
+      "byte_count": 1664
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2204",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2204.webp",
+      "source_sha256": "dfba66b0e0e01c86bf87c562b0ca6ec7c6e17bc5ecf37013427d1b1c2658bb64",
+      "path": "webp/269f6344cad8ed6ccae0a1387eb59bdd6a087b0eb8e0c9a6a3a682f218cc74b2.webp",
+      "sha256": "269f6344cad8ed6ccae0a1387eb59bdd6a087b0eb8e0c9a6a3a682f218cc74b2",
+      "byte_count": 1630
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2205",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2205.webp",
+      "source_sha256": "da2d069286bba18cb21be9bfacdc3572a6fb510452cb7c7a3c3422f215df424f",
+      "path": "webp/17120276a553835680c7afa30f6ef8f560d4ff90eb030258b22e060bddda9c47.webp",
+      "sha256": "17120276a553835680c7afa30f6ef8f560d4ff90eb030258b22e060bddda9c47",
+      "byte_count": 1434
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2206",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2206.webp",
+      "source_sha256": "2d995b7b29add4c00fa27e44ab6fe531a05485053162a1ceda5df95c9da381f5",
+      "path": "webp/121f351b5f14ad16ad208aae9609410c063274e29b1987294b145b9c11a313fd.webp",
+      "sha256": "121f351b5f14ad16ad208aae9609410c063274e29b1987294b145b9c11a313fd",
+      "byte_count": 1448
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2207",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2207.webp",
+      "source_sha256": "dd38b085d44b77a8b2c10182fb3cab35a6e48cbf2a37c8bbf0fce2642e7cf69d",
+      "path": "webp/05b6a5cf0e4fd5aeb527bba632691c0a561bb5c6a4561567ccca5dd301ecbe66.webp",
+      "sha256": "05b6a5cf0e4fd5aeb527bba632691c0a561bb5c6a4561567ccca5dd301ecbe66",
+      "byte_count": 1444
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2208",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2208.webp",
+      "source_sha256": "69a37dab76a4a0446eb7b0b3620a6667f4946a656e6fcfce7f43dd4e6a16c462",
+      "path": "webp/ed6ab4c2e387813c5dd55ac0b8341bfe122c134b7bf37e5a0ed35b4785a54e28.webp",
+      "sha256": "ed6ab4c2e387813c5dd55ac0b8341bfe122c134b7bf37e5a0ed35b4785a54e28",
+      "byte_count": 1584
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2209",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2209.webp",
+      "source_sha256": "5a01052013138ce35f4498a60b173df27cb145fce683fc939317d587c1288325",
+      "path": "webp/b2a64263b75cd9ab30dae67086f7d8823e0ae8aae2f1d590805ad043f01148cc.webp",
+      "sha256": "b2a64263b75cd9ab30dae67086f7d8823e0ae8aae2f1d590805ad043f01148cc",
+      "byte_count": 1428
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2210",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2210.webp",
+      "source_sha256": "b7ba9d67588155a3c7e548d5b548eb106abefa705248d7c3baa6ce0912dd2577",
+      "path": "webp/c0821bd86156ab89a06ee8e800c70fce675e739c64bc79bedf8b4a6049232dc9.webp",
+      "sha256": "c0821bd86156ab89a06ee8e800c70fce675e739c64bc79bedf8b4a6049232dc9",
+      "byte_count": 1472
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2211",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2211.webp",
+      "source_sha256": "07c716d59206afa99184ffeea11d0435ae4817da50c3a7e7abe5a7ebf27b6e5f",
+      "path": "webp/8063fa0c4efa10b7f3eccd1cbb0ba8597831899d3e8be2e82404890b84b6ce02.webp",
+      "sha256": "8063fa0c4efa10b7f3eccd1cbb0ba8597831899d3e8be2e82404890b84b6ce02",
+      "byte_count": 1560
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2212",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2212.webp",
+      "source_sha256": "cb4676ac28b4381cef5b1a3e5acd28e8741d836427bb0b97d212b52beae18d30",
+      "path": "webp/dda2a94c11e3de788fb4b517fb65cf94d185e0a31b70c320d7ba66f87cff91e4.webp",
+      "sha256": "dda2a94c11e3de788fb4b517fb65cf94d185e0a31b70c320d7ba66f87cff91e4",
+      "byte_count": 1694
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2213",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2213.webp",
+      "source_sha256": "f604e236847469a7930c8a2568c7c0848e273e7ab03e00898a5c4e24e21bbb8a",
+      "path": "webp/85f0c96b0363a3a1f827d9034b3e5c4dbf7f23a8de39727c77c707a6fe97d8ff.webp",
+      "sha256": "85f0c96b0363a3a1f827d9034b3e5c4dbf7f23a8de39727c77c707a6fe97d8ff",
+      "byte_count": 1590
+    },
+    {
+      "kind": "currency-war-environment",
+      "id": "2214",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/portal/2214.webp",
+      "source_sha256": "48a55135edff6f08f41e1df67b140032f702198d1cdd00f4ad9489a4493c006f",
+      "path": "webp/b75b9e70844e9dea479b52572455a04f0986b86a612ef0d14063754bac1e93d5.webp",
+      "sha256": "b75b9e70844e9dea479b52572455a04f0986b86a612ef0d14063754bac1e93d5",
+      "byte_count": 1300
+    },
+    {
       "kind": "currency-war-equipment",
       "id": "350101",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/350101.webp",
@@ -4490,6 +5169,105 @@
       "path": "webp/06a8d49b4e3ac05867b5b61697d7668e617393bc060b0009051e112672c8040c.webp",
       "sha256": "06a8d49b4e3ac05867b5b61697d7668e617393bc060b0009051e112672c8040c",
       "byte_count": 6626
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "350108",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/350110.webp",
+      "source_sha256": "911d537e505d24f5267e5c47a389133081eb95ce272790602875eeb58e0017c4",
+      "path": "webp/3ae73a21099e9aa3fb766b67b8bc193e460bcde25fff4acfdadf44085650b9f2.webp",
+      "sha256": "3ae73a21099e9aa3fb766b67b8bc193e460bcde25fff4acfdadf44085650b9f2",
+      "byte_count": 4814
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "350110",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/350108.webp",
+      "source_sha256": "12830e24e95933ed804954259444c1477f2425f363c0b306c9b51324a5dca903",
+      "path": "webp/94d9fc8209f08efdaff247487877928184732d0a0ca94307146835769deee59f.webp",
+      "sha256": "94d9fc8209f08efdaff247487877928184732d0a0ca94307146835769deee59f",
+      "byte_count": 7402
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "350111",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/350111.webp",
+      "source_sha256": "0cac652de29f6c2df1d98d1de1d14d83c3cc36d0ccd1dc9fa27a34d89f797d45",
+      "path": "webp/fac8e0a3f92b9af0334eec75c32ba0861804ecd114c30ecf3efab47b5fa39450.webp",
+      "sha256": "fac8e0a3f92b9af0334eec75c32ba0861804ecd114c30ecf3efab47b5fa39450",
+      "byte_count": 7542
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "350112",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/350110.webp",
+      "source_sha256": "911d537e505d24f5267e5c47a389133081eb95ce272790602875eeb58e0017c4",
+      "path": "webp/3ae73a21099e9aa3fb766b67b8bc193e460bcde25fff4acfdadf44085650b9f2.webp",
+      "sha256": "3ae73a21099e9aa3fb766b67b8bc193e460bcde25fff4acfdadf44085650b9f2",
+      "byte_count": 4814
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "350113",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/350105.webp",
+      "source_sha256": "8ef101086e54c34c540e253e5b8ca487b6eda235ecbb8422183b5085efcedf0a",
+      "path": "webp/d44c5fde248a579be2953e90e9a722ef4ea72022a868fa9fd0a2937ca6056ece.webp",
+      "sha256": "d44c5fde248a579be2953e90e9a722ef4ea72022a868fa9fd0a2937ca6056ece",
+      "byte_count": 4298
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "350114",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/350106.webp",
+      "source_sha256": "2919558d15f34dee47e62dc0b01f76d8a6a27728f508fbf41d60d5927000e778",
+      "path": "webp/8b96694d700bef50e02a03c1ddbda1d407013d87d18f7a6d7bf8323a3f1a0743.webp",
+      "sha256": "8b96694d700bef50e02a03c1ddbda1d407013d87d18f7a6d7bf8323a3f1a0743",
+      "byte_count": 5336
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "350115",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/350101.webp",
+      "source_sha256": "26f6c33348411eed61bd525e5949bfb6f90f878ab9f629ff3df9132d7face373",
+      "path": "webp/4b5850bb388b2aad92485cf93887bb0a1b81fe03ef7a50572abb41ff68e499d7.webp",
+      "sha256": "4b5850bb388b2aad92485cf93887bb0a1b81fe03ef7a50572abb41ff68e499d7",
+      "byte_count": 4514
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "350116",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/350103.webp",
+      "source_sha256": "d60420b9dafdefbe14d555cc45d59762ebbb33628e7fa9bad0445914fc1b9416",
+      "path": "webp/638a1489fa27192c1bab317c4bec9ea16d8d887ce20fb08c007823c63e1333d6.webp",
+      "sha256": "638a1489fa27192c1bab317c4bec9ea16d8d887ce20fb08c007823c63e1333d6",
+      "byte_count": 7112
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "350117",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/350104.webp",
+      "source_sha256": "38bfbc51febd890aac168baa51356c9280125d2edf5a84bf4d0467e651c830ce",
+      "path": "webp/3bb6bbc1c0cbd34f9c769a972add8054d90501b2ea80864fdf5198d976eff962.webp",
+      "sha256": "3bb6bbc1c0cbd34f9c769a972add8054d90501b2ea80864fdf5198d976eff962",
+      "byte_count": 6642
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "350118",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/350118.webp",
+      "source_sha256": "8692835b25a42fc698005252aef5f548783c0a17fddd8b7612fd8243600f3e4c",
+      "path": "webp/172a75434abbb0dff4cc0023e56b1a53a16e742b46969912d080e47c24fc0ef9.webp",
+      "sha256": "172a75434abbb0dff4cc0023e56b1a53a16e742b46969912d080e47c24fc0ef9",
+      "byte_count": 5282
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "350119",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/350119.webp",
+      "source_sha256": "94c856275b9a7da84fb81fb39b58c0ae68e34db613f7cef33c49e6edfd3eb2a1",
+      "path": "webp/9b425f781379af2b48e5c7802a0df382e5fb19a967895c759733838543579066.webp",
+      "sha256": "9b425f781379af2b48e5c7802a0df382e5fb19a967895c759733838543579066",
+      "byte_count": 7806
     },
     {
       "kind": "currency-war-equipment",
@@ -5492,6 +6270,15 @@
     },
     {
       "kind": "currency-war-equipment",
+      "id": "35130999",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35130999.webp",
+      "source_sha256": "a13147f1dc35e12945001a823c260e8e260968007ccf7e0ca2c5a619dbe62161",
+      "path": "webp/a2f04edccadfabcb349aa590db1d2f93283053a1a43066ff63e1584a37fe1e16.webp",
+      "sha256": "a2f04edccadfabcb349aa590db1d2f93283053a1a43066ff63e1584a37fe1e16",
+      "byte_count": 6946
+    },
+    {
+      "kind": "currency-war-equipment",
       "id": "352101",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352101.webp",
       "source_sha256": "58e09e35eed237945cb3275e71945f8f911063f17266092a46347eebc5f2a1a1",
@@ -5822,6 +6609,834 @@
       "path": "webp/b10e7a64830520974789e1a7d9c1dba536dece5881bad17a81591632e6ee72cf.webp",
       "sha256": "b10e7a64830520974789e1a7d9c1dba536dece5881bad17a81591632e6ee72cf",
       "byte_count": 6190
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353001",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030202.webp",
+      "source_sha256": "3eda2db3348c83dc447b296f20a977e2c1928d52d544d5290658e5ec918b319a",
+      "path": "webp/0c4375a14784c945abe58b580471ff7a232c205d4b70ca2297966750e59f7e65.webp",
+      "sha256": "0c4375a14784c945abe58b580471ff7a232c205d4b70ca2297966750e59f7e65",
+      "byte_count": 6396
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353002",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030303.webp",
+      "source_sha256": "b7d8535708f9d7590a3cd2d21a25852d7b95cb4bb1ed4904a137923231af70a9",
+      "path": "webp/5be7eb3ceea8e1ce9106251a5b37b2c97060a2d37cf5f788f8236f51518de0fd.webp",
+      "sha256": "5be7eb3ceea8e1ce9106251a5b37b2c97060a2d37cf5f788f8236f51518de0fd",
+      "byte_count": 7900
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353003",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030101.webp",
+      "source_sha256": "1b63226747bb5517ff3f977ad77bc4e4c5e3527b8f6bfbd8865ab479bca3e173",
+      "path": "webp/fdd1140088e77bec0d0ffb468ebc167d8903992c3b4fdfddb9963a7def14194b.webp",
+      "sha256": "fdd1140088e77bec0d0ffb468ebc167d8903992c3b4fdfddb9963a7def14194b",
+      "byte_count": 5588
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353004",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/353004.webp",
+      "source_sha256": "5610ecc6a00e6d236dc4592c5e9776ee1a6c59d9f5450948993987ea2fcd0fc2",
+      "path": "webp/538db805d6a913b8c42634e8b2b174bd95ecf372e46a6c68cb5f40a60f857b67.webp",
+      "sha256": "538db805d6a913b8c42634e8b2b174bd95ecf372e46a6c68cb5f40a60f857b67",
+      "byte_count": 6836
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353005",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/353005.webp",
+      "source_sha256": "321d2af99dae7dd2578635ce09bd746320d92b46a34eaddaa4fe9d1c051d48cd",
+      "path": "webp/8da0dcad66c156c2d44d730ba3e7c367bccf3b84630727b7e969c5b0c3f858e1.webp",
+      "sha256": "8da0dcad66c156c2d44d730ba3e7c367bccf3b84630727b7e969c5b0c3f858e1",
+      "byte_count": 7266
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353101",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/353101.webp",
+      "source_sha256": "4b81ac5d500317c47346bbb0a747ea873316741dbccf0719243ab61c7606b0d0",
+      "path": "webp/26ad3385017168f1a863312e2cb6fce18a2c797235ffeacf230ca9df173d7950.webp",
+      "sha256": "26ad3385017168f1a863312e2cb6fce18a2c797235ffeacf230ca9df173d7950",
+      "byte_count": 7880
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353102",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/353102.webp",
+      "source_sha256": "5a85a1e42af7b9be76dd4201c3026dcedc6bfd52f26dc724ff3717020a179a21",
+      "path": "webp/20e76742dea42e421906162546cb518805bf0c0c57403cc2cd62c57d73c08b94.webp",
+      "sha256": "20e76742dea42e421906162546cb518805bf0c0c57403cc2cd62c57d73c08b94",
+      "byte_count": 6656
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353103",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/353103.webp",
+      "source_sha256": "a8e7b667f01f00bb8f0dab9caca9be4a43d23fe5fd91c15d247bbda99f1a5ae2",
+      "path": "webp/400cdcd01a56b9bc585fff14619c0416be3fa38f0316e5430fb0df3b16937a49.webp",
+      "sha256": "400cdcd01a56b9bc585fff14619c0416be3fa38f0316e5430fb0df3b16937a49",
+      "byte_count": 5628
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353104",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/353104.webp",
+      "source_sha256": "2507b15ae0f753e1ef8398160f67b8e1f812ab12ebcbadd096b15db3d5214ddf",
+      "path": "webp/6ecd71f3a71ae134b413d5d303b8a2d0a60d0bd43a1fc1c98e0a1deb459ac6e5.webp",
+      "sha256": "6ecd71f3a71ae134b413d5d303b8a2d0a60d0bd43a1fc1c98e0a1deb459ac6e5",
+      "byte_count": 6992
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353105",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/353105.webp",
+      "source_sha256": "362a7de4e0392f0c9239ad52c0be214190a0d7833f5ade146a971787c6bcd9c0",
+      "path": "webp/94dce086565e005bb9b1e47d8780ed3649862b23f02ea77644e351d86f924813.webp",
+      "sha256": "94dce086565e005bb9b1e47d8780ed3649862b23f02ea77644e351d86f924813",
+      "byte_count": 6546
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353106",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/353106.webp",
+      "source_sha256": "8cd91c1ce1daaee0ad43726e680a5196a444b10c2108fa116219c8cfddd9e7fc",
+      "path": "webp/d40a7d7776717b62031654c45b2338ab613255e1a63fee02ba92196459912b25.webp",
+      "sha256": "d40a7d7776717b62031654c45b2338ab613255e1a63fee02ba92196459912b25",
+      "byte_count": 7702
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353201",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/353201.webp",
+      "source_sha256": "9d08d46a2ef6833905f81d8e840462efb88b24a47884089f89777848b4b4c48d",
+      "path": "webp/5b965df2d8bbae9e5846745fe447ef763bf416ebcdd5d0f17869a8a7725d4d7b.webp",
+      "sha256": "5b965df2d8bbae9e5846745fe447ef763bf416ebcdd5d0f17869a8a7725d4d7b",
+      "byte_count": 6474
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353202",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/353202.webp",
+      "source_sha256": "da0767457293410ed861d8a6a44b1ee2973f644ab9dba0d2ad1b7d4f0b91b8b6",
+      "path": "webp/6160d2a7dc612c103957c5955a090c39b6a4b04b0b2b3dbbd20fce5c4461a6ca.webp",
+      "sha256": "6160d2a7dc612c103957c5955a090c39b6a4b04b0b2b3dbbd20fce5c4461a6ca",
+      "byte_count": 6760
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353203",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/353203.webp",
+      "source_sha256": "2824f6be5cfc81b1050a58c0fdb032327470af18a6fb04074ab849490c7ad67d",
+      "path": "webp/d539cd16cb3dfa990b66c5bd310a0e6c62ee344084cb80a6b39119e4fd2fe74f.webp",
+      "sha256": "d539cd16cb3dfa990b66c5bd310a0e6c62ee344084cb80a6b39119e4fd2fe74f",
+      "byte_count": 7482
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353204",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/353204.webp",
+      "source_sha256": "1ad13c47c7733e4304fff93d7b0e5270a5eef065baa8e8f22adf79865199fb7d",
+      "path": "webp/8ea692d107741e047c67c51a8922549bd5d3e56ef3e9991b8ad1c5305d1219a2.webp",
+      "sha256": "8ea692d107741e047c67c51a8922549bd5d3e56ef3e9991b8ad1c5305d1219a2",
+      "byte_count": 6774
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353205",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/353205.webp",
+      "source_sha256": "1a575056ba6cbde0f9ec141e33410a5b0af144ec829413a3c90c77e4c4bcfdd1",
+      "path": "webp/c74d6dab9828c9c0ba5ee69efb3aa3e16e423a4ec7db6cfc7e3bb0b7acdedb0e.webp",
+      "sha256": "c74d6dab9828c9c0ba5ee69efb3aa3e16e423a4ec7db6cfc7e3bb0b7acdedb0e",
+      "byte_count": 6324
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353206",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/353206.webp",
+      "source_sha256": "fd608ab63623c24d5753e67daecfe5c4dfecfb0d1a268a7d03258f71a8fcd9da",
+      "path": "webp/5d6de56cca5ddafee750619b8db4baac9819d5ac6cea946e05331392b1a86cd6.webp",
+      "sha256": "5d6de56cca5ddafee750619b8db4baac9819d5ac6cea946e05331392b1a86cd6",
+      "byte_count": 8350
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353301",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352301.webp",
+      "source_sha256": "8635aa6e957aeef40076663e76718dcf9a5fde66d1dac12a3cd0224a306793df",
+      "path": "webp/39f4a182fd52ae15c18558a726233b91609c6e8575578d63395ef06f2f8afe46.webp",
+      "sha256": "39f4a182fd52ae15c18558a726233b91609c6e8575578d63395ef06f2f8afe46",
+      "byte_count": 6218
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353302",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352302.webp",
+      "source_sha256": "cc1aa221f8552ed216128584e9b7bf573cd2ee9850517d1b0ba7f4a8752a4980",
+      "path": "webp/a6e044d47d3e439df86d644dc0275645f705ef4a19bf7dbae221800ae6fb2b80.webp",
+      "sha256": "a6e044d47d3e439df86d644dc0275645f705ef4a19bf7dbae221800ae6fb2b80",
+      "byte_count": 6690
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353303",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352303.webp",
+      "source_sha256": "78050a8edb5f64d6f16e02d626bb7cfc64e7aaee52a178dc046162dd5981983b",
+      "path": "webp/e486ace124e158903e6a95a1630988e6dfc012fef35a33bd14116f918ef3bd85.webp",
+      "sha256": "e486ace124e158903e6a95a1630988e6dfc012fef35a33bd14116f918ef3bd85",
+      "byte_count": 6104
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353304",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352405.webp",
+      "source_sha256": "413edf4b9901d3d7e71d086ad09b9d45c4957d163df1d97944337b843f663044",
+      "path": "webp/996562e4aee75e91f8e442c6e2e86c1d0ab3082739ab20cc93941d8067dc0ed1.webp",
+      "sha256": "996562e4aee75e91f8e442c6e2e86c1d0ab3082739ab20cc93941d8067dc0ed1",
+      "byte_count": 5768
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353401",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352301.webp",
+      "source_sha256": "8635aa6e957aeef40076663e76718dcf9a5fde66d1dac12a3cd0224a306793df",
+      "path": "webp/39f4a182fd52ae15c18558a726233b91609c6e8575578d63395ef06f2f8afe46.webp",
+      "sha256": "39f4a182fd52ae15c18558a726233b91609c6e8575578d63395ef06f2f8afe46",
+      "byte_count": 6218
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353402",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352302.webp",
+      "source_sha256": "cc1aa221f8552ed216128584e9b7bf573cd2ee9850517d1b0ba7f4a8752a4980",
+      "path": "webp/a6e044d47d3e439df86d644dc0275645f705ef4a19bf7dbae221800ae6fb2b80.webp",
+      "sha256": "a6e044d47d3e439df86d644dc0275645f705ef4a19bf7dbae221800ae6fb2b80",
+      "byte_count": 6690
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353403",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352303.webp",
+      "source_sha256": "78050a8edb5f64d6f16e02d626bb7cfc64e7aaee52a178dc046162dd5981983b",
+      "path": "webp/e486ace124e158903e6a95a1630988e6dfc012fef35a33bd14116f918ef3bd85.webp",
+      "sha256": "e486ace124e158903e6a95a1630988e6dfc012fef35a33bd14116f918ef3bd85",
+      "byte_count": 6104
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353404",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352405.webp",
+      "source_sha256": "413edf4b9901d3d7e71d086ad09b9d45c4957d163df1d97944337b843f663044",
+      "path": "webp/996562e4aee75e91f8e442c6e2e86c1d0ab3082739ab20cc93941d8067dc0ed1.webp",
+      "sha256": "996562e4aee75e91f8e442c6e2e86c1d0ab3082739ab20cc93941d8067dc0ed1",
+      "byte_count": 5768
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353405",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352304.webp",
+      "source_sha256": "7be70856c28c6fc3584bc08bc868c7ed14dc453817d8ec24b67547d43fc9b711",
+      "path": "webp/d7994736132d642ccb1c36133afbf8f6006ff6d6f1dc0d3dabbd3273ad90b9de.webp",
+      "sha256": "d7994736132d642ccb1c36133afbf8f6006ff6d6f1dc0d3dabbd3273ad90b9de",
+      "byte_count": 4638
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353406",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352402.webp",
+      "source_sha256": "7ca7bda73213dff22427cf9b0dcad45682a923c69e0dffdf51eda2b317d22252",
+      "path": "webp/f577f4657c4ccd7f2af69721daa3761ae00737e3d1a1047cfb0dec70de4039c4.webp",
+      "sha256": "f577f4657c4ccd7f2af69721daa3761ae00737e3d1a1047cfb0dec70de4039c4",
+      "byte_count": 6778
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353407",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/353407.webp",
+      "source_sha256": "a371901407ba8c0de62294f9844b01570b7993f7ef016f34cbbc661fd30227c2",
+      "path": "webp/066e8a43af8d046a9764cdff08dadcba3063ae6e20be2f4ce33257a2591fac98.webp",
+      "sha256": "066e8a43af8d046a9764cdff08dadcba3063ae6e20be2f4ce33257a2591fac98",
+      "byte_count": 6402
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353408",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352404.webp",
+      "source_sha256": "e7dbd5b503ba4edaf0d0b3803f7be110c8b6090d3354e8f9d5d7f7ca62f814c4",
+      "path": "webp/1064c3d630fa6be72d808711e76548ef0661db75483f3289acabbf0f8fe5ae16.webp",
+      "sha256": "1064c3d630fa6be72d808711e76548ef0661db75483f3289acabbf0f8fe5ae16",
+      "byte_count": 6034
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353501",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352301.webp",
+      "source_sha256": "8635aa6e957aeef40076663e76718dcf9a5fde66d1dac12a3cd0224a306793df",
+      "path": "webp/39f4a182fd52ae15c18558a726233b91609c6e8575578d63395ef06f2f8afe46.webp",
+      "sha256": "39f4a182fd52ae15c18558a726233b91609c6e8575578d63395ef06f2f8afe46",
+      "byte_count": 6218
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353502",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352302.webp",
+      "source_sha256": "cc1aa221f8552ed216128584e9b7bf573cd2ee9850517d1b0ba7f4a8752a4980",
+      "path": "webp/a6e044d47d3e439df86d644dc0275645f705ef4a19bf7dbae221800ae6fb2b80.webp",
+      "sha256": "a6e044d47d3e439df86d644dc0275645f705ef4a19bf7dbae221800ae6fb2b80",
+      "byte_count": 6690
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353503",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352303.webp",
+      "source_sha256": "78050a8edb5f64d6f16e02d626bb7cfc64e7aaee52a178dc046162dd5981983b",
+      "path": "webp/e486ace124e158903e6a95a1630988e6dfc012fef35a33bd14116f918ef3bd85.webp",
+      "sha256": "e486ace124e158903e6a95a1630988e6dfc012fef35a33bd14116f918ef3bd85",
+      "byte_count": 6104
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353504",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352405.webp",
+      "source_sha256": "413edf4b9901d3d7e71d086ad09b9d45c4957d163df1d97944337b843f663044",
+      "path": "webp/996562e4aee75e91f8e442c6e2e86c1d0ab3082739ab20cc93941d8067dc0ed1.webp",
+      "sha256": "996562e4aee75e91f8e442c6e2e86c1d0ab3082739ab20cc93941d8067dc0ed1",
+      "byte_count": 5768
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353505",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352304.webp",
+      "source_sha256": "7be70856c28c6fc3584bc08bc868c7ed14dc453817d8ec24b67547d43fc9b711",
+      "path": "webp/d7994736132d642ccb1c36133afbf8f6006ff6d6f1dc0d3dabbd3273ad90b9de.webp",
+      "sha256": "d7994736132d642ccb1c36133afbf8f6006ff6d6f1dc0d3dabbd3273ad90b9de",
+      "byte_count": 4638
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353506",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352402.webp",
+      "source_sha256": "7ca7bda73213dff22427cf9b0dcad45682a923c69e0dffdf51eda2b317d22252",
+      "path": "webp/f577f4657c4ccd7f2af69721daa3761ae00737e3d1a1047cfb0dec70de4039c4.webp",
+      "sha256": "f577f4657c4ccd7f2af69721daa3761ae00737e3d1a1047cfb0dec70de4039c4",
+      "byte_count": 6778
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353507",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/353407.webp",
+      "source_sha256": "a371901407ba8c0de62294f9844b01570b7993f7ef016f34cbbc661fd30227c2",
+      "path": "webp/066e8a43af8d046a9764cdff08dadcba3063ae6e20be2f4ce33257a2591fac98.webp",
+      "sha256": "066e8a43af8d046a9764cdff08dadcba3063ae6e20be2f4ce33257a2591fac98",
+      "byte_count": 6402
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353508",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352404.webp",
+      "source_sha256": "e7dbd5b503ba4edaf0d0b3803f7be110c8b6090d3354e8f9d5d7f7ca62f814c4",
+      "path": "webp/1064c3d630fa6be72d808711e76548ef0661db75483f3289acabbf0f8fe5ae16.webp",
+      "sha256": "1064c3d630fa6be72d808711e76548ef0661db75483f3289acabbf0f8fe5ae16",
+      "byte_count": 6034
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "353601",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/352507.webp",
+      "source_sha256": "b9aeffed5334ce8d65b020c47803de6cfb7f7da415b666a07f9d6f784efc576d",
+      "path": "webp/e73e8b11384d6954bd4eb1988078d24f16e877743e8aaa784f16fb529354db10.webp",
+      "sha256": "e73e8b11384d6954bd4eb1988078d24f16e877743e8aaa784f16fb529354db10",
+      "byte_count": 6950
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355100102",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355100102.webp",
+      "source_sha256": "06fd8510bf9a12f12f14b159048b80a0068b8ce5be145b4a38ffa2f4b1257724",
+      "path": "webp/360ea72b536c70dda661b4101f234ab1e2f399911008a77e90f7d56bcbd3e268.webp",
+      "sha256": "360ea72b536c70dda661b4101f234ab1e2f399911008a77e90f7d56bcbd3e268",
+      "byte_count": 6662
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355100202",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355100202.webp",
+      "source_sha256": "95cc8a2fbc427fe65957856a353a48f01d1f5e2170e4137284ba4622da47a251",
+      "path": "webp/c51b6f76810f86208f9cc81244f56ebe841a58ff9724eaf4b2e0fbb7d330f78e.webp",
+      "sha256": "c51b6f76810f86208f9cc81244f56ebe841a58ff9724eaf4b2e0fbb7d330f78e",
+      "byte_count": 6866
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355100302",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355100302.webp",
+      "source_sha256": "ab20c36cb1172d3a1add1e0eef6e03c63f86aaab725d1751405b6b721da559b0",
+      "path": "webp/8e6205bfaef13d40aebf1a2c4ae3a30771a539c7653559ac1828dc78f5efac5f.webp",
+      "sha256": "8e6205bfaef13d40aebf1a2c4ae3a30771a539c7653559ac1828dc78f5efac5f",
+      "byte_count": 6684
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355100402",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355100402.webp",
+      "source_sha256": "095cbbe1953421a9af25f0cc89b3787c1096a3e31a12729d749cc0c872d505b5",
+      "path": "webp/49f0679126625e9b14b51f8e3877cb016ce8e7034ce44044dcd69ce4a2ed60df.webp",
+      "sha256": "49f0679126625e9b14b51f8e3877cb016ce8e7034ce44044dcd69ce4a2ed60df",
+      "byte_count": 5964
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355100502",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355100502.webp",
+      "source_sha256": "ebd3645c13352678e11f7d941563783296f5dd530c52ae86d6cc0142eb7cd5af",
+      "path": "webp/054d930ed72b8d3576d680d62d324375ed938dc3564865010e06d6e0914d1635.webp",
+      "sha256": "054d930ed72b8d3576d680d62d324375ed938dc3564865010e06d6e0914d1635",
+      "byte_count": 6588
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355100602",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355100602.webp",
+      "source_sha256": "a1846260e51b0ea459876d687e28833350d79adad1baa7b3fd830003c3e55512",
+      "path": "webp/fa82a46637ecd31f47a909f3eaeeaa01185edcdf198c9803ea5078c2556db732.webp",
+      "sha256": "fa82a46637ecd31f47a909f3eaeeaa01185edcdf198c9803ea5078c2556db732",
+      "byte_count": 6202
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355100802",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355100802.webp",
+      "source_sha256": "c11168d7879bca09a7f964b00cda57450f741a75d13f47cc9442fecf6224b9f0",
+      "path": "webp/43ce2afa161920c52f433c91b63f8da2149a7c3b5b26b32c152229d619f57243.webp",
+      "sha256": "43ce2afa161920c52f433c91b63f8da2149a7c3b5b26b32c152229d619f57243",
+      "byte_count": 6238
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355100902",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355100902.webp",
+      "source_sha256": "e0323bb69b2380002da56e4b5a8379eded6a84d9a5ed51f71393a4dc1fcc1f52",
+      "path": "webp/b3006f29bbf0a8d19529123cdb987d5fb6b5009d1c08c13ba618812547360e61.webp",
+      "sha256": "b3006f29bbf0a8d19529123cdb987d5fb6b5009d1c08c13ba618812547360e61",
+      "byte_count": 6660
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355101002",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355101002.webp",
+      "source_sha256": "87da91cc99e3aa5953716fbad1ce53962688509cc94236a7741b0e7e81c11aca",
+      "path": "webp/bfdd995e7a7c3d789355f750e2225c714620932d5a349d393e454f9de21dda14.webp",
+      "sha256": "bfdd995e7a7c3d789355f750e2225c714620932d5a349d393e454f9de21dda14",
+      "byte_count": 6392
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355101202",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355101202.webp",
+      "source_sha256": "707165dce77280f939ffc5e3ecf569a0ff9392cec61d8ee52de28d939bab8d00",
+      "path": "webp/d917863c812665a0f52e2b168b210ea45c5a2afe28b0fd12aefa99402ae1afec.webp",
+      "sha256": "d917863c812665a0f52e2b168b210ea45c5a2afe28b0fd12aefa99402ae1afec",
+      "byte_count": 6446
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355200102",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355200102.webp",
+      "source_sha256": "3e83bcf3fcdf35545d9dcfbae48b2f1a425ad4c226cefe38da570d38326bcc7a",
+      "path": "webp/55d3783d2730300a80a40d0a577016b2c4956fc34f846106b836fd161bb8dac6.webp",
+      "sha256": "55d3783d2730300a80a40d0a577016b2c4956fc34f846106b836fd161bb8dac6",
+      "byte_count": 6060
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355200202",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355200202.webp",
+      "source_sha256": "3721184a7d8b444c65ac6e170d90e55aa0db85f3cdd6ad8b70c8f78f0008e09b",
+      "path": "webp/92a61f3d04d077f53b31edae05e524353a29873e80ff0f114c70cbc4dab45d2f.webp",
+      "sha256": "92a61f3d04d077f53b31edae05e524353a29873e80ff0f114c70cbc4dab45d2f",
+      "byte_count": 5832
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355200302",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355200302.webp",
+      "source_sha256": "a12f14f9c92c627468f4c9430f944c1f9417f66e5f7e713a0dc431a0534c38de",
+      "path": "webp/f84baf02d690aa0aa7f516edfcda2eba03d61eeba0ebf8a0c4f882bb3c2beeb7.webp",
+      "sha256": "f84baf02d690aa0aa7f516edfcda2eba03d61eeba0ebf8a0c4f882bb3c2beeb7",
+      "byte_count": 6454
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355200402",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355200402.webp",
+      "source_sha256": "1a23caa3508dbfe2fc66a753641638a23b8cf12ab9a7915b29cde4c6f05a06be",
+      "path": "webp/3c68310bb2ae9439f10e537f9f3ea3546d54709475887dccc204b6800596aaa8.webp",
+      "sha256": "3c68310bb2ae9439f10e537f9f3ea3546d54709475887dccc204b6800596aaa8",
+      "byte_count": 6296
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355200502",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355200502.webp",
+      "source_sha256": "b5f4368fcd7f36d74e6cfbd562008d1891d22d00eb41f2e6f82a4e97355de174",
+      "path": "webp/8937d45ad121de80d0fa752a44418af9953fdc11861a49618a56ea5018d04598.webp",
+      "sha256": "8937d45ad121de80d0fa752a44418af9953fdc11861a49618a56ea5018d04598",
+      "byte_count": 5852
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355200602",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355200602.webp",
+      "source_sha256": "041e3c3805a0c4c956aa47d283e3afe8d2e8bd94b8d7fb0af1bdafc5d84fe333",
+      "path": "webp/1e231d65936b82a983b04948e60b45df63dd4e707c6185c1585642acfb6381f3.webp",
+      "sha256": "1e231d65936b82a983b04948e60b45df63dd4e707c6185c1585642acfb6381f3",
+      "byte_count": 6642
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355200702",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355200702.webp",
+      "source_sha256": "a2bb4599d9d8e385bd263ebaa7fa7485f4595054c3862f20aa55b600b0bd441e",
+      "path": "webp/efedc73446db0249a070e802c5f7fc52892f6fd68dc679aa69d1c43f51faedb0.webp",
+      "sha256": "efedc73446db0249a070e802c5f7fc52892f6fd68dc679aa69d1c43f51faedb0",
+      "byte_count": 7516
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355200802",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355200802.webp",
+      "source_sha256": "db66f5fef3768f1b5d086b36830503fe5497ff8d001dcf50714fcf49bfc8ce3c",
+      "path": "webp/d02555c3b6fc77a88ee4f423d611cb88a017011f8cfcefd571952742cfddbac8.webp",
+      "sha256": "d02555c3b6fc77a88ee4f423d611cb88a017011f8cfcefd571952742cfddbac8",
+      "byte_count": 6634
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355200902",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355200902.webp",
+      "source_sha256": "f5dfdbd586c1f3bb40be14705122135493b1b15828c1a05abb2d5c70235a0d36",
+      "path": "webp/30bffc241420b630d35c3538765a64c5688be7ad24fb405612bc109d377567a2.webp",
+      "sha256": "30bffc241420b630d35c3538765a64c5688be7ad24fb405612bc109d377567a2",
+      "byte_count": 5970
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355201002",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355201002.webp",
+      "source_sha256": "80c4a0258336963df7392ee519bacff028a784d0b1edc0b5cff733749fadea52",
+      "path": "webp/f0fbfeb65bd099a855d76a21338789611337720551b5125d6a5d3551ae3af212.webp",
+      "sha256": "f0fbfeb65bd099a855d76a21338789611337720551b5125d6a5d3551ae3af212",
+      "byte_count": 5474
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "355201102",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/355201102.webp",
+      "source_sha256": "50294e87f93f3cc49421902b0e29c8ef393b6abc73b5e20554f1a29535c33cb8",
+      "path": "webp/e3d06cb4993330077e9b5b7f605add72f7ac85a56108719de3db91711b8aa32d.webp",
+      "sha256": "e3d06cb4993330077e9b5b7f605add72f7ac85a56108719de3db91711b8aa32d",
+      "byte_count": 5752
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47030101",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030101.webp",
+      "source_sha256": "1b63226747bb5517ff3f977ad77bc4e4c5e3527b8f6bfbd8865ab479bca3e173",
+      "path": "webp/fdd1140088e77bec0d0ffb468ebc167d8903992c3b4fdfddb9963a7def14194b.webp",
+      "sha256": "fdd1140088e77bec0d0ffb468ebc167d8903992c3b4fdfddb9963a7def14194b",
+      "byte_count": 5588
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47030102",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030102.webp",
+      "source_sha256": "2ef6242396c94ee80df88226a884bb91c78cca863bd9105c4c64b267856cdaab",
+      "path": "webp/e39f22f09f64f7ca820dd35f1fe37a30f089ab02a8b93f1b88369e97b4954e82.webp",
+      "sha256": "e39f22f09f64f7ca820dd35f1fe37a30f089ab02a8b93f1b88369e97b4954e82",
+      "byte_count": 6566
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47030103",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030103.webp",
+      "source_sha256": "ed7a50d8d404f5e9faf50b2ba198f6a8cac22166c36c0ff5597aa99c2c1f324c",
+      "path": "webp/0d2c5b3c69b5e80a81b986dbd2234a9946b4798e16bfb7287358ebe41d00d25d.webp",
+      "sha256": "0d2c5b3c69b5e80a81b986dbd2234a9946b4798e16bfb7287358ebe41d00d25d",
+      "byte_count": 8024
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47030105",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/47030105.webp",
+      "source_sha256": "c75432723c6247eb32be16141f60d81ffcd37746426f37246091bdf7154c4b42",
+      "path": "webp/df3178e05f6f0ff9703bdb56da61b5f4556555944208417b147b047431f89d4c.webp",
+      "sha256": "df3178e05f6f0ff9703bdb56da61b5f4556555944208417b147b047431f89d4c",
+      "byte_count": 7468
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47030106",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030106.webp",
+      "source_sha256": "8a02dc43c932d5edea746538378645b17a3b5b6713bf3e53a48048b2a80c4e07",
+      "path": "webp/902ad8be0898c108f1a7a7f997d5d0c021e38383ec3ff90f1b2a1b7789ed3823.webp",
+      "sha256": "902ad8be0898c108f1a7a7f997d5d0c021e38383ec3ff90f1b2a1b7789ed3823",
+      "byte_count": 6588
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47030108",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030108_S2.webp",
+      "source_sha256": "425d4e43ed53bf0ac219a62b842c8fcd623322e7dab9277942032b32dabe646c",
+      "path": "webp/7f8eaa561ae469e1ad08205021026aff68bb7397355aea25ae75f4ca15d7f5da.webp",
+      "sha256": "7f8eaa561ae469e1ad08205021026aff68bb7397355aea25ae75f4ca15d7f5da",
+      "byte_count": 7352
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47030202",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030202.webp",
+      "source_sha256": "3eda2db3348c83dc447b296f20a977e2c1928d52d544d5290658e5ec918b319a",
+      "path": "webp/0c4375a14784c945abe58b580471ff7a232c205d4b70ca2297966750e59f7e65.webp",
+      "sha256": "0c4375a14784c945abe58b580471ff7a232c205d4b70ca2297966750e59f7e65",
+      "byte_count": 6396
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47030205",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030205.webp",
+      "source_sha256": "593dc501c0bdb98baac8dfd63a2b6ad7a96fec17d23fedca8e00e86912f61322",
+      "path": "webp/7bceac3a2c228431d8797b7f9fa82b43b326d018cc8a5fe121b19ce4adfd5f29.webp",
+      "sha256": "7bceac3a2c228431d8797b7f9fa82b43b326d018cc8a5fe121b19ce4adfd5f29",
+      "byte_count": 7358
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47030207",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030207.webp",
+      "source_sha256": "893ecc1ed99f2b13bc30260f36ec816090472029a86ac6b4a1ffc63e9320d8fe",
+      "path": "webp/3dddb1c761114fca779075598f502c9226082f66cbf1a82257d7c8e9ca8696fd.webp",
+      "sha256": "3dddb1c761114fca779075598f502c9226082f66cbf1a82257d7c8e9ca8696fd",
+      "byte_count": 5792
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47030208",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030208.webp",
+      "source_sha256": "bc016bba3cf409023a5b86826128782fdf1d45fa05bcbbed81ced8604d982061",
+      "path": "webp/fdc7a5493b295d54c95e213eb1cc2ff2ce7f3bfa905d95cc911717e3242f68dd.webp",
+      "sha256": "fdc7a5493b295d54c95e213eb1cc2ff2ce7f3bfa905d95cc911717e3242f68dd",
+      "byte_count": 6730
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47030303",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030303.webp",
+      "source_sha256": "b7d8535708f9d7590a3cd2d21a25852d7b95cb4bb1ed4904a137923231af70a9",
+      "path": "webp/5be7eb3ceea8e1ce9106251a5b37b2c97060a2d37cf5f788f8236f51518de0fd.webp",
+      "sha256": "5be7eb3ceea8e1ce9106251a5b37b2c97060a2d37cf5f788f8236f51518de0fd",
+      "byte_count": 7900
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47030306",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/47030306.webp",
+      "source_sha256": "99c79a0b4d5c4950f398f47f2c572fefcb1478a8f71d7f20f2859b0b6858168b",
+      "path": "webp/69cbaa4c7cd2ce38ccf04659be92b7c0bc32ec6c796940724c3fcc7cd2bace78.webp",
+      "sha256": "69cbaa4c7cd2ce38ccf04659be92b7c0bc32ec6c796940724c3fcc7cd2bace78",
+      "byte_count": 6212
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47030307",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030307.webp",
+      "source_sha256": "8025ab01836d31b93e16e0903121830fd5443bc321878dae11e568be8737904e",
+      "path": "webp/416eee51ab98ee2c96a3a20ad101d09e92e3c38e3d0595eeabaa5fec1bbea61c.webp",
+      "sha256": "416eee51ab98ee2c96a3a20ad101d09e92e3c38e3d0595eeabaa5fec1bbea61c",
+      "byte_count": 6620
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47030406",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/47030406.webp",
+      "source_sha256": "67ea8258cdf3befe19bd4a5ddd06158768aa07bf21d8469fd33ba0b849d280bd",
+      "path": "webp/bad97cbfec3674cef03a3a53b38145e7811fa94b0c9929f7dc4a0bf6dd22027d.webp",
+      "sha256": "bad97cbfec3674cef03a3a53b38145e7811fa94b0c9929f7dc4a0bf6dd22027d",
+      "byte_count": 8048
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47030408",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030408.webp",
+      "source_sha256": "427314854b68278ba1d581da53057b4b612623c1759e8d51955d11f10ebbd9c4",
+      "path": "webp/94bf96efe8517659c5110835e5ebb60e424bd7a608ba717a41ee854f55714729.webp",
+      "sha256": "94bf96efe8517659c5110835e5ebb60e424bd7a608ba717a41ee854f55714729",
+      "byte_count": 6946
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47030508",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030508.webp",
+      "source_sha256": "d05048a4bf8d54913b0a367ccf1cf646f54cdfeed53f5abd4a0e2793db4bef98",
+      "path": "webp/dd322c071d014db0200b3cd02d403504cc0e998140566ec34e0df14872b788a6.webp",
+      "sha256": "dd322c071d014db0200b3cd02d403504cc0e998140566ec34e0df14872b788a6",
+      "byte_count": 6598
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47040101",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030101.webp",
+      "source_sha256": "1b63226747bb5517ff3f977ad77bc4e4c5e3527b8f6bfbd8865ab479bca3e173",
+      "path": "webp/fdd1140088e77bec0d0ffb468ebc167d8903992c3b4fdfddb9963a7def14194b.webp",
+      "sha256": "fdd1140088e77bec0d0ffb468ebc167d8903992c3b4fdfddb9963a7def14194b",
+      "byte_count": 5588
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47040102",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030102.webp",
+      "source_sha256": "2ef6242396c94ee80df88226a884bb91c78cca863bd9105c4c64b267856cdaab",
+      "path": "webp/e39f22f09f64f7ca820dd35f1fe37a30f089ab02a8b93f1b88369e97b4954e82.webp",
+      "sha256": "e39f22f09f64f7ca820dd35f1fe37a30f089ab02a8b93f1b88369e97b4954e82",
+      "byte_count": 6566
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47040103",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030103.webp",
+      "source_sha256": "ed7a50d8d404f5e9faf50b2ba198f6a8cac22166c36c0ff5597aa99c2c1f324c",
+      "path": "webp/0d2c5b3c69b5e80a81b986dbd2234a9946b4798e16bfb7287358ebe41d00d25d.webp",
+      "sha256": "0d2c5b3c69b5e80a81b986dbd2234a9946b4798e16bfb7287358ebe41d00d25d",
+      "byte_count": 8024
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47040105",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/47030105.webp",
+      "source_sha256": "c75432723c6247eb32be16141f60d81ffcd37746426f37246091bdf7154c4b42",
+      "path": "webp/df3178e05f6f0ff9703bdb56da61b5f4556555944208417b147b047431f89d4c.webp",
+      "sha256": "df3178e05f6f0ff9703bdb56da61b5f4556555944208417b147b047431f89d4c",
+      "byte_count": 7468
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47040106",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030106.webp",
+      "source_sha256": "8a02dc43c932d5edea746538378645b17a3b5b6713bf3e53a48048b2a80c4e07",
+      "path": "webp/902ad8be0898c108f1a7a7f997d5d0c021e38383ec3ff90f1b2a1b7789ed3823.webp",
+      "sha256": "902ad8be0898c108f1a7a7f997d5d0c021e38383ec3ff90f1b2a1b7789ed3823",
+      "byte_count": 6588
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47040108",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030108_S2.webp",
+      "source_sha256": "425d4e43ed53bf0ac219a62b842c8fcd623322e7dab9277942032b32dabe646c",
+      "path": "webp/7f8eaa561ae469e1ad08205021026aff68bb7397355aea25ae75f4ca15d7f5da.webp",
+      "sha256": "7f8eaa561ae469e1ad08205021026aff68bb7397355aea25ae75f4ca15d7f5da",
+      "byte_count": 7352
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47040202",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030202.webp",
+      "source_sha256": "3eda2db3348c83dc447b296f20a977e2c1928d52d544d5290658e5ec918b319a",
+      "path": "webp/0c4375a14784c945abe58b580471ff7a232c205d4b70ca2297966750e59f7e65.webp",
+      "sha256": "0c4375a14784c945abe58b580471ff7a232c205d4b70ca2297966750e59f7e65",
+      "byte_count": 6396
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47040205",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030205.webp",
+      "source_sha256": "593dc501c0bdb98baac8dfd63a2b6ad7a96fec17d23fedca8e00e86912f61322",
+      "path": "webp/7bceac3a2c228431d8797b7f9fa82b43b326d018cc8a5fe121b19ce4adfd5f29.webp",
+      "sha256": "7bceac3a2c228431d8797b7f9fa82b43b326d018cc8a5fe121b19ce4adfd5f29",
+      "byte_count": 7358
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47040207",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030207.webp",
+      "source_sha256": "893ecc1ed99f2b13bc30260f36ec816090472029a86ac6b4a1ffc63e9320d8fe",
+      "path": "webp/3dddb1c761114fca779075598f502c9226082f66cbf1a82257d7c8e9ca8696fd.webp",
+      "sha256": "3dddb1c761114fca779075598f502c9226082f66cbf1a82257d7c8e9ca8696fd",
+      "byte_count": 5792
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47040208",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030208.webp",
+      "source_sha256": "bc016bba3cf409023a5b86826128782fdf1d45fa05bcbbed81ced8604d982061",
+      "path": "webp/fdc7a5493b295d54c95e213eb1cc2ff2ce7f3bfa905d95cc911717e3242f68dd.webp",
+      "sha256": "fdc7a5493b295d54c95e213eb1cc2ff2ce7f3bfa905d95cc911717e3242f68dd",
+      "byte_count": 6730
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47040303",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030303.webp",
+      "source_sha256": "b7d8535708f9d7590a3cd2d21a25852d7b95cb4bb1ed4904a137923231af70a9",
+      "path": "webp/5be7eb3ceea8e1ce9106251a5b37b2c97060a2d37cf5f788f8236f51518de0fd.webp",
+      "sha256": "5be7eb3ceea8e1ce9106251a5b37b2c97060a2d37cf5f788f8236f51518de0fd",
+      "byte_count": 7900
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47040306",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/47030306.webp",
+      "source_sha256": "99c79a0b4d5c4950f398f47f2c572fefcb1478a8f71d7f20f2859b0b6858168b",
+      "path": "webp/69cbaa4c7cd2ce38ccf04659be92b7c0bc32ec6c796940724c3fcc7cd2bace78.webp",
+      "sha256": "69cbaa4c7cd2ce38ccf04659be92b7c0bc32ec6c796940724c3fcc7cd2bace78",
+      "byte_count": 6212
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47040307",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030307.webp",
+      "source_sha256": "8025ab01836d31b93e16e0903121830fd5443bc321878dae11e568be8737904e",
+      "path": "webp/416eee51ab98ee2c96a3a20ad101d09e92e3c38e3d0595eeabaa5fec1bbea61c.webp",
+      "sha256": "416eee51ab98ee2c96a3a20ad101d09e92e3c38e3d0595eeabaa5fec1bbea61c",
+      "byte_count": 6620
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47040406",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/47030406.webp",
+      "source_sha256": "67ea8258cdf3befe19bd4a5ddd06158768aa07bf21d8469fd33ba0b849d280bd",
+      "path": "webp/bad97cbfec3674cef03a3a53b38145e7811fa94b0c9929f7dc4a0bf6dd22027d.webp",
+      "sha256": "bad97cbfec3674cef03a3a53b38145e7811fa94b0c9929f7dc4a0bf6dd22027d",
+      "byte_count": 8048
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47040408",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030408.webp",
+      "source_sha256": "427314854b68278ba1d581da53057b4b612623c1759e8d51955d11f10ebbd9c4",
+      "path": "webp/94bf96efe8517659c5110835e5ebb60e424bd7a608ba717a41ee854f55714729.webp",
+      "sha256": "94bf96efe8517659c5110835e5ebb60e424bd7a608ba717a41ee854f55714729",
+      "byte_count": 6946
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "47040508",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/35030508.webp",
+      "source_sha256": "d05048a4bf8d54913b0a367ccf1cf646f54cdfeed53f5abd4a0e2793db4bef98",
+      "path": "webp/dd322c071d014db0200b3cd02d403504cc0e998140566ec34e0df14872b788a6.webp",
+      "sha256": "dd322c071d014db0200b3cd02d403504cc0e998140566ec34e0df14872b788a6",
+      "byte_count": 6598
+    },
+    {
+      "kind": "currency-war-equipment",
+      "id": "99989",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/equipment/99989.webp",
+      "source_sha256": "af0a9fc23d2c89c8faac7e276af5b14ae9bb49940d47b7916f7da41f70824326",
+      "path": "webp/7a07b990898038971bbda317877eec8bc3d9f30a95e2ec528a4c420f7a720699.webp",
+      "sha256": "7a07b990898038971bbda317877eec8bc3d9f30a95e2ec528a4c420f7a720699",
+      "byte_count": 19742
     },
     {
       "kind": "currency-war-equipment",
@@ -6371,6 +7986,33 @@
       "path": "webp/c6aa31d3e291ebbd56234f5f36a549093d5c6afbd505ce92e7d30736e8b36c34.webp",
       "sha256": "c6aa31d3e291ebbd56234f5f36a549093d5c6afbd505ce92e7d30736e8b36c34",
       "byte_count": 4398
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "104101",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/104101.webp",
+      "source_sha256": "6c5e92603ef60a8ddc37506f2b1dd47143236fe234f21814a2d991948e6f967e",
+      "path": "webp/2d8caa751648e1df7b018f5c4dc4577bff8c13c1152d03fcf9d3b0a952131cfe.webp",
+      "sha256": "2d8caa751648e1df7b018f5c4dc4577bff8c13c1152d03fcf9d3b0a952131cfe",
+      "byte_count": 4456
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "104201",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/104201.webp",
+      "source_sha256": "7e0998ca44677e6bb34f821eaa966cd527eb935b792db513691c8bd20dfa4e1f",
+      "path": "webp/2f2da34826beed510e263cce836e482a601b5869a7fa399f3b7d2362e9cc16de.webp",
+      "sha256": "2f2da34826beed510e263cce836e482a601b5869a7fa399f3b7d2362e9cc16de",
+      "byte_count": 1754
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "104301",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/104301.webp",
+      "source_sha256": "6f3d606dc7b6dd4da5179bad9192cd6061b4d5ce7cca1b998e6334ffb94277a8",
+      "path": "webp/dbf3264e56223cf3aa6665eb66171be63c4b4c0f9e69ab620ef73e28e3aa9842.webp",
+      "sha256": "dbf3264e56223cf3aa6665eb66171be63c4b4c0f9e69ab620ef73e28e3aa9842",
+      "byte_count": 5868
     },
     {
       "kind": "currency-war-strategy",
@@ -7031,6 +8673,87 @@
     },
     {
       "kind": "currency-war-strategy",
+      "id": "204701",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/204701.webp",
+      "source_sha256": "60c71f5a0d7c14d862a7fa5a345082729521495f666c313a04c0b5104e077aae",
+      "path": "webp/867244b60ed33eda87e3655c600ba9116efa5ec00c0b668839a2ff7072c95106.webp",
+      "sha256": "867244b60ed33eda87e3655c600ba9116efa5ec00c0b668839a2ff7072c95106",
+      "byte_count": 5162
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "204801",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/204801.webp",
+      "source_sha256": "1fe48b75ba6b4a9e0c02ca1f9e814f94b60dd9fd6a7f9c1150833947d484775b",
+      "path": "webp/38d28cd2869c020b0e1d0014a70c15411ac979d7269bab3e236b3df84adb2ce5.webp",
+      "sha256": "38d28cd2869c020b0e1d0014a70c15411ac979d7269bab3e236b3df84adb2ce5",
+      "byte_count": 6064
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "204802",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/204801.webp",
+      "source_sha256": "1fe48b75ba6b4a9e0c02ca1f9e814f94b60dd9fd6a7f9c1150833947d484775b",
+      "path": "webp/38d28cd2869c020b0e1d0014a70c15411ac979d7269bab3e236b3df84adb2ce5.webp",
+      "sha256": "38d28cd2869c020b0e1d0014a70c15411ac979d7269bab3e236b3df84adb2ce5",
+      "byte_count": 6064
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "204803",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/204801.webp",
+      "source_sha256": "1fe48b75ba6b4a9e0c02ca1f9e814f94b60dd9fd6a7f9c1150833947d484775b",
+      "path": "webp/38d28cd2869c020b0e1d0014a70c15411ac979d7269bab3e236b3df84adb2ce5.webp",
+      "sha256": "38d28cd2869c020b0e1d0014a70c15411ac979d7269bab3e236b3df84adb2ce5",
+      "byte_count": 6064
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "204901",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/204901.webp",
+      "source_sha256": "a03b61d64ab738c724bc4dd4b82850cab96c38a58015328fc77b4448c07e6363",
+      "path": "webp/f83766678b387b28fc15a9c045bfd8cf6f012a6c9e7464abc6ac83c3c02e483c.webp",
+      "sha256": "f83766678b387b28fc15a9c045bfd8cf6f012a6c9e7464abc6ac83c3c02e483c",
+      "byte_count": 3598
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "205001",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/205001.webp",
+      "source_sha256": "e545ae86af0b6a52eed6b338401f9b8220ab70630846badde243c6d1a973c831",
+      "path": "webp/b371019ec0f7094d05c5c157abf16751de12bc09d9065f8954b6503f5d7c99c9.webp",
+      "sha256": "b371019ec0f7094d05c5c157abf16751de12bc09d9065f8954b6503f5d7c99c9",
+      "byte_count": 3532
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "205101",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/205101.webp",
+      "source_sha256": "04c1ea642ae65bcbe0f9d504b4198eccbad77c37923a6794501a3c9dc541f6e5",
+      "path": "webp/7ca8f876cdc7c2556a27925e45600cd38c83a5c66cf8ca4ba7d7a314dc3d1ce9.webp",
+      "sha256": "7ca8f876cdc7c2556a27925e45600cd38c83a5c66cf8ca4ba7d7a314dc3d1ce9",
+      "byte_count": 4946
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "205102",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/205101.webp",
+      "source_sha256": "04c1ea642ae65bcbe0f9d504b4198eccbad77c37923a6794501a3c9dc541f6e5",
+      "path": "webp/7ca8f876cdc7c2556a27925e45600cd38c83a5c66cf8ca4ba7d7a314dc3d1ce9.webp",
+      "sha256": "7ca8f876cdc7c2556a27925e45600cd38c83a5c66cf8ca4ba7d7a314dc3d1ce9",
+      "byte_count": 4946
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "205301",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/205301.webp",
+      "source_sha256": "eddf12b1a776edf4564fcfdffd86b9d2b8489e7a3c0a2becbd900024c58803bc",
+      "path": "webp/880e9df1e89b5b2a708141dc6be86fa88f5977f3ee449db67f34944519ef3c2a.webp",
+      "sha256": "880e9df1e89b5b2a708141dc6be86fa88f5977f3ee449db67f34944519ef3c2a",
+      "byte_count": 2826
+    },
+    {
+      "kind": "currency-war-strategy",
       "id": "210101",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/210101.webp",
       "source_sha256": "b22d263167926ffe5a187e0cd209d659998d61a979163780f84c7a6ea2330fba",
@@ -7130,6 +8853,87 @@
     },
     {
       "kind": "currency-war-strategy",
+      "id": "211501",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/211501.webp",
+      "source_sha256": "2ec8a964870fabf0ab77f5d24b200df284c61bc4e4098ca2dc00e0e4ee2be93f",
+      "path": "webp/45034883a2216aad50291605c553c568736135f92cffd08beb73a467dcfdc1d6.webp",
+      "sha256": "45034883a2216aad50291605c553c568736135f92cffd08beb73a467dcfdc1d6",
+      "byte_count": 4252
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "211601",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/211601.webp",
+      "source_sha256": "3024b8e85c272d6b60063c35cab65f4d13201542e2d97d47fc779d5d85cca71b",
+      "path": "webp/529f1fe47bff7cde6d57f049f4d778e997eadc18552ec51e0b78cd89d53b6efa.webp",
+      "sha256": "529f1fe47bff7cde6d57f049f4d778e997eadc18552ec51e0b78cd89d53b6efa",
+      "byte_count": 4630
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "211701",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/211701.webp",
+      "source_sha256": "33c272257f0db01c71ebca18c6cd5d49a879e857d7a2bf362cc7fe4dd1f26aa9",
+      "path": "webp/7bd0c0fdfcea55cc2ff6a173317a20f3ed658674a18c20f52cdb1ba6885e1b48.webp",
+      "sha256": "7bd0c0fdfcea55cc2ff6a173317a20f3ed658674a18c20f52cdb1ba6885e1b48",
+      "byte_count": 4326
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "211801",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/211801.webp",
+      "source_sha256": "551dab9612249cc6ad6b2899eef54ac347950dc62ad2bac7346035ec4bc197ae",
+      "path": "webp/39caaf939d9aff2691d925fbd06937b5a220255ecfafb6166a9353cb397f1ffe.webp",
+      "sha256": "39caaf939d9aff2691d925fbd06937b5a220255ecfafb6166a9353cb397f1ffe",
+      "byte_count": 4038
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "211901",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/211901.webp",
+      "source_sha256": "ee71ff24509c9b1e1e112184b233941e15a9f4f3b9e98c531fe291431904c08e",
+      "path": "webp/a87b082fddfb4ccd0edc68e413a5101e0bf1333183305566219ba9040803f4cf.webp",
+      "sha256": "a87b082fddfb4ccd0edc68e413a5101e0bf1333183305566219ba9040803f4cf",
+      "byte_count": 4150
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "212101",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/212101.webp",
+      "source_sha256": "d55c890589c549a3264989b9fb91245ae5777261a641336351910569eccc8a3a",
+      "path": "webp/337e3346ea410a3c9c8bf798209d178d9307e1beaa9351513761d5400bd90ebf.webp",
+      "sha256": "337e3346ea410a3c9c8bf798209d178d9307e1beaa9351513761d5400bd90ebf",
+      "byte_count": 3688
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "212201",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/212201.webp",
+      "source_sha256": "b16239ffbbbbdcfa7953346f5205b7eca5c8a2a10776e71d25de10c7d73bb2ee",
+      "path": "webp/76dedd6594052cfb73af11b887bf1cbde679c12b70e1c5c6f724e8427701cf88.webp",
+      "sha256": "76dedd6594052cfb73af11b887bf1cbde679c12b70e1c5c6f724e8427701cf88",
+      "byte_count": 4124
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "212301",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/212301.webp",
+      "source_sha256": "78f04afaa59e885fc83d46cfe6fc0359b299cb8c7e2822e4da6518e723c55144",
+      "path": "webp/27b9e4289157768ee15cb0b04db588a00ce8c1d26fcdc923afa28c81bccb15e3.webp",
+      "sha256": "27b9e4289157768ee15cb0b04db588a00ce8c1d26fcdc923afa28c81bccb15e3",
+      "byte_count": 3840
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "212401",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/212401.webp",
+      "source_sha256": "47b0fc25eb635d770c873a451baece4cbe6a6eb964bb48e3d6093ea084aa179f",
+      "path": "webp/1b802c7f82393c7ec89a11021cae3ba34da135f17d169f2740fdc40fa9472eb5.webp",
+      "sha256": "1b802c7f82393c7ec89a11021cae3ba34da135f17d169f2740fdc40fa9472eb5",
+      "byte_count": 4212
+    },
+    {
+      "kind": "currency-war-strategy",
       "id": "220101",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/220101.webp",
       "source_sha256": "abbb81983626989fc2bd56869a0f639cb06ffc4caddb75c2e068aab745762e66",
@@ -7226,6 +9030,105 @@
       "path": "webp/a54ce66454bd35f0703327b7b23eb29424907644038a87825b134e440bb36027.webp",
       "sha256": "a54ce66454bd35f0703327b7b23eb29424907644038a87825b134e440bb36027",
       "byte_count": 4572
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "221201",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/221201.webp",
+      "source_sha256": "79c9588f85fc143b68ad1cd208168f4387b91467c7b6f80a80f86c79ce29bbe7",
+      "path": "webp/c759c5a1cbe4c83b11c87b0ea7cc8654312e3867631831e44a256d6b8e191fea.webp",
+      "sha256": "c759c5a1cbe4c83b11c87b0ea7cc8654312e3867631831e44a256d6b8e191fea",
+      "byte_count": 3718
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "221301",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/221301.webp",
+      "source_sha256": "9ab64e95f7c8e793a18875dd57e923bef978e4d17004b83d25a85693479203b5",
+      "path": "webp/2fc16154cfae9c79f846c8dd6521344052927b38ce3ea31cd5b69d6de50b8bea.webp",
+      "sha256": "2fc16154cfae9c79f846c8dd6521344052927b38ce3ea31cd5b69d6de50b8bea",
+      "byte_count": 3854
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "221401",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/221401.webp",
+      "source_sha256": "8c76a5c1f134d4ae40a5b283f34635c1e59328cac984b447766677d371aa220b",
+      "path": "webp/228e740b7810f29c3b5d37d4e02a7d3347b77ce3f162464a1b514a7f900c4c7b.webp",
+      "sha256": "228e740b7810f29c3b5d37d4e02a7d3347b77ce3f162464a1b514a7f900c4c7b",
+      "byte_count": 4130
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "221501",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/221501.webp",
+      "source_sha256": "7805489052f6c4dbf012a1d6ee826625d183f6dbff946d6b806439aa1a798ad5",
+      "path": "webp/65e48423a5f3c67c2415bf8b8f8459bff61eaa27fa4b3daa0a7eeec020de8d5a.webp",
+      "sha256": "65e48423a5f3c67c2415bf8b8f8459bff61eaa27fa4b3daa0a7eeec020de8d5a",
+      "byte_count": 3762
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "221601",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/221601.webp",
+      "source_sha256": "c098388d1359db715f5b34d6689484feef61dea9c76555218602c66b40716ac6",
+      "path": "webp/5902410e3b86934f4329d230f12f56ba95daa1403ea8b76118b0b6c755699620.webp",
+      "sha256": "5902410e3b86934f4329d230f12f56ba95daa1403ea8b76118b0b6c755699620",
+      "byte_count": 3824
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "221701",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/221701.webp",
+      "source_sha256": "0e86296ac28cf54b260229983b05718bccf6a88a30d09fd45a38bc257b48789c",
+      "path": "webp/c709b92227f5c5b710b4061cdb6d6f1b83ca9415a401fcf2285a1c411add4e05.webp",
+      "sha256": "c709b92227f5c5b710b4061cdb6d6f1b83ca9415a401fcf2285a1c411add4e05",
+      "byte_count": 3942
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "221801",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/221801.webp",
+      "source_sha256": "9cf069cafeac2e80587e404bf4c4a93cf6e6f144c12ff1bf99356b8cb14fbc28",
+      "path": "webp/e77070e1afe92c4a69ff7dd4b67d8ec27b854338c29388e96a4c0b39ed91a7f8.webp",
+      "sha256": "e77070e1afe92c4a69ff7dd4b67d8ec27b854338c29388e96a4c0b39ed91a7f8",
+      "byte_count": 4326
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "221901",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/221901.webp",
+      "source_sha256": "2b5bd989659c79c417c4e0d00ed61c41eb66a736c02372329765370f8d5a0de2",
+      "path": "webp/b625b626724039ab51d5dee6fba39edfe2c69e8cf60504dfda0145a020cd92d4.webp",
+      "sha256": "b625b626724039ab51d5dee6fba39edfe2c69e8cf60504dfda0145a020cd92d4",
+      "byte_count": 4182
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "222001",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/222001.webp",
+      "source_sha256": "a859e21dd98df8832739d5c6d48556005211a82cb8b3833ff5aa76ed8e13d05b",
+      "path": "webp/4a50326ed7fddbffc1d9a875eb1cc630d535d4bcd28a193151f6b644c72ffd33.webp",
+      "sha256": "4a50326ed7fddbffc1d9a875eb1cc630d535d4bcd28a193151f6b644c72ffd33",
+      "byte_count": 3344
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "222101",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/222101.webp",
+      "source_sha256": "785e7248130f590ddac12983f4d2ddf36155fd679c514f7a563e265bcd153c58",
+      "path": "webp/0372d4e11bee2bfbd1cc0d24c79ab5e788dd104971e637d4f7f0cec9c29ce280.webp",
+      "sha256": "0372d4e11bee2bfbd1cc0d24c79ab5e788dd104971e637d4f7f0cec9c29ce280",
+      "byte_count": 3064
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "222201",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/222201.webp",
+      "source_sha256": "7df3cab5a4b73ef4690b7d71d8f0d32a170e9c7bfd4005d7a9e938b179f0b68e",
+      "path": "webp/20c19850563ce84e2bb707e19b6e57aececc156b8a91a95e0040d5a5ccfe504a.webp",
+      "sha256": "20c19850563ce84e2bb707e19b6e57aececc156b8a91a95e0040d5a5ccfe504a",
+      "byte_count": 3582
     },
     {
       "kind": "currency-war-strategy",
@@ -7397,6 +9300,87 @@
       "path": "webp/22969f695c3adbc7bdf6abbf243549f0f2b3b2096a095e1f1183dedca600a3cc.webp",
       "sha256": "22969f695c3adbc7bdf6abbf243549f0f2b3b2096a095e1f1183dedca600a3cc",
       "byte_count": 5452
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "240101",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/240101.webp",
+      "source_sha256": "a8789f1975defdb56897408ea088d751503405bd1932ddab579c7828cabf6f40",
+      "path": "webp/50e286fa701b62087593ac5fb191ab1a80eef165c368863be44f3e5d1d3200ab.webp",
+      "sha256": "50e286fa701b62087593ac5fb191ab1a80eef165c368863be44f3e5d1d3200ab",
+      "byte_count": 4036
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "240201",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/240201.webp",
+      "source_sha256": "6f12cab462e3139f77b2ae84140aa27c4ae87aa8efcb6faa2f52edf358548c61",
+      "path": "webp/1ceeded6cdaf24a9d5e7ce67e24fd7f3958c4aa9a6674d3d1c4c1fd90fc35267.webp",
+      "sha256": "1ceeded6cdaf24a9d5e7ce67e24fd7f3958c4aa9a6674d3d1c4c1fd90fc35267",
+      "byte_count": 4916
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "240301",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/240301.webp",
+      "source_sha256": "990a953c8a3d9a1fe714d138088ddbf2f8f49f4b68f2890cb068552575e054d8",
+      "path": "webp/df9a0cba9984043eb12a8e02cffb775b86e7b4575edd0d0ad548c10bf1c87b6e.webp",
+      "sha256": "df9a0cba9984043eb12a8e02cffb775b86e7b4575edd0d0ad548c10bf1c87b6e",
+      "byte_count": 3766
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "240401",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/240401.webp",
+      "source_sha256": "a349173786d6a385803cfeb16092aae37041de9c0fb53abf9de05099263fe483",
+      "path": "webp/f1faa29d987fe99a1f6bc875d0876195f04978734e8497e251f1105c8e81fcdd.webp",
+      "sha256": "f1faa29d987fe99a1f6bc875d0876195f04978734e8497e251f1105c8e81fcdd",
+      "byte_count": 3144
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "240402",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/240401.webp",
+      "source_sha256": "a349173786d6a385803cfeb16092aae37041de9c0fb53abf9de05099263fe483",
+      "path": "webp/f1faa29d987fe99a1f6bc875d0876195f04978734e8497e251f1105c8e81fcdd.webp",
+      "sha256": "f1faa29d987fe99a1f6bc875d0876195f04978734e8497e251f1105c8e81fcdd",
+      "byte_count": 3144
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "240601",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/240601.webp",
+      "source_sha256": "1bb118105bf54d4299535f7167e535ffda9d50d5f384689d1ef55ddad57d0b6c",
+      "path": "webp/9ac200dabac22f5ae09de484b3b4900915126f30cdb8232d3467158261e5c69b.webp",
+      "sha256": "9ac200dabac22f5ae09de484b3b4900915126f30cdb8232d3467158261e5c69b",
+      "byte_count": 5820
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "240701",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/240701.webp",
+      "source_sha256": "c263e45a4d6ae7fbe2ab07a9b8ed49e9a7465a47a8c57f2f931b97e784ae515a",
+      "path": "webp/ed86c3243d2cc0f9a682ac5b83ab90becaf2e5a03e5cf0c4f2b107595b0e6b0d.webp",
+      "sha256": "ed86c3243d2cc0f9a682ac5b83ab90becaf2e5a03e5cf0c4f2b107595b0e6b0d",
+      "byte_count": 4054
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "240801",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/240801.webp",
+      "source_sha256": "f3287b98b4993ac292e08326fa96dc5424a039f3b8ceb22aeef6d53063cfe94f",
+      "path": "webp/5f7162b82377507ffea92cccbf4ac67f73d8c082571f4bcaa3fbf9f16766e240.webp",
+      "sha256": "5f7162b82377507ffea92cccbf4ac67f73d8c082571f4bcaa3fbf9f16766e240",
+      "byte_count": 4558
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "240901",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/211301.webp",
+      "source_sha256": "aef40ccb5ca3ca3ea41d183227a0affaf05e1d4688d3c58f07d6844a5c4b4659",
+      "path": "webp/a9ad1a46d26d790db8dcdcde95055a8084abb347f35e18fd2ab228baaaf1e0a7.webp",
+      "sha256": "a9ad1a46d26d790db8dcdcde95055a8084abb347f35e18fd2ab228baaaf1e0a7",
+      "byte_count": 3792
     },
     {
       "kind": "currency-war-strategy",
@@ -7721,6 +9705,33 @@
       "path": "webp/e7aec7dc6ea26a3a2d6c9e39e080804b1e751309e03a3e8c48399321e497a1b6.webp",
       "sha256": "e7aec7dc6ea26a3a2d6c9e39e080804b1e751309e03a3e8c48399321e497a1b6",
       "byte_count": 3562
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "253901",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/253901.webp",
+      "source_sha256": "45a781f636f539dde9db2b08e386db9fcabcd0f82ec392c08af6e586ac297c29",
+      "path": "webp/515fb882c7e74340ead153728ac19fe25157ec0d7db0e7260bf6d013a8c74f08.webp",
+      "sha256": "515fb882c7e74340ead153728ac19fe25157ec0d7db0e7260bf6d013a8c74f08",
+      "byte_count": 6416
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "254001",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/254001.webp",
+      "source_sha256": "ba8b4c4b93c056fc3b7046e0e7d22fdc48408622d78e169e86bf7560dd221b50",
+      "path": "webp/0a07a0acecc9c6ed48c2392c42404bcd159580e67cfb57f5f4427ee73860a1bd.webp",
+      "sha256": "0a07a0acecc9c6ed48c2392c42404bcd159580e67cfb57f5f4427ee73860a1bd",
+      "byte_count": 2858
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "254101",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/254101.webp",
+      "source_sha256": "e8001514d8e396c47beba9a70384e8a900a3dd50e10445b941c89a5de7fc8a28",
+      "path": "webp/14ee0f8cac32f432b25bed374a022362c089f83ad9d4efc2ec0305dcac2c51c0.webp",
+      "sha256": "14ee0f8cac32f432b25bed374a022362c089f83ad9d4efc2ec0305dcac2c51c0",
+      "byte_count": 4108
     },
     {
       "kind": "currency-war-strategy",
@@ -8201,6 +10212,60 @@
     },
     {
       "kind": "currency-war-strategy",
+      "id": "304701",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/304701.webp",
+      "source_sha256": "c542c83a99f0c0e52dde2bfec9adb697e60ef4688e2a842256462d642b737570",
+      "path": "webp/b1cdd5edcd8f9a93e4ece63ef11ddf2a439566c1893bc0f94bbbe0653975a7ff.webp",
+      "sha256": "b1cdd5edcd8f9a93e4ece63ef11ddf2a439566c1893bc0f94bbbe0653975a7ff",
+      "byte_count": 3024
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "304702",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/304701.webp",
+      "source_sha256": "c542c83a99f0c0e52dde2bfec9adb697e60ef4688e2a842256462d642b737570",
+      "path": "webp/b1cdd5edcd8f9a93e4ece63ef11ddf2a439566c1893bc0f94bbbe0653975a7ff.webp",
+      "sha256": "b1cdd5edcd8f9a93e4ece63ef11ddf2a439566c1893bc0f94bbbe0653975a7ff",
+      "byte_count": 3024
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "304901",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/304901.webp",
+      "source_sha256": "28dfa14ae3671db2cb113cd85f0a8335b061be2b6491107e36fe72f42611f44e",
+      "path": "webp/677497b72012e703fbdb5361d75b6b6ccd3373d7744ef0a53d99437953903656.webp",
+      "sha256": "677497b72012e703fbdb5361d75b6b6ccd3373d7744ef0a53d99437953903656",
+      "byte_count": 4544
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "305001",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/305001.webp",
+      "source_sha256": "eddf12b1a776edf4564fcfdffd86b9d2b8489e7a3c0a2becbd900024c58803bc",
+      "path": "webp/880e9df1e89b5b2a708141dc6be86fa88f5977f3ee449db67f34944519ef3c2a.webp",
+      "sha256": "880e9df1e89b5b2a708141dc6be86fa88f5977f3ee449db67f34944519ef3c2a",
+      "byte_count": 2826
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "305101",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/305101.webp",
+      "source_sha256": "ca8994b9bec90a9f08386d169c5a55a7dc739749ce81304984066f12e03a1a7a",
+      "path": "webp/69f0592ea5eed658cdf2167bf54798e3998429edc1680b8e67b75738c1e6b48b.webp",
+      "sha256": "69f0592ea5eed658cdf2167bf54798e3998429edc1680b8e67b75738c1e6b48b",
+      "byte_count": 4988
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "305201",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/303301.webp",
+      "source_sha256": "238937382670dbd7985c9e537537b5d2fc9298d0f668ffbaf83f4dcf4c9da442",
+      "path": "webp/c4b25540790964040565d7b8d08f5a31407e8fcca3c8b04f657a067ab05a16ba.webp",
+      "sha256": "c4b25540790964040565d7b8d08f5a31407e8fcca3c8b04f657a067ab05a16ba",
+      "byte_count": 4610
+    },
+    {
+      "kind": "currency-war-strategy",
       "id": "310101",
       "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/210101.webp",
       "source_sha256": "b22d263167926ffe5a187e0cd209d659998d61a979163780f84c7a6ea2330fba",
@@ -8279,6 +10344,87 @@
       "path": "webp/1b46858ae001b675188f5e608eda5cff1eebf96d28fba608ccb1d7a6cd073194.webp",
       "sha256": "1b46858ae001b675188f5e608eda5cff1eebf96d28fba608ccb1d7a6cd073194",
       "byte_count": 3848
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "311501",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/311501.webp",
+      "source_sha256": "2ec8a964870fabf0ab77f5d24b200df284c61bc4e4098ca2dc00e0e4ee2be93f",
+      "path": "webp/45034883a2216aad50291605c553c568736135f92cffd08beb73a467dcfdc1d6.webp",
+      "sha256": "45034883a2216aad50291605c553c568736135f92cffd08beb73a467dcfdc1d6",
+      "byte_count": 4252
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "311601",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/311601.webp",
+      "source_sha256": "3024b8e85c272d6b60063c35cab65f4d13201542e2d97d47fc779d5d85cca71b",
+      "path": "webp/529f1fe47bff7cde6d57f049f4d778e997eadc18552ec51e0b78cd89d53b6efa.webp",
+      "sha256": "529f1fe47bff7cde6d57f049f4d778e997eadc18552ec51e0b78cd89d53b6efa",
+      "byte_count": 4630
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "311701",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/311701.webp",
+      "source_sha256": "33c272257f0db01c71ebca18c6cd5d49a879e857d7a2bf362cc7fe4dd1f26aa9",
+      "path": "webp/7bd0c0fdfcea55cc2ff6a173317a20f3ed658674a18c20f52cdb1ba6885e1b48.webp",
+      "sha256": "7bd0c0fdfcea55cc2ff6a173317a20f3ed658674a18c20f52cdb1ba6885e1b48",
+      "byte_count": 4326
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "311801",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/311801.webp",
+      "source_sha256": "551dab9612249cc6ad6b2899eef54ac347950dc62ad2bac7346035ec4bc197ae",
+      "path": "webp/39caaf939d9aff2691d925fbd06937b5a220255ecfafb6166a9353cb397f1ffe.webp",
+      "sha256": "39caaf939d9aff2691d925fbd06937b5a220255ecfafb6166a9353cb397f1ffe",
+      "byte_count": 4038
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "311901",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/311901.webp",
+      "source_sha256": "ee71ff24509c9b1e1e112184b233941e15a9f4f3b9e98c531fe291431904c08e",
+      "path": "webp/a87b082fddfb4ccd0edc68e413a5101e0bf1333183305566219ba9040803f4cf.webp",
+      "sha256": "a87b082fddfb4ccd0edc68e413a5101e0bf1333183305566219ba9040803f4cf",
+      "byte_count": 4150
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "312101",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/312101.webp",
+      "source_sha256": "d55c890589c549a3264989b9fb91245ae5777261a641336351910569eccc8a3a",
+      "path": "webp/337e3346ea410a3c9c8bf798209d178d9307e1beaa9351513761d5400bd90ebf.webp",
+      "sha256": "337e3346ea410a3c9c8bf798209d178d9307e1beaa9351513761d5400bd90ebf",
+      "byte_count": 3688
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "312201",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/312201.webp",
+      "source_sha256": "b16239ffbbbbdcfa7953346f5205b7eca5c8a2a10776e71d25de10c7d73bb2ee",
+      "path": "webp/76dedd6594052cfb73af11b887bf1cbde679c12b70e1c5c6f724e8427701cf88.webp",
+      "sha256": "76dedd6594052cfb73af11b887bf1cbde679c12b70e1c5c6f724e8427701cf88",
+      "byte_count": 4124
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "312301",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/312301.webp",
+      "source_sha256": "78f04afaa59e885fc83d46cfe6fc0359b299cb8c7e2822e4da6518e723c55144",
+      "path": "webp/27b9e4289157768ee15cb0b04db588a00ce8c1d26fcdc923afa28c81bccb15e3.webp",
+      "sha256": "27b9e4289157768ee15cb0b04db588a00ce8c1d26fcdc923afa28c81bccb15e3",
+      "byte_count": 3840
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "312401",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/312401.webp",
+      "source_sha256": "47b0fc25eb635d770c873a451baece4cbe6a6eb964bb48e3d6093ea084aa179f",
+      "path": "webp/1b802c7f82393c7ec89a11021cae3ba34da135f17d169f2740fdc40fa9472eb5.webp",
+      "sha256": "1b802c7f82393c7ec89a11021cae3ba34da135f17d169f2740fdc40fa9472eb5",
+      "byte_count": 4212
     },
     {
       "kind": "currency-war-strategy",
@@ -8378,6 +10524,105 @@
       "path": "webp/a54ce66454bd35f0703327b7b23eb29424907644038a87825b134e440bb36027.webp",
       "sha256": "a54ce66454bd35f0703327b7b23eb29424907644038a87825b134e440bb36027",
       "byte_count": 4572
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "321201",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/321201.webp",
+      "source_sha256": "79c9588f85fc143b68ad1cd208168f4387b91467c7b6f80a80f86c79ce29bbe7",
+      "path": "webp/c759c5a1cbe4c83b11c87b0ea7cc8654312e3867631831e44a256d6b8e191fea.webp",
+      "sha256": "c759c5a1cbe4c83b11c87b0ea7cc8654312e3867631831e44a256d6b8e191fea",
+      "byte_count": 3718
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "321301",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/321301.webp",
+      "source_sha256": "9ab64e95f7c8e793a18875dd57e923bef978e4d17004b83d25a85693479203b5",
+      "path": "webp/2fc16154cfae9c79f846c8dd6521344052927b38ce3ea31cd5b69d6de50b8bea.webp",
+      "sha256": "2fc16154cfae9c79f846c8dd6521344052927b38ce3ea31cd5b69d6de50b8bea",
+      "byte_count": 3854
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "321401",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/321401.webp",
+      "source_sha256": "8c76a5c1f134d4ae40a5b283f34635c1e59328cac984b447766677d371aa220b",
+      "path": "webp/228e740b7810f29c3b5d37d4e02a7d3347b77ce3f162464a1b514a7f900c4c7b.webp",
+      "sha256": "228e740b7810f29c3b5d37d4e02a7d3347b77ce3f162464a1b514a7f900c4c7b",
+      "byte_count": 4130
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "321501",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/321501.webp",
+      "source_sha256": "7805489052f6c4dbf012a1d6ee826625d183f6dbff946d6b806439aa1a798ad5",
+      "path": "webp/65e48423a5f3c67c2415bf8b8f8459bff61eaa27fa4b3daa0a7eeec020de8d5a.webp",
+      "sha256": "65e48423a5f3c67c2415bf8b8f8459bff61eaa27fa4b3daa0a7eeec020de8d5a",
+      "byte_count": 3762
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "321601",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/321601.webp",
+      "source_sha256": "c098388d1359db715f5b34d6689484feef61dea9c76555218602c66b40716ac6",
+      "path": "webp/5902410e3b86934f4329d230f12f56ba95daa1403ea8b76118b0b6c755699620.webp",
+      "sha256": "5902410e3b86934f4329d230f12f56ba95daa1403ea8b76118b0b6c755699620",
+      "byte_count": 3824
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "321701",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/321701.webp",
+      "source_sha256": "0e86296ac28cf54b260229983b05718bccf6a88a30d09fd45a38bc257b48789c",
+      "path": "webp/c709b92227f5c5b710b4061cdb6d6f1b83ca9415a401fcf2285a1c411add4e05.webp",
+      "sha256": "c709b92227f5c5b710b4061cdb6d6f1b83ca9415a401fcf2285a1c411add4e05",
+      "byte_count": 3942
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "321801",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/321801.webp",
+      "source_sha256": "9cf069cafeac2e80587e404bf4c4a93cf6e6f144c12ff1bf99356b8cb14fbc28",
+      "path": "webp/e77070e1afe92c4a69ff7dd4b67d8ec27b854338c29388e96a4c0b39ed91a7f8.webp",
+      "sha256": "e77070e1afe92c4a69ff7dd4b67d8ec27b854338c29388e96a4c0b39ed91a7f8",
+      "byte_count": 4326
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "321901",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/321901.webp",
+      "source_sha256": "2b5bd989659c79c417c4e0d00ed61c41eb66a736c02372329765370f8d5a0de2",
+      "path": "webp/b625b626724039ab51d5dee6fba39edfe2c69e8cf60504dfda0145a020cd92d4.webp",
+      "sha256": "b625b626724039ab51d5dee6fba39edfe2c69e8cf60504dfda0145a020cd92d4",
+      "byte_count": 4182
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "322001",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/322001.webp",
+      "source_sha256": "a859e21dd98df8832739d5c6d48556005211a82cb8b3833ff5aa76ed8e13d05b",
+      "path": "webp/4a50326ed7fddbffc1d9a875eb1cc630d535d4bcd28a193151f6b644c72ffd33.webp",
+      "sha256": "4a50326ed7fddbffc1d9a875eb1cc630d535d4bcd28a193151f6b644c72ffd33",
+      "byte_count": 3344
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "322101",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/322101.webp",
+      "source_sha256": "785e7248130f590ddac12983f4d2ddf36155fd679c514f7a563e265bcd153c58",
+      "path": "webp/0372d4e11bee2bfbd1cc0d24c79ab5e788dd104971e637d4f7f0cec9c29ce280.webp",
+      "sha256": "0372d4e11bee2bfbd1cc0d24c79ab5e788dd104971e637d4f7f0cec9c29ce280",
+      "byte_count": 3064
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "322201",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/322201.webp",
+      "source_sha256": "7df3cab5a4b73ef4690b7d71d8f0d32a170e9c7bfd4005d7a9e938b179f0b68e",
+      "path": "webp/20c19850563ce84e2bb707e19b6e57aececc156b8a91a95e0040d5a5ccfe504a.webp",
+      "sha256": "20c19850563ce84e2bb707e19b6e57aececc156b8a91a95e0040d5a5ccfe504a",
+      "byte_count": 3582
     },
     {
       "kind": "currency-war-strategy",
@@ -8594,6 +10839,60 @@
       "path": "webp/c1349db2751eb45f2bc17081c055880f4ada675b00a80d2184ec375b4809ce8e.webp",
       "sha256": "c1349db2751eb45f2bc17081c055880f4ada675b00a80d2184ec375b4809ce8e",
       "byte_count": 5806
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "332501",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/332501.webp",
+      "source_sha256": "574e496d927322bfa0015aa5aa252e5d916179a4088b5c917c675f38b4a1ac24",
+      "path": "webp/53d435b715b961402743b5ed090f3d2b65c40daa5fe62763d20b60c787d780f6.webp",
+      "sha256": "53d435b715b961402743b5ed090f3d2b65c40daa5fe62763d20b60c787d780f6",
+      "byte_count": 4424
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "340101",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/340101.webp",
+      "source_sha256": "16fdf912fd4e09e7f0c2e29d8b9ec6e2c27d6a0e6d4a4df714afa85278c0c614",
+      "path": "webp/0d331638b11ef9e79d92e749290153cc15511faa1f30a534f8a5b2e6f62dfcfe.webp",
+      "sha256": "0d331638b11ef9e79d92e749290153cc15511faa1f30a534f8a5b2e6f62dfcfe",
+      "byte_count": 4612
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "340102",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/340101.webp",
+      "source_sha256": "16fdf912fd4e09e7f0c2e29d8b9ec6e2c27d6a0e6d4a4df714afa85278c0c614",
+      "path": "webp/0d331638b11ef9e79d92e749290153cc15511faa1f30a534f8a5b2e6f62dfcfe.webp",
+      "sha256": "0d331638b11ef9e79d92e749290153cc15511faa1f30a534f8a5b2e6f62dfcfe",
+      "byte_count": 4612
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "340201",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/340201.webp",
+      "source_sha256": "a9530c353ac9fa383e1946a2cb8dda7498fe3979fffb4765ceb8db75a4158c9b",
+      "path": "webp/739f525902313194cf71faa78884d3da6dff10ff1b51911029f2f39ed9820e73.webp",
+      "sha256": "739f525902313194cf71faa78884d3da6dff10ff1b51911029f2f39ed9820e73",
+      "byte_count": 3992
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "340301",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/340301.webp",
+      "source_sha256": "1bfbcc16bbca5e9c08e864fa74648d4df4844c88bf4deb5ad7b3ee495583eb10",
+      "path": "webp/ed3b82d093570644bcb7539d0b515dbfdbe243e39643a36379d9dbdbd0e05c00.webp",
+      "sha256": "ed3b82d093570644bcb7539d0b515dbfdbe243e39643a36379d9dbdbd0e05c00",
+      "byte_count": 4508
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "340401",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/340401.webp",
+      "source_sha256": "3b13ee7f86a69595c66aaba6e565be76b5d11cd6dd0583b4d8d8d735c7434f19",
+      "path": "webp/ef91ee1ba0bd5c56cf5a9e9bc8f2ed16d79a0de2b482e373bcc483afa00621f6.webp",
+      "sha256": "ef91ee1ba0bd5c56cf5a9e9bc8f2ed16d79a0de2b482e373bcc483afa00621f6",
+      "byte_count": 3394
     },
     {
       "kind": "currency-war-strategy",
@@ -8864,6 +11163,15 @@
       "path": "webp/f64359c54b5bbec569ec060e4030986ccf36494a8fc4860611405d98575deedf.webp",
       "sha256": "f64359c54b5bbec569ec060e4030986ccf36494a8fc4860611405d98575deedf",
       "byte_count": 4760
+    },
+    {
+      "kind": "currency-war-strategy",
+      "id": "352901",
+      "source_url": "https://static.nanoka.cc/assets/hsr/gridfight/augmentbig/352901.webp",
+      "source_sha256": "8a067dc030dea1de0c6773ae75f479bd9bb1463ae27751ebd92e55a37c1c4629",
+      "path": "webp/8c3d4203952534187613df227fb1182dab2cd392cdedf133f5c48d8f61f34bb8.webp",
+      "sha256": "8c3d4203952534187613df227fb1182dab2cd392cdedf133f5c48d8f61f34bb8",
+      "byte_count": 5588
     },
     {
       "kind": "currency-war-strategy",
@@ -14531,6 +16839,74 @@
     },
     {
       "kind": "light-cone",
+      "id": "23066",
+      "variant": "icon",
+      "source_url": "https://static.nanoka.cc/assets/hsr/lightconemediumicon/23066.webp",
+      "encoding": "webp-cone-256-q85-v1",
+      "source_sha256": "7bd05d9d1cf553fa5bbd8aede530f4b5f5860fb0a1b885307174693daf5bb23b",
+      "source_byte_count": 139614,
+      "source_width": 348,
+      "source_height": 408,
+      "source_format": "webp",
+      "sha256": "0f273bafee7144189157b1cc49b0a0e8008fbf221932c72f2d6c21ac3b4d98c5",
+      "byte_count": 29816,
+      "width": 256,
+      "height": 300,
+      "path": "webp/0f273bafee7144189157b1cc49b0a0e8008fbf221932c72f2d6c21ac3b4d98c5.webp"
+    },
+    {
+      "kind": "light-cone",
+      "id": "23066",
+      "variant": "portrait",
+      "source_url": "https://static.nanoka.cc/assets/hsr/lightconemaxfigures/23066.webp",
+      "encoding": "webp-cone-256-q85-v1",
+      "source_sha256": "5171b5b365ef7ffcbe61c5c38498d693dd9aa44f91fd6e216176abfc69b54996",
+      "source_byte_count": 1534666,
+      "source_width": 904,
+      "source_height": 1260,
+      "source_format": "webp",
+      "sha256": "606f6dfe51b962d4f96fafddeffe1909bb9aa83ccbd88a5397f03dc464cf34f9",
+      "byte_count": 33354,
+      "width": 256,
+      "height": 357,
+      "path": "webp/606f6dfe51b962d4f96fafddeffe1909bb9aa83ccbd88a5397f03dc464cf34f9.webp"
+    },
+    {
+      "kind": "light-cone",
+      "id": "23067",
+      "variant": "icon",
+      "source_url": "https://static.nanoka.cc/assets/hsr/lightconemediumicon/23067.webp",
+      "encoding": "webp-cone-256-q85-v1",
+      "source_sha256": "c4aeb56bd7b33e461ea2561f1c020422e14e769f8f9c3c4d03d6ae17db5ad8ca",
+      "source_byte_count": 144468,
+      "source_width": 348,
+      "source_height": 408,
+      "source_format": "webp",
+      "sha256": "de24417aea9655f4b71ebfa6903b62229e4b9a6f15685c7c5cfa3fdfd01c8a81",
+      "byte_count": 30282,
+      "width": 256,
+      "height": 300,
+      "path": "webp/de24417aea9655f4b71ebfa6903b62229e4b9a6f15685c7c5cfa3fdfd01c8a81.webp"
+    },
+    {
+      "kind": "light-cone",
+      "id": "23067",
+      "variant": "portrait",
+      "source_url": "https://static.nanoka.cc/assets/hsr/lightconemaxfigures/23067.webp",
+      "encoding": "webp-cone-256-q85-v1",
+      "source_sha256": "4dd660f357393a0404c4c4623be4dac889c96dec9abedaa5f87b3e8f0eb0383e",
+      "source_byte_count": 1590476,
+      "source_width": 904,
+      "source_height": 1260,
+      "source_format": "webp",
+      "sha256": "fb66311df8dd40cce70536d17f3b421cfaf5e5f66f5e48af993c375ad1a2d10c",
+      "byte_count": 34236,
+      "width": 256,
+      "height": 357,
+      "path": "webp/fb66311df8dd40cce70536d17f3b421cfaf5e5f66f5e48af993c375ad1a2d10c.webp"
+    },
+    {
+      "kind": "light-cone",
       "id": "24000",
       "variant": "icon",
       "source_url": "https://static.nanoka.cc/assets/hsr/lightconemediumicon/24000.webp",
@@ -17841,6 +20217,70 @@
     },
     {
       "kind": "relic-piece",
+      "id": "33295",
+      "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_329_5.webp",
+      "encoding": "webp-relic-256-q85-v1",
+      "source_sha256": "d685ff4258383947998d8dd338b350e9321b425179aab39088721a74e0a31720",
+      "source_byte_count": 34812,
+      "source_width": 256,
+      "source_height": 256,
+      "source_format": "webp",
+      "sha256": "ab72ea83e4c108c517b601f528b73665045690b8661052935d9f730a089c4002",
+      "byte_count": 24036,
+      "width": 256,
+      "height": 256,
+      "path": "webp/ab72ea83e4c108c517b601f528b73665045690b8661052935d9f730a089c4002.webp"
+    },
+    {
+      "kind": "relic-piece",
+      "id": "33296",
+      "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_329_6.webp",
+      "encoding": "webp-relic-256-q85-v1",
+      "source_sha256": "517b60cb0756ede4723a6552dcfa41b3c667e754ac6b74781d86c9ff2f674dd2",
+      "source_byte_count": 75868,
+      "source_width": 512,
+      "source_height": 512,
+      "source_format": "webp",
+      "sha256": "16d21a03eab52abfcf18628acb0e1cf2b43aa4553227dca4d39f93893e2d7ba6",
+      "byte_count": 23388,
+      "width": 256,
+      "height": 256,
+      "path": "webp/16d21a03eab52abfcf18628acb0e1cf2b43aa4553227dca4d39f93893e2d7ba6.webp"
+    },
+    {
+      "kind": "relic-piece",
+      "id": "33305",
+      "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_330_5.webp",
+      "encoding": "webp-relic-256-q85-v1",
+      "source_sha256": "2db4525ec1162967db1b925ac542866d6209c587b6a4a007ea8b05c340aa8b06",
+      "source_byte_count": 30916,
+      "source_width": 256,
+      "source_height": 256,
+      "source_format": "webp",
+      "sha256": "3845345ffce1cac5ef7f62ea06f965571acd1dbb42ac91932e0c9b7b15c10014",
+      "byte_count": 22022,
+      "width": 256,
+      "height": 256,
+      "path": "webp/3845345ffce1cac5ef7f62ea06f965571acd1dbb42ac91932e0c9b7b15c10014.webp"
+    },
+    {
+      "kind": "relic-piece",
+      "id": "33306",
+      "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_330_6.webp",
+      "encoding": "webp-relic-256-q85-v1",
+      "source_sha256": "70b0ba647da2ee6a92281c1304ca0472d897a07af4099260b5b2fc5519935702",
+      "source_byte_count": 69600,
+      "source_width": 512,
+      "source_height": 512,
+      "source_format": "webp",
+      "sha256": "f14b94a365d6320c6d4a412c4120335deec842cbd9dff425a70aa0aeb32044ed",
+      "byte_count": 21474,
+      "width": 256,
+      "height": 256,
+      "path": "webp/f14b94a365d6320c6d4a412c4120335deec842cbd9dff425a70aa0aeb32044ed.webp"
+    },
+    {
+      "kind": "relic-piece",
       "id": "41011",
       "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_101_1.webp",
       "encoding": "webp-relic-256-q85-v1",
@@ -20913,6 +23353,70 @@
     },
     {
       "kind": "relic-piece",
+      "id": "43295",
+      "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_329_5.webp",
+      "encoding": "webp-relic-256-q85-v1",
+      "source_sha256": "d685ff4258383947998d8dd338b350e9321b425179aab39088721a74e0a31720",
+      "source_byte_count": 34812,
+      "source_width": 256,
+      "source_height": 256,
+      "source_format": "webp",
+      "sha256": "ab72ea83e4c108c517b601f528b73665045690b8661052935d9f730a089c4002",
+      "byte_count": 24036,
+      "width": 256,
+      "height": 256,
+      "path": "webp/ab72ea83e4c108c517b601f528b73665045690b8661052935d9f730a089c4002.webp"
+    },
+    {
+      "kind": "relic-piece",
+      "id": "43296",
+      "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_329_6.webp",
+      "encoding": "webp-relic-256-q85-v1",
+      "source_sha256": "517b60cb0756ede4723a6552dcfa41b3c667e754ac6b74781d86c9ff2f674dd2",
+      "source_byte_count": 75868,
+      "source_width": 512,
+      "source_height": 512,
+      "source_format": "webp",
+      "sha256": "16d21a03eab52abfcf18628acb0e1cf2b43aa4553227dca4d39f93893e2d7ba6",
+      "byte_count": 23388,
+      "width": 256,
+      "height": 256,
+      "path": "webp/16d21a03eab52abfcf18628acb0e1cf2b43aa4553227dca4d39f93893e2d7ba6.webp"
+    },
+    {
+      "kind": "relic-piece",
+      "id": "43305",
+      "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_330_5.webp",
+      "encoding": "webp-relic-256-q85-v1",
+      "source_sha256": "2db4525ec1162967db1b925ac542866d6209c587b6a4a007ea8b05c340aa8b06",
+      "source_byte_count": 30916,
+      "source_width": 256,
+      "source_height": 256,
+      "source_format": "webp",
+      "sha256": "3845345ffce1cac5ef7f62ea06f965571acd1dbb42ac91932e0c9b7b15c10014",
+      "byte_count": 22022,
+      "width": 256,
+      "height": 256,
+      "path": "webp/3845345ffce1cac5ef7f62ea06f965571acd1dbb42ac91932e0c9b7b15c10014.webp"
+    },
+    {
+      "kind": "relic-piece",
+      "id": "43306",
+      "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_330_6.webp",
+      "encoding": "webp-relic-256-q85-v1",
+      "source_sha256": "70b0ba647da2ee6a92281c1304ca0472d897a07af4099260b5b2fc5519935702",
+      "source_byte_count": 69600,
+      "source_width": 512,
+      "source_height": 512,
+      "source_format": "webp",
+      "sha256": "f14b94a365d6320c6d4a412c4120335deec842cbd9dff425a70aa0aeb32044ed",
+      "byte_count": 21474,
+      "width": 256,
+      "height": 256,
+      "path": "webp/f14b94a365d6320c6d4a412c4120335deec842cbd9dff425a70aa0aeb32044ed.webp"
+    },
+    {
+      "kind": "relic-piece",
       "id": "51011",
       "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_101_1.webp",
       "encoding": "webp-relic-256-q85-v1",
@@ -23982,6 +26486,70 @@
       "width": 256,
       "height": 256,
       "path": "webp/ab8b35c70e5c8d417e2a20611a416ae34c7208bce56f104c6954d7004a2e2611.webp"
+    },
+    {
+      "kind": "relic-piece",
+      "id": "53295",
+      "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_329_5.webp",
+      "encoding": "webp-relic-256-q85-v1",
+      "source_sha256": "d685ff4258383947998d8dd338b350e9321b425179aab39088721a74e0a31720",
+      "source_byte_count": 34812,
+      "source_width": 256,
+      "source_height": 256,
+      "source_format": "webp",
+      "sha256": "ab72ea83e4c108c517b601f528b73665045690b8661052935d9f730a089c4002",
+      "byte_count": 24036,
+      "width": 256,
+      "height": 256,
+      "path": "webp/ab72ea83e4c108c517b601f528b73665045690b8661052935d9f730a089c4002.webp"
+    },
+    {
+      "kind": "relic-piece",
+      "id": "53296",
+      "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_329_6.webp",
+      "encoding": "webp-relic-256-q85-v1",
+      "source_sha256": "517b60cb0756ede4723a6552dcfa41b3c667e754ac6b74781d86c9ff2f674dd2",
+      "source_byte_count": 75868,
+      "source_width": 512,
+      "source_height": 512,
+      "source_format": "webp",
+      "sha256": "16d21a03eab52abfcf18628acb0e1cf2b43aa4553227dca4d39f93893e2d7ba6",
+      "byte_count": 23388,
+      "width": 256,
+      "height": 256,
+      "path": "webp/16d21a03eab52abfcf18628acb0e1cf2b43aa4553227dca4d39f93893e2d7ba6.webp"
+    },
+    {
+      "kind": "relic-piece",
+      "id": "53305",
+      "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_330_5.webp",
+      "encoding": "webp-relic-256-q85-v1",
+      "source_sha256": "2db4525ec1162967db1b925ac542866d6209c587b6a4a007ea8b05c340aa8b06",
+      "source_byte_count": 30916,
+      "source_width": 256,
+      "source_height": 256,
+      "source_format": "webp",
+      "sha256": "3845345ffce1cac5ef7f62ea06f965571acd1dbb42ac91932e0c9b7b15c10014",
+      "byte_count": 22022,
+      "width": 256,
+      "height": 256,
+      "path": "webp/3845345ffce1cac5ef7f62ea06f965571acd1dbb42ac91932e0c9b7b15c10014.webp"
+    },
+    {
+      "kind": "relic-piece",
+      "id": "53306",
+      "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_330_6.webp",
+      "encoding": "webp-relic-256-q85-v1",
+      "source_sha256": "70b0ba647da2ee6a92281c1304ca0472d897a07af4099260b5b2fc5519935702",
+      "source_byte_count": 69600,
+      "source_width": 512,
+      "source_height": 512,
+      "source_format": "webp",
+      "sha256": "f14b94a365d6320c6d4a412c4120335deec842cbd9dff425a70aa0aeb32044ed",
+      "byte_count": 21474,
+      "width": 256,
+      "height": 256,
+      "path": "webp/f14b94a365d6320c6d4a412c4120335deec842cbd9dff425a70aa0aeb32044ed.webp"
     },
     {
       "kind": "relic-piece",
@@ -27150,6 +29718,70 @@
       "width": 256,
       "height": 256,
       "path": "webp/ab8b35c70e5c8d417e2a20611a416ae34c7208bce56f104c6954d7004a2e2611.webp"
+    },
+    {
+      "kind": "relic-piece",
+      "id": "63295",
+      "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_329_5.webp",
+      "encoding": "webp-relic-256-q85-v1",
+      "source_sha256": "d685ff4258383947998d8dd338b350e9321b425179aab39088721a74e0a31720",
+      "source_byte_count": 34812,
+      "source_width": 256,
+      "source_height": 256,
+      "source_format": "webp",
+      "sha256": "ab72ea83e4c108c517b601f528b73665045690b8661052935d9f730a089c4002",
+      "byte_count": 24036,
+      "width": 256,
+      "height": 256,
+      "path": "webp/ab72ea83e4c108c517b601f528b73665045690b8661052935d9f730a089c4002.webp"
+    },
+    {
+      "kind": "relic-piece",
+      "id": "63296",
+      "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_329_6.webp",
+      "encoding": "webp-relic-256-q85-v1",
+      "source_sha256": "517b60cb0756ede4723a6552dcfa41b3c667e754ac6b74781d86c9ff2f674dd2",
+      "source_byte_count": 75868,
+      "source_width": 512,
+      "source_height": 512,
+      "source_format": "webp",
+      "sha256": "16d21a03eab52abfcf18628acb0e1cf2b43aa4553227dca4d39f93893e2d7ba6",
+      "byte_count": 23388,
+      "width": 256,
+      "height": 256,
+      "path": "webp/16d21a03eab52abfcf18628acb0e1cf2b43aa4553227dca4d39f93893e2d7ba6.webp"
+    },
+    {
+      "kind": "relic-piece",
+      "id": "63305",
+      "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_330_5.webp",
+      "encoding": "webp-relic-256-q85-v1",
+      "source_sha256": "2db4525ec1162967db1b925ac542866d6209c587b6a4a007ea8b05c340aa8b06",
+      "source_byte_count": 30916,
+      "source_width": 256,
+      "source_height": 256,
+      "source_format": "webp",
+      "sha256": "3845345ffce1cac5ef7f62ea06f965571acd1dbb42ac91932e0c9b7b15c10014",
+      "byte_count": 22022,
+      "width": 256,
+      "height": 256,
+      "path": "webp/3845345ffce1cac5ef7f62ea06f965571acd1dbb42ac91932e0c9b7b15c10014.webp"
+    },
+    {
+      "kind": "relic-piece",
+      "id": "63306",
+      "source_url": "https://static.nanoka.cc/assets/hsr/relicfigures/IconRelic_330_6.webp",
+      "encoding": "webp-relic-256-q85-v1",
+      "source_sha256": "70b0ba647da2ee6a92281c1304ca0472d897a07af4099260b5b2fc5519935702",
+      "source_byte_count": 69600,
+      "source_width": 512,
+      "source_height": 512,
+      "source_format": "webp",
+      "sha256": "f14b94a365d6320c6d4a412c4120335deec842cbd9dff425a70aa0aeb32044ed",
+      "byte_count": 21474,
+      "width": 256,
+      "height": 256,
+      "path": "webp/f14b94a365d6320c6d4a412c4120335deec842cbd9dff425a70aa0aeb32044ed.webp"
     },
     {
       "kind": "relic-set",

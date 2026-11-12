@@ -10,6 +10,7 @@ import type { HitDef } from "../../kit/model";
 const A4_GAINED = "sensory-latitude-gained";
 const EXTRA_TURN_PENDING = "archetype-extra-turn";
 const EXTRA_TURN_PUNCHLINE = "archetype-extra-punchline";
+const EXTRA_TURN_BANGER = "archetype-extra-banger";
 
 // Pearl (4.6) is newer than the pinned TurnBasedGameData. Her facts come
 // from TurnBasedGameData 312b459 (4.6.0) AvatarSkillConfig: the Basic ATK,
@@ -23,13 +24,21 @@ export default defineCharacter("1503", (k) => {
 
   // Pearl's Certified Banger lasts indefinitely, up to the Talent's limit.
   const gainBanger = (ctx: BattleApi, amount: number) => {
-    const room = bangerCap - ctx.self.certifiedBanger();
+    const cap = ctx.elationAscension > 0 ? k.ascensionParam(ctx, 1) : bangerCap;
+    const room = cap - ctx.self.certifiedBanger();
     const gained = Math.min(amount, room);
     if (gained > 1e-9) {
       ctx.grantCertifiedBanger(ctx.self, gained, Number.POSITIVE_INFINITY);
     }
     return Math.max(0, gained);
   };
+  const syncCap = (ctx: BattleApi) =>
+    ctx.setCertifiedBangerCap(
+      ctx.self,
+      ctx.elationAscension > 0 ? k.ascensionParam(ctx, 1) : bangerCap
+    );
+  k.on("battleStart", "elationSkill", { subject: "any" }, syncCap);
+  k.on("elationAscensionChanged", "elationSkill", { subject: "any" }, syncCap);
 
   if (k.a(1)) {
     k.stat("a2", {
@@ -307,9 +316,6 @@ export default defineCharacter("1503", (k) => {
       }
       if (elationCount >= 4) {
         ctx.grantExtraTurn(chosen);
-        // Granted now for 1 turn so it ends with the extra turn; the text
-        // grants it when the extra turn starts.
-        ctx.grantCertifiedBanger(chosen, k.param("03", 8) * extraTurnScale, 1);
         ctx.setCounter(ctx.self, EXTRA_TURN_PENDING, 1);
       }
       if (k.a(3) && chosen.pathId === "Elation") {
@@ -329,11 +335,21 @@ export default defineCharacter("1503", (k) => {
           event.unit.has(archetype) &&
           self.counter(EXTRA_TURN_PENDING) > 0,
       },
-      (ctx) => {
+      (ctx, event) => {
         const punchline = k.param("03", 7) * extraTurnScale;
         ctx.setCounter(ctx.self, EXTRA_TURN_PENDING, 0);
         ctx.setCounter(ctx.self, EXTRA_TURN_PUNCHLINE, punchline);
         ctx.addTeamResource("punchline", punchline);
+        // PearlSpecialEcho inherits the base Echo's two-turn lifetime.
+        // Its end-of-extra-turn cleanup subtracts from this same grant.
+        ctx.setCounter(
+          ctx.self,
+          EXTRA_TURN_BANGER,
+          ctx.grantCertifiedBanger(
+            event.unit,
+            k.param("03", 8) * extraTurnScale
+          )
+        );
       }
     );
     k.on(
@@ -344,10 +360,16 @@ export default defineCharacter("1503", (k) => {
         when: (event, self) =>
           event.extraTurn === true && self.counter(EXTRA_TURN_PUNCHLINE) > 0,
       },
-      (ctx) => {
+      (ctx, event) => {
         ctx.addTeamResource(
           "punchline",
-          -ctx.self.counter(EXTRA_TURN_PUNCHLINE)
+          -ctx.self.counter(EXTRA_TURN_PUNCHLINE) *
+            (1 - k.ascensionParam(ctx, 3))
+        );
+        ctx.reduceCertifiedBanger(
+          event.unit,
+          ctx.self.counter(EXTRA_TURN_BANGER),
+          k.param("03", 8) * extraTurnScale * (1 - k.ascensionParam(ctx, 2))
         );
         ctx.setCounter(ctx.self, EXTRA_TURN_PUNCHLINE, 0);
       }

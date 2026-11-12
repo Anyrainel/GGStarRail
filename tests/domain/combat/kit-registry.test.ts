@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { CombatReferenceData } from "@/domain/combat/model/data";
 import { simulateTeam } from "@/domain/combat/simulate";
 import {
@@ -6,14 +6,19 @@ import {
   SCENARIO_PRESETS,
   type TeamInput,
 } from "@/domain/combat/team/input";
+import { betaEnabled, setBetaEnabled } from "@/providers/reference/betaState";
 import { KIT_REGISTRY } from "@/services/combat/kits";
 import { loadCombatReferenceData } from "@/services/combat/referenceData";
 
 let data: CombatReferenceData;
+const originalBeta = betaEnabled();
 
 beforeAll(async () => {
+  setBetaEnabled(true);
   data = await loadCombatReferenceData();
 });
+
+afterAll(() => setBetaEnabled(originalBeta));
 
 function member(
   characterId: string,

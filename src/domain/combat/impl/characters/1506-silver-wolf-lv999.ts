@@ -5,6 +5,7 @@ import {
 import type { BattleApi } from "../../kit/api";
 import { defineCharacter } from "../../kit/character";
 import type { HitDef } from "../../kit/model";
+import { pathAscensionStatus } from "../../kit/pathAscension";
 
 /** Silver Wolf LV.999 — Elation, Imaginary. */
 export default defineCharacter("1506", (k) => {
@@ -15,6 +16,12 @@ export default defineCharacter("1506", (k) => {
   const E2_PROGRESS = "e2-mmr-progress";
   const mmrThreshold = k.param("04", 1);
   const mmrMax = mmrThreshold + k.param("04", 2);
+  const ascendedMmrMax =
+    mmrThreshold +
+    Math.max(k.pathAscensionParam(1, 1), k.pathAscensionParam(2, 1));
+  pathAscensionStatus(k, "faces-of-elation", (row) => [
+    { stat: "critDmg", value: k.pathAscensionParam(row, 3) },
+  ]);
 
   if (k.a(1)) {
     // "When SPD is 160 or higher, +50%; +2% per SPD exceeded, up to 100".
@@ -44,7 +51,7 @@ export default defineCharacter("1506", (k) => {
   const mmrCritRate = k.status({
     id: "hidden-mmr",
     origin: "talent",
-    maxStacks: mmrMax,
+    maxStacks: ascendedMmrMax,
     modifiers: [{ stat: "critRate", value: k.param("04", 4) }],
   });
   // Hidden MMR past 100% CRIT Rate gives CRIT DMG instead: each excess 0.4%
@@ -114,7 +121,14 @@ export default defineCharacter("1506", (k) => {
 
   const gainMmr = (ctx: BattleApi, amount: number) => {
     const before = ctx.self.counter(MMR);
-    ctx.addCounter(ctx.self, MMR, amount, mmrMax);
+    ctx.addCounter(
+      ctx.self,
+      MMR,
+      amount,
+      ctx.elationAscension > 0
+        ? mmrThreshold + k.ascensionParam(ctx, 1)
+        : mmrMax
+    );
     const gained = ctx.self.counter(MMR) - before;
     syncMmr(ctx);
     if (!k.e(2) || gained <= 0 || !ctx.self.has(godmode)) return;
@@ -127,6 +141,23 @@ export default defineCharacter("1506", (k) => {
     // at the end of an Enhanced Basic ATK.
     if (ctx.weight >= 1 - 1e-9) grantE2(ctx);
   };
+  k.on("elationAscensionChanged", "elationSkill", { subject: "any" }, (ctx) => {
+    const cap =
+      ctx.elationAscension > 0
+        ? mmrThreshold + k.ascensionParam(ctx, 1)
+        : mmrMax;
+    ctx.setCounter(ctx.self, MMR, Math.min(cap, ctx.self.counter(MMR)));
+    syncMmr(ctx);
+  });
+  k.on(
+    "certifiedBangerChanged",
+    "elationSkill",
+    { when: (event) => (event.delta ?? 0) > 0 },
+    (ctx, event) => {
+      if (ctx.elationAscension > 0)
+        gainMmr(ctx, (event.delta ?? 0) * k.ascensionParam(ctx, 2));
+    }
+  );
 
   k.on(
     "teamResourceChanged",
@@ -141,15 +172,20 @@ export default defineCharacter("1506", (k) => {
 
   /**
    * Top Loot Box. Its random effect is one of three, taken in expectation:
-   * True DMG of 20% of this DMG (folded into the multiplier), 2 Skill
+   * True DMG of 20% of this DMG, 2 Skill
    * Points, or 3 Punchline.
    */
+  const lootBoxTrueDmg = k.status({
+    id: "loot-box-true-dmg",
+    origin: "ultimate",
+    modifiers: [{ stat: "trueDmg", value: k.param("03", 5) / 3 }],
+  });
   const lootBox = (ctx: BattleApi, weight: number) => {
-    const sword = 1 + k.param("03", 5) / 3;
+    ctx.applyStatus(ctx.self, lootBoxTrueDmg);
     ctx.deal(
       {
         shape: "split",
-        main: k.param("03", 3) * sword,
+        main: k.param("03", 3),
         kind: "elation",
         punchline: ctx.self.certifiedBanger(),
       },
@@ -160,6 +196,7 @@ export default defineCharacter("1506", (k) => {
         weight,
       }
     );
+    ctx.removeStatus(ctx.self, lootBoxTrueDmg);
     ctx.gainSkillPoints((k.param("03", 7) * weight) / 3);
     ctx.addTeamResource(PUNCHLINE, (k.param("03", 6) * weight) / 3);
   };
@@ -336,7 +373,7 @@ export default defineCharacter("1506", (k) => {
     energy: 0,
     attack: false,
     before: (ctx) => {
-      const punchline = ctx.teamResource(PUNCHLINE);
+      const punchline = ctx.elationPunchline ?? ctx.teamResource(PUNCHLINE);
       if (!ctx.self.has(godmode)) gainMmr(ctx, k.param("20", 1));
       if (k.a(2) && punchline >= k.traceParam(2, 1) - 1e-9) {
         gainMmr(ctx, k.traceParam(2, 3));
@@ -350,7 +387,11 @@ export default defineCharacter("1506", (k) => {
       if (!ctx.scratch.get("demo")) return [];
       // E4: the original Punchline plus 5 times it.
       const punchline = k.e(4)
-        ? { punchline: ctx.teamResource(PUNCHLINE) * (1 + k.rankParam(4, 1)) }
+        ? {
+            punchline:
+              (ctx.elationPunchline ?? ctx.teamResource(PUNCHLINE)) *
+              (1 + k.rankParam(4, 1)),
+          }
         : {};
       return [
         {

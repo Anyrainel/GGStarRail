@@ -7,7 +7,7 @@ import { validateEncodedArtwork } from "./artwork-encoding.mjs";
 import { checkAchievementData } from "./check-achievement-data.mjs";
 import { root, sha256 } from "./crawl-common.mjs";
 import { validateHoyowikiAvatarFallback } from "./hoyowiki-avatar-fallback.mjs";
-import { currencyWarMembers } from "./validate-currency-war.mjs";
+import { currencyWarMembersForSchema } from "./validate-currency-war.mjs";
 import { validateCurrentReference } from "./validate-current-reference.mjs";
 
 const baseMembers = [
@@ -18,7 +18,6 @@ const baseMembers = [
   "relic_pieces",
   "progression",
   "property_tables",
-  ...currencyWarMembers,
 ];
 const previewMembers = [
   "nanoka_characters",
@@ -98,7 +97,12 @@ export async function checkGameData(repositoryRoot = root) {
   );
   assert.equal(manifest.schema_version, "1.0.0");
   assert.match(manifest.source_revision, /^[a-f0-9]{40}$/);
-  assert.equal(manifest.reference_manifest.schema_version, "2.0.0");
+  const referenceSchema = manifest.reference_manifest.schema_version;
+  assert.ok(
+    ["2.0.0", "2.1.0"].includes(referenceSchema),
+    "Unsupported current reference schema"
+  );
+  const currencyWarMembers = currencyWarMembersForSchema(referenceSchema);
   assert.deepEqual(Object.keys(manifest.reference_manifest).sort(), [
     "bundle_id",
     "counts",
@@ -108,7 +112,7 @@ export async function checkGameData(repositoryRoot = root) {
   ]);
   assert.deepEqual(
     Object.keys(manifest.members).sort(),
-    [...baseMembers, ...previewMembers].sort()
+    [...baseMembers, ...currencyWarMembers, ...previewMembers].sort()
   );
   const sourceAssets = JSON.parse(
     await readFile(
@@ -200,7 +204,7 @@ export async function checkGameData(repositoryRoot = root) {
       assert.equal(values.stats.source_revision, "$source_revision");
       assert.equal(values.stats.collection, member);
       assert.equal(values.stats.game_id, "honkai_star_rail");
-      assert.equal(values.stats.schema_version, "2.0.0");
+      assert.equal(values.stats.schema_version, referenceSchema);
       const document = reconstruct(
         values.stats,
         values.en,
@@ -335,9 +339,14 @@ export async function checkGameData(repositoryRoot = root) {
     ["relic_pieces", "gearPieces"],
   ]) {
     const expected = new Set(
-      [...documents[collection].released, ...documents[collection].beta].map(
-        (record) => Number(record.id)
-      )
+      [...documents[collection].released, ...documents[collection].beta]
+        .filter(
+          (record) =>
+            !(manifest.external_preview_ids?.[collection] ?? []).includes(
+              record.id
+            )
+        )
+        .map((record) => Number(record.id))
     );
     const actual = capture.snapshot[field].map((record) =>
       typeof record === "number" ? record : record.gameId

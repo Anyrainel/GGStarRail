@@ -332,7 +332,7 @@ export function assembleTeam(
           id: lightCone.id,
           providerId: unitId,
         };
-        if (row) {
+        if (row?.properties) {
           addProperties(panel, row.properties);
           permanentToUnit(unit, elementalProperties(row.properties), source);
         }

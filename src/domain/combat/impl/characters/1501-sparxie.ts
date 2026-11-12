@@ -1,6 +1,7 @@
 import type { BattleApi } from "../../kit/api";
 import { defineCharacter } from "../../kit/character";
 import type { EffectOrigin, HitDef, StatusDef } from "../../kit/model";
+import { pathAscensionStatus } from "../../kit/pathAscension";
 
 const THRILL = "thrill";
 const FARMS = "engagement-farming";
@@ -71,6 +72,12 @@ function farmingOdds(
 
 /** Sparxie — Elation, Fire. */
 export default defineCharacter("1501", (k) => {
+  pathAscensionStatus(
+    k,
+    "faces-of-elation",
+    (row) => [{ stat: "defIgnore", value: k.pathAscensionParam(row, 1) }],
+    "allies"
+  );
   const elationCount = k.countPath("Elation");
   const tier = Math.min(3, Math.max(1, elationCount));
 
@@ -155,6 +162,14 @@ export default defineCharacter("1501", (k) => {
     ctx.addCounter(ctx.self, FARMS, 1);
     ctx.gainSkillPoints(k.param("09", 1) / 2);
     ctx.addTeamResource("punchline", (k.param("09", 3) + k.param("09", 2)) / 2);
+    if (ctx.elationAscension > 0) {
+      const extra = Math.min(
+        k.ascensionParam(ctx, 4),
+        Math.floor(ctx.self.certifiedBanger() / k.ascensionParam(ctx, 2)) *
+          k.ascensionParam(ctx, 3)
+      );
+      ctx.addTeamResource("punchline", extra / 2);
+    }
   };
 
   k.ability({
@@ -332,19 +347,22 @@ export default defineCharacter("1501", (k) => {
         instances = Math.min(
           k.rankParam(6, 2),
           instances +
-            Math.floor(ctx.teamResource("punchline") / k.rankParam(6, 1))
+            Math.floor(
+              (ctx.elationPunchline ?? ctx.teamResource("punchline")) /
+                k.rankParam(6, 1)
+            )
         );
       }
       return [
         {
           shape: "aoe",
-          each: k.param("20", 2),
+          each: k.param("20", 2) * (1 + k.ascensionParam(ctx, 5)),
           kind: "elation",
           toughness: { each: 20 / 3 },
         },
         {
           shape: "bounce",
-          each: k.param("20", 1),
+          each: k.param("20", 1) * (1 + k.ascensionParam(ctx, 5)),
           bounces: instances,
           kind: "elation",
           toughness: { each: 5 / 3 },

@@ -44,6 +44,9 @@ export interface KitSkillLevel {
 
 export interface KitSkill {
   id: string;
+  /** Source metadata used only by explicitly conditional skill families. */
+  normal_max_level?: number | null;
+  max_level?: number | null;
   levels: readonly KitSkillLevel[];
 }
 
@@ -89,7 +92,7 @@ export interface LightConeData {
     superimpositions: readonly {
       level: number;
       parameters: readonly number[];
-      properties: readonly KitPropertyValue[];
+      properties: readonly KitPropertyValue[] | null;
     }[];
   };
 }

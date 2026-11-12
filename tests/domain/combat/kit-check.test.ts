@@ -1,5 +1,5 @@
 import path from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { formatTimeline } from "@/domain/combat/debug/timeline";
 import kafka from "@/domain/combat/impl/characters/1005-kafka";
 import seele from "@/domain/combat/impl/characters/1102-seele";
@@ -16,6 +16,7 @@ import { createKitRegistry } from "@/domain/combat/kit/registry";
 import type { CombatReferenceData } from "@/domain/combat/model/data";
 import { simulateTeam } from "@/domain/combat/simulate";
 import { type MemberInput, SCENARIO_PRESETS } from "@/domain/combat/team/input";
+import { setBetaEnabled } from "@/providers/reference/betaState";
 import { loadCombatReferenceData } from "@/services/combat/referenceData";
 
 /**
@@ -46,8 +47,10 @@ type AnyKit =
 let data: CombatReferenceData;
 
 beforeAll(async () => {
+  setBetaEnabled(true);
   data = await loadCombatReferenceData();
 });
+afterAll(() => setBetaEnabled(false));
 
 /** Stable kits used as Light Cone wearers, by catalog Path ID. */
 const PATH_WEARERS: Readonly<Record<string, string>> = {

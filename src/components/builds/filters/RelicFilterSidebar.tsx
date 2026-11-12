@@ -15,7 +15,7 @@ export interface FilterCharacterOption {
   name: string;
   /** Lower-cased name plus aliases for search. */
   searchText: string;
-  iconPath: string;
+  iconPath: string | null;
   rarity: number;
   buildCount: number;
 }

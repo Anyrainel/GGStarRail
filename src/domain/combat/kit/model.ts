@@ -35,7 +35,11 @@ export type EffectOrigin =
   | "scenario";
 
 /** Stats a scaling modifier can read. HP/ATK/DEF/SPD resolve to finals. */
-export type ReadableStat = ScalingStat | CombatStat | "maxEnergy";
+export type ReadableStat =
+  | ScalingStat
+  | CombatStat
+  | "maxEnergy"
+  | "buffProviders";
 
 /**
  * "Increases X by Y% of Z": value = ratio × max(0, Z − threshold), floored
@@ -43,7 +47,10 @@ export type ReadableStat = ScalingStat | CombatStat | "maxEnergy";
  * the holder of the modifier or the unit that applied it.
  *
  * Scaling inputs are read before any scaling modifier is applied, so
- * conversions never feed other conversions. An applier's stats are its
+ * conversions never feed other conversions unless the holder's ATK input
+ * explicitly opts into `afterConversions`. That stage reads all ordinary
+ * conversions together and cannot feed its own or an earlier stage.
+ * An applier's stats are its
  * steady combat panel (base, equipment, permanent effects) rather than its
  * momentary statuses.
  */
@@ -51,6 +58,8 @@ export interface StatScaling {
   source: "holder" | "applier";
   stat: ReadableStat;
   ratio: number;
+  /** Opt-in downstream ATK input; outputs never feed this or earlier phases. */
+  inputPhase?: "afterConversions";
   threshold?: number;
   step?: number;
   cap?: number;

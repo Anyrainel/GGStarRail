@@ -72,19 +72,29 @@ export interface CharacterSkillLevel extends EffectLevel {
   simple_parameters: readonly number[];
 }
 
+export interface CharacterSkillCombatFacts {
+  energy_regeneration: number | null;
+  battle_point_requirement: number | null;
+  battle_point_gain: number | null;
+  toughness_reduction: readonly number[];
+  kind: string | null;
+}
+
 export interface CharacterSkill {
   id: string;
   name: LocalizedText;
-  description: LocalizedText;
+  description: LocalizedText | null;
   simple_description: LocalizedText | null;
-  normal_max_level: number;
-  max_level: number;
+  normal_max_level: number | null;
+  max_level: number | null;
   tag: LocalizedText | null;
   type_description: LocalizedText | null;
-  hide_in_ui: boolean;
-  icon_path: string;
+  hide_in_ui: boolean | null;
+  icon_path: string | null;
   ultimate_icon_path: string | null;
   levels: readonly CharacterSkillLevel[];
+  source_levels?: readonly CharacterSkillLevel[] | null;
+  combat_facts?: CharacterSkillCombatFacts | null;
 }
 
 export interface CharacterRank {
@@ -169,7 +179,7 @@ export interface CharacterDefinition {
   max_ascension: number;
   max_rank: number;
   max_energy: number;
-  icon_path: string;
+  icon_path: string | null;
   stat_scaling: readonly CharacterStatScaling[];
   skills: readonly CharacterSkill[];
   servants: readonly CharacterServant[];
@@ -292,6 +302,7 @@ export interface CurrencyWarEquipment {
   recipes: readonly (readonly string[])[];
   upgrade_ids: readonly string[];
   recommended_character_ids: readonly string[];
+  recommended_npc_ids?: readonly string[];
   season_ids: readonly number[];
   in_handbook: boolean;
   dress_rule: string | null;
@@ -365,6 +376,7 @@ export interface CurrencyWarBond {
   season_ids: readonly number[];
   in_handbook: boolean;
   character_ids: readonly string[];
+  npc_ids?: readonly string[];
   tiers: readonly CurrencyWarBondTier[];
   remarks: readonly CurrencyWarBondRemark[];
   sub_bonds: readonly {
@@ -380,7 +392,7 @@ export interface CurrencyWarBond {
 export interface LightConeSuperimposition extends EffectLevel {
   name: LocalizedText | null;
   description: LocalizedText | null;
-  properties: readonly PropertyValue[];
+  properties: readonly PropertyValue[] | null;
 }
 
 export interface LightConeEffect {
@@ -397,10 +409,10 @@ export interface LightConeDefinition {
   path_id: string;
   name: LocalizedText;
   description: LocalizedText;
-  background_description: LocalizedText;
+  background_description: LocalizedText | null;
   max_ascension: number;
   max_superimposition: number;
-  icon_path: string;
+  icon_path: string | null;
   stat_scaling: readonly LightConeStatScaling[];
   effect: LightConeEffect;
 }
@@ -533,11 +545,17 @@ export interface DefinitionCatalog<
   byId: ReadonlyMap<T["id"], T>;
 }
 
-export type CharacterCatalog = DefinitionCatalog<CharacterDefinition, "2.0.0">;
-export type LightConeCatalog = DefinitionCatalog<LightConeDefinition, "2.0.0">;
+export type CharacterCatalog = DefinitionCatalog<
+  CharacterDefinition,
+  RuntimeReferenceManifest["schema_version"]
+>;
+export type LightConeCatalog = DefinitionCatalog<
+  LightConeDefinition,
+  RuntimeReferenceManifest["schema_version"]
+>;
 
 export interface PropertyCatalog {
-  schemaVersion: "2.0.0";
+  schemaVersion: RuntimeReferenceManifest["schema_version"];
   properties: readonly PropertyDefinition[];
   paths: readonly PathDefinition[];
   combatTypes: readonly CombatTypeDefinition[];

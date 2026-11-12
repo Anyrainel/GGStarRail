@@ -12,9 +12,27 @@ afterEach(() => {
   vi.resetModules();
 });
 
-function mockMember(schemaVersion: string, collection?: string) {
+function mockMember(
+  schemaVersion: string,
+  collection?: string,
+  runtimeSchema = websiteManifest.reference_manifest.schema_version
+) {
+  const counts: Record<string, number> = {
+    ...websiteManifest.reference_manifest.counts,
+  };
+  delete counts.currency_war_shop_goods;
   vi.doMock("@/generated/catalog/manifest.json", () => ({
-    default: websiteManifest,
+    default: {
+      ...websiteManifest,
+      reference_manifest: {
+        ...websiteManifest.reference_manifest,
+        schema_version: runtimeSchema,
+        counts:
+          runtimeSchema === "2.1.0"
+            ? { ...counts, currency_war_shop_goods: 0 }
+            : counts,
+      },
+    },
   }));
   vi.doMock("@/providers/reference/gameDataLoader", () => ({
     loadGameMember: async (member: string) => ({
@@ -29,7 +47,7 @@ function mockMember(schemaVersion: string, collection?: string) {
 }
 
 describe("current reference producer runtime schema boundary", () => {
-  it.each(["1.0.0", "1.1.0", "1.2.0", "1.3.0"])(
+  it.each(["1.0.0", "1.1.0", "1.2.0", "1.3.0", "2.2.0"])(
     "rejects an obsolete %s runtime manifest",
     async (schemaVersion) => {
       vi.doMock("@/generated/catalog/manifest.json", () => ({
@@ -74,15 +92,18 @@ describe("current reference producer runtime schema boundary", () => {
     );
   });
 
-  it("accepts the current schema with one clean catalog shape", async () => {
-    mockMember("2.0.0");
-    const catalog = await import("@/providers/reference/catalog");
-    const characters = await catalog.loadCharacters();
-    expect(characters.schemaVersion).toBe("2.0.0");
-    expect(characters.values).toEqual([]);
-    expect(characters.byId.size).toBe(0);
-    expect(catalog.HSR_REFERENCE_REVISION).toBe(
-      websiteManifest.source_revision
-    );
-  });
+  it.each(["2.0.0", "2.1.0"])(
+    "accepts supported %s catalog shapes",
+    async (schemaVersion) => {
+      mockMember(schemaVersion, undefined, schemaVersion);
+      const catalog = await import("@/providers/reference/catalog");
+      const characters = await catalog.loadCharacters();
+      expect(characters.schemaVersion).toBe(schemaVersion);
+      expect(characters.values).toEqual([]);
+      expect(characters.byId.size).toBe(0);
+      expect(catalog.HSR_REFERENCE_REVISION).toBe(
+        websiteManifest.source_revision
+      );
+    }
+  );
 });

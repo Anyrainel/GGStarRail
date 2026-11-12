@@ -230,10 +230,17 @@ export class CombatUnit implements UnitView {
    * timeline caches key on these besides SPD and Energy Regeneration Rate.
    */
   readonly statReads = new Set<string>();
+  /** Battle-owned provenance query used by live conditional stat reads. */
+  buffProviderQuery: (() => readonly UnitView[]) | null = null;
   /** Computed SPD for engine-owned units such as Aha. */
   speedFunction: (() => number) | null = null;
   /** Certified Banger states: values sum, durations are independent. */
-  readonly bangers: { value: number; remaining: number; skip: boolean }[] = [];
+  readonly bangers: {
+    id: number;
+    value: number;
+    remaining: number;
+    skip: boolean;
+  }[] = [];
 
   constructor(
     readonly id: string,
@@ -466,7 +473,18 @@ export class CombatUnit implements UnitView {
       if (def.scaling) {
         const source = def.scaling.source === "applier" ? applier : this;
         if (source) {
-          value += scaledValue(source.scalingInput(def.scaling), {
+          if (
+            def.scaling.inputPhase &&
+            (def.scaling.source !== "holder" ||
+              def.scaling.stat !== "atk" ||
+              def.stat.startsWith("atk"))
+          )
+            throw new Error("Unsupported downstream conversion dependency");
+          const input =
+            def.scaling.inputPhase === "afterConversions"
+              ? source.currentStat("atk", hit)
+              : source.scalingInput(def.scaling);
+          value += scaledValue(input, {
             ...def.scaling,
             ratio: def.scaling.ratio * scale,
           });
@@ -510,7 +528,38 @@ export class CombatUnit implements UnitView {
    */
   scalingInput(scaling: StatScaling): number {
     if (scaling.stat === "maxEnergy") return this.maxEnergy;
+    if (scaling.stat === "buffProviders")
+      return this.buffProviderQuery?.().length ?? 0;
     return this.panelStat(scaling.stat);
+  }
+
+  /** Active beneficial effect snapshots, including permanent team auras. */
+  beneficialModifiers(): AppliedModifier[] {
+    const result = [...this.conditional];
+    const kept = this.keptUniques();
+    for (const status of this.statuses.values()) {
+      if (
+        status.stacks <= 0 ||
+        status.def.debuff ||
+        (status.def.unique && kept.get(status.def.id) !== status)
+      )
+        continue;
+      result.push(...status.modifiers());
+    }
+    return result;
+  }
+
+  beneficialProviderMarkers(): string[] {
+    const kept = this.keptUniques();
+    return [...this.statuses.values()]
+      .filter(
+        (status) =>
+          status.stacks > 0 &&
+          !status.def.debuff &&
+          status.def.family === "shield" &&
+          (!status.def.unique || kept.get(status.def.id) === status)
+      )
+      .map((status) => status.source.providerId);
   }
 
   panelStat(stat: CombatStat | "hp" | "atk" | "def" | "spd"): number {

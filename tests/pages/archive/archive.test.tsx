@@ -333,7 +333,8 @@ describe("Character archive", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     // Phones open on the portrait grid without picking a Character.
     expect(region.querySelector('[aria-pressed="true"]')).toBeNull();
-    expect(region).not.toHaveTextContent(/characters|★/);
+    expect(region).not.toHaveTextContent(/characters|\b[1-5]\s*★/);
+    expect(characterRow(region, "1511")).toHaveTextContent("Aeon ★ Aha");
     const row = characterRow(region, "1001");
     await user.click(row);
     expect(await screen.findByTestId("character-detail")).toHaveTextContent(

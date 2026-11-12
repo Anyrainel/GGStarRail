@@ -7,7 +7,14 @@ export const currencyWarMembers = [
   "currency_war_bonds",
 ];
 
-export function validateCurrencyWarCatalog(catalog) {
+export function currencyWarMembersForSchema(schemaVersion) {
+  return schemaVersion === "2.1.0"
+    ? [...currencyWarMembers, "currency_war_shop_goods"]
+    : currencyWarMembers;
+}
+
+export function validateCurrencyWarCatalog(catalog, schemaVersion = "2.0.0") {
+  const members = currencyWarMembersForSchema(schemaVersion);
   const ids = (rows, label) => {
     assert.ok(Array.isArray(rows), `${label} must be an array`);
     const result = new Set();
@@ -19,7 +26,7 @@ export function validateCurrencyWarCatalog(catalog) {
     return result;
   };
   const collections = Object.fromEntries(
-    currencyWarMembers.map((member) => {
+    members.map((member) => {
       assert.ok(catalog[member]?.length > 0, `Empty ${member}`);
       return [member, ids(catalog[member], member)];
     })
@@ -75,7 +82,7 @@ export function validateCurrencyWarCatalog(catalog) {
       visit(value, `${trail}/${key}`);
     }
   };
-  for (const member of currencyWarMembers) visit(catalog[member], member);
+  for (const member of members) visit(catalog[member], member);
   for (const row of catalog.currency_war_equipment) {
     for (const recipe of row.recipes) {
       assert.equal(
@@ -90,10 +97,24 @@ export function validateCurrencyWarCatalog(catalog) {
       reference(id, equipment, `Equipment ${row.id} upgrade`);
     for (const id of row.recommended_character_ids)
       reference(id, characters, `Equipment ${row.id} character`);
+    for (const id of row.recommended_npc_ids ?? []) {
+      assert.match(id, /^\d+$/, `Equipment ${row.id} invalid NPC ID`);
+      assert.ok(
+        !characters.has(id),
+        `Equipment ${row.id} NPC is a playable character`
+      );
+    }
   }
   for (const row of catalog.currency_war_bonds) {
     for (const id of row.character_ids)
       reference(id, characters, `Bond ${row.id} character`);
+    for (const id of row.npc_ids ?? []) {
+      assert.match(id, /^\d+$/, `Bond ${row.id} invalid NPC ID`);
+      assert.ok(
+        !characters.has(id),
+        `Bond ${row.id} NPC is a playable character`
+      );
+    }
     assert.ok(row.tiers.length > 0, `Bond ${row.id} has no activation tiers`);
     assert.equal(
       new Set(row.tiers.map((tier) => tier.required_count)).size,

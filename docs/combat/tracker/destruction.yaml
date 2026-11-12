@@ -894,3 +894,68 @@
     Blocked on engine-hp-event-triggers (heal events with the requested
     amount). Once heal events carry it, convert the requested amount (the
     heal value, overhealing included, per mydei-e2-vendetta-scope).
+- id: ellen-active-buff-providers
+  entity: "1514"
+  rule: U8
+  status: completed
+  category: engine-gap
+  summary: >
+    Roaming Mode's CRIT DMG per distinct teammate supplying an active buff,
+    and the DMG bonus at two such teammates, are not implemented.
+  detail: >
+    Ellen A2 uses evaluated distinct beneficial providers for sourced 64% CRIT DMG each
+    capped at 2, plus 48% DMG Boost at 2+. Focused tests cover0/1/2/3 providers, dedupe,
+    aura/status overlap, lifecycle, shields, invalid benefits, normalized summon owners
+    and candidate-dependent cached objectives.
+    https://static.nanoka.cc/hsr/4.7.51/zh/character/1514.json
+- id: ellen-dive-extra-toughness
+  entity: "1514"
+  rule: U1
+  status: open
+  category: needs-data
+  summary: >
+    Ice Sea Diving's extra per-Bite and E6 bounce damage has no separately
+    identified Toughness reduction. Only the base Blast uses the supplied
+    20 main and10 adjacent facts.
+  detail: >
+    Nanoka4.7.51 skill151408 supplies show_stance_list[60,0,30] and damage
+    parameters for the Blast and extra bounces, but no per-extra-bounce
+    Toughness amount. The text does not quantify it. Do not assign a guessed
+    reduction to those extra instances. Obtain the corresponding ability
+    configuration or controlled Toughness measurements with three versus
+    six Bite and with E6 to establish any additional reduction.
+    Triage keeps this open. The current bilingual dossier and preview
+    facts identify only the base Blast reduction, and the available raw
+    TurnBasedGameData cache supplies no Ellen ability config to separate
+    the extra instances. The missing data are Toughness per extra-Bite
+    bounce, Toughness per E6-added bounce, and any shared total or cap.
+    Compare the same enemy and break-efficiency state at three/six Bite
+    and E0/E6, or obtain the corresponding raw attack definitions.
+    https://static.nanoka.cc/hsr/4.7.51/zh/character/1514.json
+- id: ellen-151418-variant-source
+  entity: "1514"
+  rule: C1
+  status: open
+  category: needs-data
+  summary: >
+    Preview skill151418 is another Ice Sea Diving row with damage parameters,
+    but its description, activation path and normal level cap are unknown.
+    Its relationship to the modeled normal and Zero Link dives is unresolved.
+  detail: >
+    The canonical Nanoka4.7.51 source contains skill151418 named Ice Sea Diving
+    with blank EN and ZH descriptions, source rows1 through10, and no supplied
+    normal_max_level. Row1 contains [2, 1.2], while row10 contains [4, 3.36].
+    It supplies Blast Toughness facts20 main/10 adjacent but no Trace mapping
+    that establishes the applicable level or the event selecting this variant.
+    The current kit uses the explicitly documented151408 parameters for its
+    ordinary and free Zero Link dives. Obtain ability configuration or fuller
+    source text establishing whether151418 replaces a particular route and
+    how its levels map before assigning its damage rows to an existing action.
+    Do not select the highest source row or invent an activation condition.
+    Triage keeps this open. The source dossier confirms empty bilingual
+    descriptions, ten source rows, and an unknown normal level cap. The
+    available raw cache provides no ability selecting this row. Required
+    evidence is its activation/dispatch path, whether it substitutes for
+    a documented dive, and its Trace-level/Eidolon mapping. Damage rows
+    and the shared display name alone leave that relationship unresolved.
+    https://static.nanoka.cc/hsr/4.7.51/zh/character/1514.json

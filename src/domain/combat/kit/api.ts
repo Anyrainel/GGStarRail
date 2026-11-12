@@ -65,6 +65,8 @@ export interface ApplyStatusOptions {
   setStacks?: number;
   /** Override the definition's duration for this application. */
   turns?: number;
+  /** Inherit one existing grant's remaining duration and countdown state. */
+  durationFrom?: StatusDef;
   /**
    * Base chance for debuffs; expected value scales effects below 100%.
    * Re-applying without a base chance makes the debuff certain; use
@@ -117,6 +119,23 @@ export interface ToughnessOptions {
  */
 export interface BattleApi {
   readonly self: UnitView;
+  /** The battle's Aha, available before its first Instant. */
+  readonly aha: UnitView | null;
+  /** Active conditional SkillAha row; zero while the Path is not ascended. */
+  readonly elationAscension: 0 | 1 | 2;
+  /** A triggered Elation Skill's fixed base, before its source adjustments. */
+  readonly elationPunchline: number | null;
+  /** Distinct other Characters currently supplying effective benefits. */
+  buffProviders(unit: UnitView): readonly UnitView[];
+  /** This provider's ascension contribution (strongest active provider wins). */
+  setElationAscension(level: 0 | 1 | 2): void;
+  /** A bounded ledger window, evaluated again when equipment changes. */
+  beginDamageTally(): number;
+  releaseDamageTally(
+    start: number,
+    ratio: number,
+    options?: { end?: number; abilityId?: string }
+  ): void;
   readonly allies: readonly UnitView[];
   readonly enemies: readonly EnemyView[];
   readonly skillPoints: number;
@@ -188,7 +207,19 @@ export interface BattleApi {
   queueAction(
     unit: UnitView,
     abilityId: string,
-    options?: { target?: EnemyView; weight?: number }
+    options?: {
+      target?: EnemyView;
+      weight?: number;
+      /** Fixed Punchline for this triggered Elation Skill only. */
+      punchline?: number;
+      /** Release this previously closed window as the acting unit's True DMG. */
+      damageTally?: {
+        start: number;
+        end: number;
+        ratio: number;
+        abilityId?: string;
+      };
+    }
   ): void;
   /** Deal damage now without a separate action (Additional DMG, procs). */
   deal(hit: HitDef, options?: DealOptions): void;
@@ -229,7 +260,11 @@ export interface BattleApi {
    */
   ahaExtraTurn(punchline: number): void;
   /** Grant a Certified Banger state worth `value` Punchline (default 2 turns). */
-  grantCertifiedBanger(unit: UnitView, value: number, turns?: number): void;
+  grantCertifiedBanger(unit: UnitView, value: number, turns?: number): number;
+  /** Remove value from one grant without refreshing its remaining lifetime. */
+  reduceCertifiedBanger(unit: UnitView, grant: number, value: number): void;
+  /** Set a unit's active cap, trimming excess without treating it as a gain. */
+  setCertifiedBangerCap(unit: UnitView, cap: number): void;
 }
 
 /** Context of an ability being executed. */
@@ -265,7 +300,9 @@ export type BattleEventType =
   | "breakDamage"
   | "weaknessImplanted"
   | "ahaInstantStart"
-  | "ahaInstantEnd";
+  | "ahaInstantEnd"
+  | "elationAscensionChanged"
+  | "certifiedBangerChanged";
 
 export interface BattleEvent {
   readonly type: BattleEventType;
@@ -350,6 +387,8 @@ export type EventHandler = (ctx: BattleApi, event: BattleEvent) => void;
 export interface AbilityDef {
   id: string;
   kind: AbilityKind;
+  /** Resolve after the other Instant participants, preserving their order. */
+  elationPriority?: "last";
   /** Display origin; default derived from `kind`. */
   origin?: EffectOrigin;
   target?: AbilityTarget;
@@ -360,6 +399,8 @@ export interface AbilityDef {
   tags?: readonly DamageTag[];
   /** Replaces the tags entirely ("this DMG is not considered Skill DMG"). */
   onlyTags?: readonly DamageTag[];
+  /** State-dependent action classification, also visible to event listeners. */
+  conditionalTags?: (ctx: BattleApi) => readonly DamageTag[];
   /** Static hits, or hits computed after `before` from battle state. */
   hits?: readonly HitDef[] | ((ctx: ActionContext) => readonly HitDef[]);
   /** Whether the ability attacks; default: it has static hits. */
@@ -396,6 +437,7 @@ export interface AbilityDef {
 /** State a policy may read when choosing actions. */
 export interface PolicyView {
   readonly self: UnitView;
+  readonly elationAscension: 0 | 1 | 2;
   readonly allies: readonly UnitView[];
   readonly enemies: readonly EnemyView[];
   readonly skillPoints: number;

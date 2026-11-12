@@ -8,7 +8,7 @@ it("loads logic and only the selected language, reusing logic when language chan
     "@/providers/reference/achievementLoader"
   );
   const english = await loadAchievementDisplay("en");
-  expect(english.achievements).toHaveLength(1950);
+  expect(english.achievements).toHaveLength(1993);
   expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toEqual([
     "/src/generated/catalog/achievements.json",
     "/src/generated/catalog/achievements_en.json",
@@ -30,7 +30,7 @@ it("loads preview logic and the selected preview language only when enabled", as
     "@/providers/reference/achievementLoader"
   );
   expect((await loadAchievementDisplay("zh-CN")).achievements).toHaveLength(
-    1950
+    1993
   );
   expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toEqual([
     "/src/generated/catalog/achievements.json",
@@ -57,6 +57,6 @@ it("retries a failed transport without refetching successful logic", async () =>
     "@/providers/reference/achievementLoader"
   );
   await expect(loadAchievementDisplay("en")).rejects.toThrow("503");
-  expect((await loadAchievementDisplay("en")).achievements).toHaveLength(1950);
+  expect((await loadAchievementDisplay("en")).achievements).toHaveLength(1993);
   expect(fetch).toHaveBeenCalledTimes(3);
 });

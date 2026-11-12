@@ -8,7 +8,7 @@
     },
     "author": "In-Game"
   },
-  "exportedAt": "2026-11-07T16:45:08.840988Z",
+  "exportedAt": "2026-11-12T17:48:59.127150Z",
   "characterLightConeIds": {
     "1001": [
       "21002",
@@ -374,7 +374,8 @@
     ],
     "1501": [
       "23053",
-      "21065"
+      "21065",
+      "22009"
     ],
     "1502": [
       "23054",
@@ -392,11 +393,12 @@
     "1505": [
       "23058",
       "21065",
-      "22007"
+      "22009"
     ],
     "1506": [
       "23057",
-      "21065"
+      "21065",
+      "22009"
     ],
     "1507": [
       "23059",
@@ -417,6 +419,11 @@
       "23060",
       "23037",
       "24004"
+    ],
+    "1511": [
+      "23065",
+      "22007",
+      "21064"
     ],
     "1512": [
       "23063",
@@ -9485,6 +9492,114 @@
         "linkRope": [
           "SPRatioBase",
           "AttackAddedRatio"
+        ]
+      }
+    },
+    {
+      "id": "build:in-game:1511:cavern:133",
+      "characterDefinitionId": "1511",
+      "scoreProfileId": "score:in-game:1511:cavern:133",
+      "category": "cavern",
+      "cavern": {
+        "mode": "four-piece",
+        "setId": "133"
+      },
+      "preferredMainStats": {
+        "body": [
+          "CriticalChanceBase",
+          "CriticalDamageBase"
+        ],
+        "feet": [
+          "SpeedDelta"
+        ]
+      }
+    },
+    {
+      "id": "build:in-game:1511:cavern:130",
+      "characterDefinitionId": "1511",
+      "scoreProfileId": "score:in-game:1511:cavern:130",
+      "category": "cavern",
+      "cavern": {
+        "mode": "four-piece",
+        "setId": "130"
+      },
+      "preferredMainStats": {
+        "body": [
+          "CriticalChanceBase",
+          "CriticalDamageBase"
+        ],
+        "feet": [
+          "SpeedDelta"
+        ]
+      }
+    },
+    {
+      "id": "build:in-game:1511:cavern:121",
+      "characterDefinitionId": "1511",
+      "scoreProfileId": "score:in-game:1511:cavern:121",
+      "category": "cavern",
+      "cavern": {
+        "mode": "four-piece",
+        "setId": "121"
+      },
+      "preferredMainStats": {
+        "body": [
+          "CriticalChanceBase",
+          "CriticalDamageBase"
+        ],
+        "feet": [
+          "SpeedDelta"
+        ]
+      }
+    },
+    {
+      "id": "build:in-game:1511:planar:329",
+      "characterDefinitionId": "1511",
+      "scoreProfileId": "score:in-game:1511:planar:329",
+      "category": "planar",
+      "planarSetId": "329",
+      "preferredMainStats": {
+        "planarSphere": [
+          "HPAddedRatio",
+          "DefenceAddedRatio"
+        ],
+        "linkRope": [
+          "DefenceAddedRatio",
+          "HPAddedRatio"
+        ]
+      }
+    },
+    {
+      "id": "build:in-game:1511:planar:308",
+      "characterDefinitionId": "1511",
+      "scoreProfileId": "score:in-game:1511:planar:308",
+      "category": "planar",
+      "planarSetId": "308",
+      "preferredMainStats": {
+        "planarSphere": [
+          "HPAddedRatio",
+          "DefenceAddedRatio"
+        ],
+        "linkRope": [
+          "DefenceAddedRatio",
+          "HPAddedRatio"
+        ]
+      }
+    },
+    {
+      "id": "build:in-game:1511:planar:310",
+      "characterDefinitionId": "1511",
+      "scoreProfileId": "score:in-game:1511:planar:310",
+      "category": "planar",
+      "planarSetId": "310",
+      "preferredMainStats": {
+        "planarSphere": [
+          "HPAddedRatio",
+          "DefenceAddedRatio"
+        ],
+        "linkRope": [
+          "DefenceAddedRatio",
+          "HPAddedRatio"
         ]
       }
     },
@@ -23562,6 +23677,156 @@
         "DefenceDelta": 0.044444444444444446,
         "HPAddedRatio": 0.1,
         "HPDelta": 0.044444444444444446,
+        "SpeedDelta": 1.0,
+        "StatusProbabilityBase": 0.0,
+        "StatusResistanceBase": 0.1
+      },
+      "includeMainStat": false,
+      "mainStatWeight": 0.5,
+      "gradeThresholds": {
+        "s": 50.0,
+        "a": 40.0,
+        "b": 30.0,
+        "c": 20.0
+      }
+    },
+    {
+      "id": "score:in-game:1511:cavern:133",
+      "statWeights": {
+        "AttackAddedRatio": 0.1,
+        "AttackDelta": 0.044444444444444446,
+        "BreakDamageAddedRatioBase": 0.1,
+        "CriticalChanceBase": 1.0,
+        "CriticalDamageBase": 1.0,
+        "DefenceAddedRatio": 0.2,
+        "DefenceDelta": 0.08888888888888889,
+        "HPAddedRatio": 0.2,
+        "HPDelta": 0.08888888888888889,
+        "SpeedDelta": 1.0,
+        "StatusProbabilityBase": 0.0,
+        "StatusResistanceBase": 0.1
+      },
+      "includeMainStat": false,
+      "mainStatWeight": 0.5,
+      "gradeThresholds": {
+        "s": 50.0,
+        "a": 40.0,
+        "b": 30.0,
+        "c": 20.0
+      }
+    },
+    {
+      "id": "score:in-game:1511:cavern:130",
+      "statWeights": {
+        "AttackAddedRatio": 0.1,
+        "AttackDelta": 0.044444444444444446,
+        "BreakDamageAddedRatioBase": 0.1,
+        "CriticalChanceBase": 1.0,
+        "CriticalDamageBase": 1.0,
+        "DefenceAddedRatio": 0.2,
+        "DefenceDelta": 0.08888888888888889,
+        "HPAddedRatio": 0.2,
+        "HPDelta": 0.08888888888888889,
+        "SpeedDelta": 1.0,
+        "StatusProbabilityBase": 0.0,
+        "StatusResistanceBase": 0.1
+      },
+      "includeMainStat": false,
+      "mainStatWeight": 0.5,
+      "gradeThresholds": {
+        "s": 50.0,
+        "a": 40.0,
+        "b": 30.0,
+        "c": 20.0
+      }
+    },
+    {
+      "id": "score:in-game:1511:cavern:121",
+      "statWeights": {
+        "AttackAddedRatio": 0.1,
+        "AttackDelta": 0.044444444444444446,
+        "BreakDamageAddedRatioBase": 0.1,
+        "CriticalChanceBase": 1.0,
+        "CriticalDamageBase": 1.0,
+        "DefenceAddedRatio": 0.2,
+        "DefenceDelta": 0.08888888888888889,
+        "HPAddedRatio": 0.2,
+        "HPDelta": 0.08888888888888889,
+        "SpeedDelta": 1.0,
+        "StatusProbabilityBase": 0.0,
+        "StatusResistanceBase": 0.1
+      },
+      "includeMainStat": false,
+      "mainStatWeight": 0.5,
+      "gradeThresholds": {
+        "s": 50.0,
+        "a": 40.0,
+        "b": 30.0,
+        "c": 20.0
+      }
+    },
+    {
+      "id": "score:in-game:1511:planar:329",
+      "statWeights": {
+        "AttackAddedRatio": 0.1,
+        "AttackDelta": 0.044444444444444446,
+        "BreakDamageAddedRatioBase": 0.1,
+        "CriticalChanceBase": 1.0,
+        "CriticalDamageBase": 1.0,
+        "DefenceAddedRatio": 0.2,
+        "DefenceDelta": 0.08888888888888889,
+        "HPAddedRatio": 0.2,
+        "HPDelta": 0.08888888888888889,
+        "SpeedDelta": 1.0,
+        "StatusProbabilityBase": 0.0,
+        "StatusResistanceBase": 0.1
+      },
+      "includeMainStat": false,
+      "mainStatWeight": 0.5,
+      "gradeThresholds": {
+        "s": 50.0,
+        "a": 40.0,
+        "b": 30.0,
+        "c": 20.0
+      }
+    },
+    {
+      "id": "score:in-game:1511:planar:308",
+      "statWeights": {
+        "AttackAddedRatio": 0.1,
+        "AttackDelta": 0.044444444444444446,
+        "BreakDamageAddedRatioBase": 0.1,
+        "CriticalChanceBase": 1.0,
+        "CriticalDamageBase": 1.0,
+        "DefenceAddedRatio": 0.2,
+        "DefenceDelta": 0.08888888888888889,
+        "HPAddedRatio": 0.2,
+        "HPDelta": 0.08888888888888889,
+        "SpeedDelta": 1.0,
+        "StatusProbabilityBase": 0.0,
+        "StatusResistanceBase": 0.1
+      },
+      "includeMainStat": false,
+      "mainStatWeight": 0.5,
+      "gradeThresholds": {
+        "s": 50.0,
+        "a": 40.0,
+        "b": 30.0,
+        "c": 20.0
+      }
+    },
+    {
+      "id": "score:in-game:1511:planar:310",
+      "statWeights": {
+        "AttackAddedRatio": 0.1,
+        "AttackDelta": 0.044444444444444446,
+        "BreakDamageAddedRatioBase": 0.1,
+        "CriticalChanceBase": 1.0,
+        "CriticalDamageBase": 1.0,
+        "DefenceAddedRatio": 0.2,
+        "DefenceDelta": 0.08888888888888889,
+        "HPAddedRatio": 0.2,
+        "HPDelta": 0.08888888888888889,
         "SpeedDelta": 1.0,
         "StatusProbabilityBase": 0.0,
         "StatusResistanceBase": 0.1

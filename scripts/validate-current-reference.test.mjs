@@ -43,6 +43,83 @@ test("current published catalog and capture values agree", () => {
   assert.ok(capture.snapshot.characters.some((row) => row.gameId === 1508));
 });
 
+test("canonical source previews require exact external membership", () => {
+  const changedManifest = structuredClone(manifest);
+  changedManifest.external_preview_ids.characters = [];
+  assert.throws(
+    () =>
+      validateCurrentReference(documents, capture, changedManifest, {
+        separateAchievements: true,
+      }),
+    /must not be hidden in previews/
+  );
+});
+
+test("external membership cannot relabel a production Character", () => {
+  const changedManifest = structuredClone(manifest);
+  changedManifest.external_preview_ids.characters.push(
+    documents.characters.released[0].id
+  );
+  assert.throws(
+    () =>
+      validateCurrentReference(documents, capture, changedManifest, {
+        separateAchievements: true,
+      }),
+    /External previews overlap production/
+  );
+});
+
+test("Scanner catalogs exclude source previews", () => {
+  const changed = structuredClone(capture);
+  changed.snapshot.characters.push({ gameId: 1514 });
+  assert.throws(
+    () =>
+      validateCurrentReference(documents, changed, manifest, {
+        separateAchievements: true,
+      }),
+    /Capture field mismatch: characters/
+  );
+});
+
+test("unknown source caps cannot replace production skill caps", () => {
+  const changed = structuredClone(documents);
+  const skill = changed.characters.released[0].skills[0];
+  skill.normal_max_level = null;
+  skill.max_level = null;
+  skill.source_levels = structuredClone(skill.levels);
+  assert.throws(
+    () =>
+      validateCurrentReference(changed, capture, manifest, {
+        separateAchievements: true,
+      }),
+    /unknown production cap/
+  );
+});
+
+test("source metadata exceptions cannot remove a production Character icon", () => {
+  const changed = structuredClone(documents);
+  changed.characters.released[0].icon_path = null;
+  assert.throws(
+    () =>
+      validateCurrentReference(changed, capture, manifest, {
+        separateAchievements: true,
+      }),
+    /missing production icon/
+  );
+});
+
+test("schema 2.1 retains the independent shop catalog", () => {
+  const changed = structuredClone(documents);
+  delete changed.currency_war_shop_goods;
+  assert.throws(
+    () =>
+      validateCurrentReference(changed, capture, manifest, {
+        separateAchievements: true,
+      }),
+    /Invalid reference v2 contract/
+  );
+});
+
 test("unobserved character and Light Cone release versions remain nullable", () => {
   const changed = structuredClone(documents);
   for (const member of ["characters", "light_cones"])
@@ -342,7 +419,14 @@ for (const [label, mutate, expected] of [
     mutate(catalog);
     assert.throws(
       () =>
-        validateReferenceV2(catalog, "2.0.0", { separateAchievements: true }),
+        validateReferenceV2(
+          catalog,
+          manifest.reference_manifest.schema_version,
+          {
+            separateAchievements: true,
+            externalPreviewIds: manifest.external_preview_ids,
+          }
+        ),
       expected
     );
   });

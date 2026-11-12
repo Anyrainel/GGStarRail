@@ -1,9 +1,49 @@
 import type { BattleApi } from "../../kit/api";
 import { defineCharacter } from "../../kit/character";
 import type { HitDef } from "../../kit/model";
+import { pathAscensionStatus } from "../../kit/pathAscension";
 
 /** Evanescia — Elation, Physical. */
 export default defineCharacter("1505", (k) => {
+  const OVERFLOW = "path-ascension-overflow";
+  const PARTY_PROGRESS = "path-ascension-party-progress";
+  const ULT_READY = "path-ascension-ultimate-ready";
+  pathAscensionStatus(k, "faces-of-elation", (row) => [
+    { stat: "defIgnore", value: k.pathAscensionParam(row, 2) },
+  ]);
+  k.on("elationAscensionChanged", "elationSkill", { subject: "any" }, (ctx) => {
+    if (ctx.elationAscension === 0) {
+      ctx.setCounter(ctx.self, OVERFLOW, 0);
+      ctx.setCounter(ctx.self, PARTY_PROGRESS, 0);
+      ctx.setCounter(ctx.self, ULT_READY, 0);
+    } else
+      ctx.setCounter(
+        ctx.self,
+        OVERFLOW,
+        Math.min(ctx.self.counter(OVERFLOW), k.ascensionParam(ctx, 3))
+      );
+  });
+  k.on("energyGained", "elationSkill", {}, (ctx, event) => {
+    if (ctx.elationAscension > 0)
+      ctx.addCounter(
+        ctx.self,
+        OVERFLOW,
+        event.overflow ?? 0,
+        k.ascensionParam(ctx, 3)
+      );
+  });
+  k.on(
+    "certifiedBangerChanged",
+    "elationSkill",
+    { when: (event) => (event.delta ?? 0) > 0 },
+    (ctx, event) => {
+      if (ctx.elationAscension === 0) return;
+      const progress = ctx.self.counter(PARTY_PROGRESS) + (event.delta ?? 0);
+      const threshold = k.ascensionParam(ctx, 4);
+      if (progress >= threshold - 1e-9) ctx.setCounter(ctx.self, ULT_READY, 1);
+      ctx.setCounter(ctx.self, PARTY_PROGRESS, progress % threshold);
+    }
+  );
   const PUNCHLINE = "punchline";
   const FOX = "master-fox-energy";
   const AHA_PUNCHLINE = "aha-punchline";
@@ -124,6 +164,15 @@ export default defineCharacter("1505", (k) => {
     kind: "ultimate",
     // Facts: the Ultimate costs 240 of the 480 max Energy.
     energyCost: 240,
+    before: (ctx) => {
+      ctx.scratch.set(
+        "ascensionMultiplier",
+        ctx.elationAscension > 0 && ctx.self.counter(ULT_READY) > 0
+          ? 1 + k.ascensionParam(ctx, 1)
+          : 1
+      );
+      ctx.setCounter(ctx.self, ULT_READY, 0);
+    },
     hits: (ctx) => {
       const enemies = ctx.enemies.length;
       const extra = !k.a(1)
@@ -140,7 +189,8 @@ export default defineCharacter("1505", (k) => {
         ctx.self.certifiedBanger(),
         ctx.self.maxEnergy
       );
-      return [
+      const scale = Number(ctx.scratch.get("ascensionMultiplier") ?? 1);
+      const hits: HitDef[] = [
         { shape: "aoe", each: k.param("03", 1), toughness: { each: 20 } },
         {
           shape: "bounce",
@@ -156,8 +206,19 @@ export default defineCharacter("1505", (k) => {
           punchline
         ),
       ];
+      return hits.map((hit) => ({
+        ...hit,
+        ...(hit.each === undefined ? {} : { each: hit.each * scale }),
+      }));
     },
     after: (ctx) => {
+      const stored = ctx.self.counter(OVERFLOW);
+      ctx.setCounter(ctx.self, OVERFLOW, 0);
+      if (ctx.elationAscension > 0 && stored > 0) {
+        ctx.setCounter(ctx.self, CONVERTING, 1);
+        ctx.gainEnergy(ctx.self, stored, { fixed: true });
+        ctx.setCounter(ctx.self, CONVERTING, 0);
+      }
       if (k.e(6)) {
         ctx.addCounter(ctx.self, ULTIMATES, 1);
         const used = Math.round(ctx.self.counter(ULTIMATES));
