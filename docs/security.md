@@ -102,3 +102,12 @@ with account UID, the exact generator marker, a 64-character lowercase hex
 shape and uniqueness within each item family. Raw server item identifiers and
 credentials remain forbidden. Account UID is routing metadata, not proof of
 ownership or website authentication.
+
+Continuous removal observations additionally require the exact HSR-Scanner v4
+envelope and `generator.deletedInstanceIds` shape. Only unique lowercase SHA-256
+IDs for Relics and Light Cones are accepted, with at most 50,000 per family and
+no overlap with present instances. The normalized account UID must agree with
+the extension. Deletions apply only to matching account-scoped capture keys in
+the UID-routed destination, before the partial merge. These observations are
+ephemeral and never enter account snapshots or backups; ordinary file imports
+do not apply them. A malformed observation cannot partially mutate an account.

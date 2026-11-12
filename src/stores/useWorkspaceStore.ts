@@ -23,6 +23,7 @@ import {
   synchronizeAccountProfiles,
   updateAccountProfile,
 } from "@/domain/game-account/accountProfiles";
+import type { CapturedInventoryDeletions } from "@/domain/game-account/capturedInventory";
 import {
   type AccountImportMode,
   applyAccountImport,
@@ -58,7 +59,8 @@ interface WorkspaceActions {
   setActiveAccountProfile: (profileId: string) => void;
   syncCapturedAccount: (
     account: AccountSnapshot,
-    fallbackProfileId: string | null
+    fallbackProfileId: string | null,
+    deletions?: CapturedInventoryDeletions
   ) => string;
   applyAccountImport: (
     account: AccountSnapshot,
@@ -192,13 +194,14 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         set((state) => replaceActiveAccountProfile(state, account)),
       setActiveAccountProfile: (profileId) =>
         set((state) => selectAccountProfile(state, profileId)),
-      syncCapturedAccount: (account, fallbackProfileId) => {
+      syncCapturedAccount: (account, fallbackProfileId, deletions) => {
         let profileId = "";
         set((state) => {
           const routed = routeCapturedAccount(
             state,
             account,
-            fallbackProfileId
+            fallbackProfileId,
+            deletions
           );
           profileId = routed.profileId;
           return routed.state;

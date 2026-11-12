@@ -204,6 +204,161 @@ describe("hands-off continuous scanner capture", () => {
     await tick(12000);
     expect(fetch).toHaveBeenCalledTimes(count);
   });
+  it("syncs upgrades and cumulative deletions through the last captured item", async () => {
+    vi.useFakeTimers();
+    const main = account();
+    const removed = "a".repeat(64);
+    const upgraded = "b".repeat(64);
+    const cone = "c".repeat(64);
+    main.relics[0]!.key = `capture-v1:relic:${main.uid}:${removed}`;
+    main.lightCones[0]!.key = `capture-v1:light-cone:${main.uid}:${cone}`;
+    main.characters[0]!.relicKeys = [main.relics[0]!.key];
+    main.characters[0]!.lightConeKey = main.lightCones[0]!.key;
+    main.relics.push({
+      ...main.relics[0]!,
+      key: `capture-v1:relic:${main.uid}:${upgraded}`,
+      equippedCharacterKey: undefined,
+      level: 12,
+    });
+    act(() => useWorkspaceStore.getState().replaceAccount(main));
+    mockAccount(main);
+    let revision = 1;
+    let deletedRelics: string[] = [];
+    let deletedCones: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) =>
+        Promise.resolve(
+          response(
+            url.endsWith("/continuous")
+              ? {
+                  ...snapshot(revision),
+                  data: {
+                    ...snapshot(revision).data,
+                    metadata: { uid: main.uid },
+                    generator: {
+                      name: "GOODScanner",
+                      itemIdentity: "account-instance-v1",
+                      deletedInstanceIds: {
+                        relics: deletedRelics,
+                        lightCones: deletedCones,
+                      },
+                    },
+                  },
+                }
+              : idle
+          )
+        )
+      )
+    );
+    await start();
+    mockAccount({
+      ...main,
+      characters: [],
+      relics: [{ ...main.relics[1]!, level: 14 }],
+      lightCones: [],
+    });
+    deletedRelics = [removed];
+    deletedCones = [cone];
+    revision = 4;
+    await tick(3000);
+    expect(useWorkspaceStore.getState().account?.relics).toHaveLength(1);
+    expect(useWorkspaceStore.getState().account?.relics[0]).toMatchObject({
+      key: main.relics[1]!.key,
+      level: 14,
+    });
+    expect(useWorkspaceStore.getState().account?.lightCones).toEqual([]);
+    mockAccount({ ...main, characters: [], relics: [], lightCones: [] });
+    deletedRelics = [removed, upgraded];
+    revision = 7;
+    await tick(3000);
+    expect(useWorkspaceStore.getState().account?.relics).toEqual([]);
+    expect(screen.getByRole("status")).toHaveTextContent("Inventory synced");
+  });
+  it("rejects invalid deletion metadata before mutating the account", async () => {
+    vi.useFakeTimers();
+    const main = account();
+    act(() => useWorkspaceStore.getState().replaceAccount(main));
+    const before = useWorkspaceStore.getState().accountProfiles;
+    mockAccount({ ...main, nickname: "Should not be written" });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) =>
+        Promise.resolve(
+          response(
+            url.endsWith("/continuous")
+              ? {
+                  ...snapshot(),
+                  data: {
+                    ...snapshot().data,
+                    metadata: { uid: main.uid },
+                    generator: {
+                      name: "GOODScanner",
+                      itemIdentity: "account-instance-v1",
+                      deletedInstanceIds: {
+                        relics: ["untrusted-raw-id"],
+                        lightCones: [],
+                      },
+                    },
+                  },
+                }
+              : idle
+          )
+        )
+      )
+    );
+    await start();
+    expect(useWorkspaceStore.getState().accountProfiles).toBe(before);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "incompatible response"
+    );
+  });
+  it("processes a revision whose only content change is a deletion observation", async () => {
+    vi.useFakeTimers();
+    const main = account();
+    const removed = "a".repeat(64);
+    main.relics[0]!.key = `capture-v1:relic:${main.uid}:${removed}`;
+    main.characters[0]!.relicKeys = [main.relics[0]!.key];
+    act(() => useWorkspaceStore.getState().replaceAccount(main));
+    mockAccount({ ...main, characters: [], relics: [], lightCones: [] });
+    let revision = 1;
+    let deletedRelics: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) =>
+        Promise.resolve(
+          response(
+            url.endsWith("/continuous")
+              ? {
+                  ...snapshot(revision),
+                  data: {
+                    source: "HSR-Scanner",
+                    version: 4,
+                    build: "1",
+                    metadata: { uid: main.uid },
+                    generator: {
+                      name: "GOODScanner",
+                      itemIdentity: "account-instance-v1",
+                      deletedInstanceIds: {
+                        relics: deletedRelics,
+                        lightCones: [],
+                      },
+                    },
+                  },
+                }
+              : idle
+          )
+        )
+      )
+    );
+    await start();
+    expect(useWorkspaceStore.getState().account?.relics).toHaveLength(1);
+    deletedRelics = [removed];
+    revision = 2;
+    await tick(3000);
+    expect(parseVersionedScannerExport).toHaveBeenCalledTimes(2);
+    expect(useWorkspaceStore.getState().account?.relics).toEqual([]);
+  });
   it("routes new and returning UIDs without changing the viewed account or asking", async () => {
     vi.useFakeTimers();
     const main = account();

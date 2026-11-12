@@ -273,6 +273,15 @@ scan-order IDs remain untrusted. Continuous imports downgrade all inventory
 coverage to unknown: structural baseline detection does not prove every owned
 item was received. Missing records never delete richer local inventory. Stable
 capture identities still update an upgraded item in place without confirmation.
+The live-only optional `generator.deletedInstanceIds` extension carries
+cumulative `relics` and `lightCones` arrays of these opaque IDs for confirmed
+removals observed since login. It requires the same exact GOODScanner v4
+account-instance contract and matching UID. Each family is unique, bounded to
+50,000 entries, and disjoint from the current exported instances. Invalid
+metadata rejects the snapshot before writing. After UID routing, only matching
+capture identities are removed before the normal partial merge; missing legacy
+or manually imported items remain. Repeated lists and missed polling revisions
+are safe, and deleting the final captured item leaves an empty inventory.
 Legacy unstable identities can retain older entries rather than guessing an
 upgrade or deletion. Normal file imports keep their declared coverage and can
 reconcile a fresh inventory. Quest and achievement progress absent from the

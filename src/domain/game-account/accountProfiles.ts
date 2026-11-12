@@ -1,5 +1,9 @@
 import { applyAccountImport } from "@/domain/game-account/merge";
 import type { AccountSnapshot } from "@/domain/game-account/schemas";
+import {
+  type CapturedInventoryDeletions,
+  removeCapturedInventory,
+} from "./capturedInventory";
 
 export const DEFAULT_ACCOUNT_PROFILE_ID = "default";
 
@@ -150,8 +154,12 @@ export function replaceActiveAccountProfile(
 export function routeCapturedAccount(
   state: AccountProfileState,
   incoming: AccountSnapshot,
-  fallbackProfileId: string | null
+  fallbackProfileId: string | null,
+  deletions?: CapturedInventoryDeletions
 ): { state: AccountProfileState; profileId: string } {
+  if (deletions && (!incoming.uid || deletions.uid !== incoming.uid)) {
+    throw new Error("CAPTURE_DELETION_UID_MISMATCH");
+  }
   const current = synchronizeAccountProfiles(state);
   const profiles = current.accountProfiles;
   let profileId: string;
@@ -187,7 +195,11 @@ export function routeCapturedAccount(
           nickname: previous.nickname ?? incoming.nickname,
         }
       : incoming;
-  const account = applyAccountImport(previous ?? null, source, "merge");
+  const baseline =
+    previous && deletions
+      ? removeCapturedInventory(previous, deletions)
+      : previous;
+  const account = applyAccountImport(baseline ?? null, source, "merge");
   return {
     profileId,
     state: updateAccountProfile(current, profileId, account),

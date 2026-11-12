@@ -13,6 +13,7 @@ import {
   ScannerManagerClient,
   ScannerManagerError,
 } from "@/providers/scanner/companion/client";
+import { parseContinuousInventoryDeletions } from "@/providers/scanner/formats/continuousDeletions";
 import { parseVersionedScannerExport } from "@/providers/scanner/formats/schema";
 import { continuousInventory } from "@/services/scanner/continuous";
 import { useScannerSyncStore } from "@/stores/useScannerSyncStore";
@@ -147,10 +148,18 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
             );
             if (abort.signal.aborted) return;
             const incoming = continuousInventory(draft.account);
+            const deletions = parseContinuousInventoryDeletions(
+              snapshot.data,
+              incoming
+            );
             const settings = useScannerSyncStore.getState();
             const target = useWorkspaceStore
               .getState()
-              .syncCapturedAccount(incoming, settings.fallbackProfileId);
+              .syncCapturedAccount(
+                incoming,
+                settings.fallbackProfileId,
+                deletions
+              );
             if (settings.fallbackProfileId === null) {
               settings.configure({ fallbackProfileId: target });
             }

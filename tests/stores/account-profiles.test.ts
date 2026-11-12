@@ -7,6 +7,7 @@ import {
   parseBackup,
   serializeBackup,
 } from "@/services/backup/workspace";
+import { continuousInventory } from "@/services/scanner/continuous";
 import {
   DEFAULT_WORKSPACE,
   PersistedWorkspaceSchema,
@@ -25,6 +26,131 @@ afterEach(() => {
 });
 
 describe("account profile routing", () => {
+  it("applies cumulative capture deletions and upgrades while retaining absent manual inventory", () => {
+    const original = account("600000001");
+    const removedRelic = "a".repeat(64);
+    const upgradedRelic = "b".repeat(64);
+    const removedCone = "c".repeat(64);
+    original.relics[0]!.key =
+      `capture-v1:relic:${original.uid}:${removedRelic}`;
+    original.lightCones[0]!.key =
+      `capture-v1:light-cone:${original.uid}:${removedCone}`;
+    original.characters[0]!.relicKeys = [original.relics[0]!.key];
+    original.characters[0]!.lightConeKey = original.lightCones[0]!.key;
+    original.relics.push(
+      {
+        ...original.relics[0]!,
+        key: `capture-v1:relic:${original.uid}:${upgradedRelic}`,
+        level: 12,
+        equippedCharacterKey: undefined,
+      },
+      {
+        ...original.relics[0]!,
+        key: "legacy:relic",
+        equippedCharacterKey: undefined,
+      }
+    );
+    original.lightCones.push({
+      ...original.lightCones[0]!,
+      key: "manual:cone",
+      equippedCharacterKey: undefined,
+    });
+    original.achievementCompletion = { completedIds: [12345] };
+    original.questProgress = {
+      records: [{ id: 4000001, status: 3, progress: 1, counters: [] }],
+      importedAt: original.source.importedAt,
+    };
+    const store = useWorkspaceStore.getState();
+    store.replaceAccount(original);
+    const incoming = continuousInventory({
+      ...original,
+      characters: [],
+      relics: [{ ...original.relics[1]!, level: 14 }],
+      lightCones: [],
+    });
+    const deletions = {
+      uid: original.uid!,
+      relics: [removedRelic],
+      lightCones: [removedCone],
+    };
+    store.syncCapturedAccount(incoming, null, deletions);
+    const merged = useWorkspaceStore.getState().account!;
+    expect(merged.relics.map((item) => [item.key, item.level])).toEqual([
+      [original.relics[1]!.key, 14],
+      ["legacy:relic", 15],
+    ]);
+    expect(merged.lightCones.map((item) => item.key)).toEqual(["manual:cone"]);
+    expect(merged.characters[0]!.relicKeys).toEqual([]);
+    expect(merged.characters[0]!.lightConeKey).toBeUndefined();
+    expect(merged.achievementCompletion).toEqual(
+      original.achievementCompletion
+    );
+    expect(merged.questProgress).toEqual(original.questProgress);
+    // Repeated cumulative observations remain harmless after missed polls.
+    store.syncCapturedAccount(incoming, null, deletions);
+    expect(useWorkspaceStore.getState().account).toEqual(merged);
+  });
+
+  it("deletes the final captured items only in the routed UID profile", () => {
+    const store = useWorkspaceStore.getState();
+    const id = "a".repeat(64);
+    function captured(uid: string) {
+      const value = account(uid);
+      value.relics[0]!.key = `capture-v1:relic:${uid}:${id}`;
+      value.lightCones[0]!.key = `capture-v1:light-cone:${uid}:${id}`;
+      value.characters[0]!.relicKeys = [value.relics[0]!.key];
+      value.characters[0]!.lightConeKey = value.lightCones[0]!.key;
+      return value;
+    }
+    const first = store.syncCapturedAccount(captured("600000001"), null);
+    const secondAccount = captured("700000002");
+    const second = store.syncCapturedAccount(secondAccount, first);
+    const firstBefore = useWorkspaceStore.getState().accountProfiles[first];
+    const empty = continuousInventory({
+      ...secondAccount,
+      characters: [],
+      relics: [],
+      lightCones: [],
+    });
+    const deletions = {
+      uid: secondAccount.uid!,
+      relics: [id],
+      lightCones: [id],
+    };
+    // No intermediate revisions are required: the latest cumulative list suffices.
+    expect(store.syncCapturedAccount(empty, first, deletions)).toBe(second);
+    const state = useWorkspaceStore.getState();
+    expect(state.activeAccountProfileId).toBe(first);
+    expect(state.accountProfiles[first]).toBe(firstBefore);
+    expect(state.accountProfiles[second]?.relics).toEqual([]);
+    expect(state.accountProfiles[second]?.lightCones).toEqual([]);
+    expect(state.accountProfiles[second]?.characters[0]).toMatchObject({
+      relicKeys: [],
+    });
+    store.syncCapturedAccount(empty, first, deletions);
+    expect(useWorkspaceStore.getState().accountProfiles[second]).toEqual(
+      state.accountProfiles[second]
+    );
+  });
+
+  it("rejects deletions without matching capture UID before changing any profile", () => {
+    const store = useWorkspaceStore.getState();
+    store.replaceAccount(account("600000001"));
+    const before = useWorkspaceStore.getState();
+    const deletions = {
+      uid: "700000002",
+      relics: ["a".repeat(64)],
+      lightCones: [],
+    };
+    expect(() =>
+      store.syncCapturedAccount(account("600000001"), null, deletions)
+    ).toThrow("CAPTURE_DELETION_UID_MISMATCH");
+    expect(() => store.syncCapturedAccount(account(), null, deletions)).toThrow(
+      "CAPTURE_DELETION_UID_MISMATCH"
+    );
+    expect(useWorkspaceStore.getState()).toBe(before);
+  });
+
   it("keeps separate UIDs and updates a background account without changing selection", () => {
     const store = useWorkspaceStore.getState();
     const first = store.syncCapturedAccount(
