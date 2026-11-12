@@ -62,7 +62,9 @@ export function TriageRelicCard({
   const mainStatKey = shortStatKey(relic.mainStat.statId);
   const mainStatShort = mainStatKey ? t(mainStatKey) : mainStatName;
   const decision = TRIAGE_DECISION[result.decision];
-  const reasons = result.reasons.map((reason) => t(TRIAGE_REASON_KEY[reason]));
+  const reasons = result.reasons.map((reason) =>
+    t(TRIAGE_REASON_KEY[reason], { rarity: relic.rarity })
+  );
   // The last reason decides the result (a protection or the score band).
   const decidingReason = reasons.at(-1);
   const matchCount = evaluation.matchingBuildIds.length;
@@ -129,7 +131,9 @@ export function TriageRelicCard({
                   >
                     {setName}
                   </span>
-                  <GradeBadge grade={evaluation.grade} />
+                  {result.decision !== "protected" && (
+                    <GradeBadge grade={evaluation.grade} />
+                  )}
                 </span>
                 <span
                   className="block truncate text-xs text-muted-foreground"
@@ -150,7 +154,15 @@ export function TriageRelicCard({
             {decidingReason && (
               <span className="mt-0.5 flex min-w-0 items-start gap-1 text-xs text-[hsl(var(--quality-gold))]">
                 <Info className="mt-px h-3 w-3 shrink-0" aria-hidden="true" />
-                <span className="truncate">{decidingReason}</span>
+                <span
+                  className={cn(
+                    result.decision === "protected"
+                      ? "min-w-0 whitespace-normal break-words"
+                      : "truncate"
+                  )}
+                >
+                  {decidingReason}
+                </span>
               </span>
             )}
           </span>
@@ -174,12 +186,31 @@ export function TriageRelicCard({
             />
           </div>
           <div className="min-w-0 flex-1 space-y-2 text-xs">
-            <p className="flex items-center gap-2">
-              <span className="text-muted-foreground">{t("triage.score")}</span>
-              <span className="font-mono text-sm tabular-nums">
-                {evaluation.score.toFixed(1)}
-              </span>
-            </p>
+            {result.decision !== "protected" && (
+              <p className="flex items-center gap-2">
+                <span className="text-muted-foreground">
+                  {t("triage.score")}
+                </span>
+                <span className="font-mono text-sm tabular-nums">
+                  {evaluation.score.toFixed(1)}
+                </span>
+              </p>
+            )}
+            {evaluation.embryo?.probability != null && (
+              <p className="text-muted-foreground">
+                {t("triage.embryoProbability", {
+                  value: (evaluation.embryo.probability * 100).toLocaleString(
+                    locale,
+                    { maximumSignificantDigits: 3 }
+                  ),
+                })}
+              </p>
+            )}
+            {evaluation.reserve && (
+              <p className="text-muted-foreground">
+                {t("triage.reserveTarget", evaluation.reserve)}
+              </p>
+            )}
             <ul className="space-y-0.5 text-[hsl(var(--quality-gold))]">
               {reasons.map((reason) => (
                 <li key={reason} className="flex items-start gap-1">
@@ -188,36 +219,38 @@ export function TriageRelicCard({
                 </li>
               ))}
             </ul>
-            <div className="space-y-1 border-t border-border pt-1.5">
-              <p className="text-muted-foreground">
-                {t(
-                  matchCount === 1
-                    ? "triage.matchingBuildsOne"
-                    : "triage.matchingBuilds",
-                  { count: matchCount }
-                )}
-              </p>
-              {matchingBuilds.map((build) => (
-                <p
-                  key={build.id}
-                  className="flex min-w-0 items-center gap-1.5"
-                  title={build.name}
-                >
-                  {build.character && (
-                    <AssetImage
-                      kind="character"
-                      variant="round"
-                      id={build.character.id}
-                      sourcePath={build.character.icon_path}
-                      alt=""
-                      aria-hidden="true"
-                      className="h-5 w-5 shrink-0 rounded-full bg-muted object-cover object-top"
-                    />
+            {result.decision !== "protected" && (
+              <div className="space-y-1 border-t border-border pt-1.5">
+                <p className="text-muted-foreground">
+                  {t(
+                    matchCount === 1
+                      ? "triage.matchingBuildsOne"
+                      : "triage.matchingBuilds",
+                    { count: matchCount }
                   )}
-                  <span className="truncate">{build.characterName}</span>
                 </p>
-              ))}
-            </div>
+                {matchingBuilds.map((build) => (
+                  <p
+                    key={build.id}
+                    className="flex min-w-0 items-center gap-1.5"
+                    title={build.name}
+                  >
+                    {build.character && (
+                      <AssetImage
+                        kind="character"
+                        variant="round"
+                        id={build.character.id}
+                        sourcePath={build.character.icon_path}
+                        alt=""
+                        aria-hidden="true"
+                        className="h-5 w-5 shrink-0 rounded-full bg-muted object-cover object-top"
+                      />
+                    )}
+                    <span className="truncate">{build.characterName}</span>
+                  </p>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

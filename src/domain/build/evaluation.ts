@@ -5,10 +5,12 @@ import type {
   RelicSlot,
 } from "@/domain/game-account/schemas";
 import { relicCategory } from "@/domain/game-account/schemas";
+import { STAT_IDS } from "@/domain/stats";
 import {
   type BuildRelicFilter,
   deriveBuildFilters,
   evaluateBuildFilter,
+  isBuildRelicEligible,
 } from "./filters";
 import type { BuildConfiguration, ScoreProfile, TriageRules } from "./schemas";
 import {
@@ -17,6 +19,17 @@ import {
   scoreRelic,
 } from "./scoring";
 import { type TriageResult, triageRelic } from "./triage";
+import {
+  allocateRelicReserves,
+  type RelicAllocationCandidate,
+} from "./triageAllocation";
+import { selectAccountTriageBuilds } from "./triageBuildSelection";
+import { createRelicDemand } from "./triageDemand";
+import {
+  evaluateRelicEmbryo,
+  hasFourInitialSubstats,
+  type RelicEmbryoQuality,
+} from "./triageQuality";
 
 export const BUILD_SLOT_ORDER: readonly RelicSlot[] = [
   "head",
@@ -63,6 +76,8 @@ export interface RelicTriageEvaluation {
   grade: RelicScore["grade"];
   matchingBuildIds: readonly string[];
   result: TriageResult;
+  embryo?: RelicEmbryoQuality;
+  reserve?: { demand: number; capacity: number };
 }
 
 export interface AccountTriageSummary {
@@ -72,9 +87,10 @@ export interface AccountTriageSummary {
 }
 
 const TRIAGE_DECISION_ORDER: Record<TriageResult["decision"], number> = {
-  keep: 0,
-  review: 1,
-  "salvage-review": 2,
+  protected: 0,
+  keep: 1,
+  review: 2,
+  "salvage-review": 3,
 };
 
 function round(value: number): number {
@@ -276,7 +292,9 @@ export function evaluateEquippedBuild(
   );
   const equipped = character
     ? account.relics.filter(
-        (relic) => relic.equippedCharacterKey === character.key
+        (relic) =>
+          isBuildRelicEligible(relic) &&
+          relic.equippedCharacterKey === character.key
       )
     : [];
   const selected: Partial<Record<RelicSlot, ScoredRelic>> = {};
@@ -371,63 +389,153 @@ export function evaluateAccountTriage(
   context: RelicScoringContext
 ): RelicTriageEvaluation[] {
   const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
-  const buildInputs = builds.flatMap((build) => {
-    if (build.enabled === false) return [];
+  const selectedBuilds = selectAccountTriageBuilds(account, builds);
+  const demand = createRelicDemand(selectedBuilds, profiles);
+  const buildInputs = selectedBuilds.map((build) => {
     const profile = profileById.get(build.scoreProfileId);
-    return profile
-      ? [{ build, profile, filters: deriveBuildFilters(build, profile) }]
-      : [];
+    if (!profile)
+      throw new Error(`Missing Score Profile ${build.scoreProfileId}`);
+    return { build, profile, filters: deriveBuildFilters(build, profile) };
   });
-  return account.relics
-    .map((relic) => {
-      let upgradePotential = false;
-      const matches = buildInputs.flatMap(({ build, profile, filters }) => {
-        const filter = filters.find(
-          (candidate) => candidate.slot === relic.slot
-        );
-        if (!filter) return [];
-        const score = scoreRelic(relic, profile, context, build);
-        // Triage thresholds belong to the user's triage rules. The build's
-        // grade-C filter must not hide lower-scoring matching pieces here.
-        const match = evaluateBuildFilter(relic, filter);
-        if (
-          match.structuralMatch &&
-          canDevelopForFilter(relic, filter, context)
-        ) {
-          upgradePotential = true;
-        }
-        if (!match.matches) return [];
-        return [
-          {
-            buildId: build.id,
-            score,
-          },
-        ];
-      });
-      const best = matches.sort(
-        (left, right) => right.score.total - left.score.total
-      )[0];
-      const result = triageRelic(
-        {
-          score: best?.score.total ?? 0,
-          locked: relic.locked,
-          equipped: Boolean(relic.equippedCharacterKey),
-          configuredBuildCount: buildInputs.filter(
-            ({ build }) => build.category === relicCategory(relic.slot)
-          ).length,
-          matchingBuildCount: matches.length,
-          upgradePotential,
-        },
-        rules
-      );
-      return {
-        relic,
-        score: best?.score.total ?? 0,
-        grade: best?.score.grade ?? null,
-        matchingBuildIds: matches.map(({ buildId }) => buildId),
-        result,
+  const rows: {
+    evaluation: RelicTriageEvaluation;
+    allocation: RelicAllocationCandidate;
+  }[] = account.relics.map((relic) => {
+    if (relic.rarity < 5) {
+      const result: TriageResult = {
+        decision: "protected",
+        reasons: ["unsupported-rarity"],
       };
-    })
+      return {
+        evaluation: {
+          relic,
+          score: 0,
+          grade: null,
+          matchingBuildIds: [],
+          result,
+        },
+        allocation: {
+          relic,
+          result,
+          edges: [],
+          hardKeep: false,
+          doubleCrit: false,
+          categoryConfigured: false,
+          fallbackScore: 0,
+          fallbackQuality: null,
+        },
+      };
+    }
+    const category = relicCategory(relic.slot);
+    const categoryBuilds = buildInputs.filter(
+      ({ build }) => build.category === category
+    );
+    const scored = categoryBuilds.map(({ build, profile, filters }) => ({
+      build,
+      profile,
+      filters,
+      score: scoreRelic(relic, profile, context, build),
+      quality: evaluateRelicEmbryo(relic, profile, context),
+    }));
+    const scoredByBuild = new Map(
+      scored.map((entry) => [entry.build.id, entry])
+    );
+    const matchedRules = demand.rules.filter(
+      (rule) =>
+        rule.setId === relic.setId &&
+        rule.slot === relic.slot &&
+        rule.mainStatId === relic.mainStat.statId
+    );
+    let upgradePotential = false;
+    for (const rule of matchedRules) {
+      const input = scoredByBuild.get(rule.build.id)!;
+      const filter = input.filters.find(
+        (candidate) => candidate.slot === relic.slot
+      );
+      if (filter && canDevelopForFilter(relic, filter, context))
+        upgradePotential = true;
+    }
+    const matches = [...new Set(matchedRules.map((rule) => rule.build.id))].map(
+      (id) => scoredByBuild.get(id)!
+    );
+    const best = [...matches].sort(
+      (left, right) =>
+        right.score.total - left.score.total ||
+        left.build.id.localeCompare(right.build.id)
+    )[0];
+    let result = triageRelic(
+      {
+        score: best?.score.total ?? 0,
+        locked: relic.locked,
+        equipped: Boolean(relic.equippedCharacterKey),
+        configuredBuildCount: categoryBuilds.length,
+        matchingBuildCount: matches.length,
+        upgradePotential,
+      },
+      rules
+    );
+    if (
+      result.decision === "salvage-review" &&
+      matches.some((entry) => entry.quality.tier === "unknown")
+    )
+      result = { decision: "review", reasons: ["probability-unavailable"] };
+    const fallback = [...scored].sort(
+      (left, right) =>
+        right.score.total - left.score.total ||
+        left.build.id.localeCompare(right.build.id)
+    )[0];
+    const fourInitial = hasFourInitialSubstats(relic, context);
+    const doubleCrit =
+      fourInitial &&
+      relic.substats.some((stat) => stat.statId === STAT_IDS.critRate) &&
+      relic.substats.some((stat) => stat.statId === STAT_IDS.critDmg);
+    const evaluation: RelicTriageEvaluation = {
+      relic,
+      score: best?.score.total ?? 0,
+      grade: best?.score.grade ?? null,
+      matchingBuildIds: matches.map(({ build }) => build.id),
+      result,
+      ...(best ? { embryo: best.quality } : {}),
+    };
+    return {
+      evaluation,
+      allocation: {
+        relic,
+        result,
+        edges: matchedRules.map((rule) => {
+          const input = scoredByBuild.get(rule.build.id)!;
+          return {
+            demandKey: rule.key,
+            quality: input.quality,
+            score: input.score.total,
+            scoreKeep: input.score.total >= rules.keepScoreAtLeast,
+          };
+        }),
+        hardKeep:
+          (rules.protectLocked && relic.locked === true) ||
+          (rules.protectEquipped && Boolean(relic.equippedCharacterKey)),
+        doubleCrit,
+        categoryConfigured: categoryBuilds.length > 0,
+        fallbackScore: fallback?.score.total ?? 0,
+        fallbackQuality: fallback?.quality ?? null,
+      },
+    };
+  });
+  allocateRelicReserves(
+    rows.map((row) => row.allocation),
+    demand.demands
+  );
+  return rows
+    .map(({ evaluation, allocation }) => ({
+      ...evaluation,
+      result: allocation.result,
+      ...(allocation.assignedQuality
+        ? { embryo: allocation.assignedQuality }
+        : {}),
+      ...(allocation.assignedDemand
+        ? { reserve: allocation.assignedDemand }
+        : {}),
+    }))
     .sort(
       (left, right) =>
         TRIAGE_DECISION_ORDER[left.result.decision] -
@@ -442,7 +550,7 @@ export function summarizeAccountTriage(
 ): AccountTriageSummary {
   const summary: AccountTriageSummary = {
     total: evaluations.length,
-    decisions: { keep: 0, review: 0, "salvage-review": 0 },
+    decisions: { keep: 0, review: 0, "salvage-review": 0, protected: 0 },
     categories: { cavern: 0, planar: 0 },
   };
   for (const evaluation of evaluations) {

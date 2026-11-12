@@ -5,7 +5,11 @@ import type {
 } from "@/domain/game-account/schemas";
 import { buildMainStats } from "./configuration";
 import { BUILD_SLOT_ORDER, buildSlots } from "./evaluation";
-import { deriveBuildFilters, evaluateBuildFilter } from "./filters";
+import {
+  deriveBuildFilters,
+  evaluateBuildFilter,
+  isBuildRelicEligible,
+} from "./filters";
 import type { BuildConfiguration, ScoreProfile } from "./schemas";
 import {
   type RelicScore,
@@ -55,24 +59,39 @@ export function estimateRelicPotential(
     0,
     Math.floor(piece.max_level / 3) - Math.floor(relic.level / 3)
   );
+  const present = new Set(relic.substats.map((stat) => stat.statId));
+  const eligible = context.subAffixes.filter(
+    (affix) =>
+      affix.group_id === piece.sub_affix_group &&
+      affix.property_id !== relic.mainStat.statId
+  );
+  const missingWeights = eligible
+    .filter((affix) => !present.has(affix.property_id))
+    .map((affix) => profile.statWeights[affix.property_id] ?? 0)
+    .sort((left, right) => right - left);
+  const lineUnlocks = Math.min(
+    remaining,
+    Math.max(0, 4 - present.size),
+    missingWeights.length
+  );
+  const revealedWeights = missingWeights.slice(0, lineUnlocks);
   const highestWeight = Math.max(
     0,
-    ...context.subAffixes
-      .filter(
-        (affix) =>
-          affix.group_id === piece.sub_affix_group &&
-          affix.property_id !== relic.mainStat.statId &&
-          (relic.substats.length < 4 ||
-            relic.substats.some((stat) => stat.statId === affix.property_id))
-      )
+    ...revealedWeights,
+    ...eligible
+      .filter((affix) => present.has(affix.property_id))
       .map((affix) => profile.statWeights[affix.property_id] ?? 0)
   );
+  // New lines contribute one base roll each; they cannot enhance an existing
+  // line at the same event. Only later events can all improve the best stat.
+  const gainedWeight =
+    revealedWeights.reduce((sum, weight) => sum + weight, 0) +
+    (remaining - lineUnlocks) * highestWeight;
   const substatScore =
     score.maximumWeightedRolls > 0
       ? Math.min(
           100,
-          ((score.weightedRolls + remaining * highestWeight) /
-            score.maximumWeightedRolls) *
+          ((score.weightedRolls + gainedWeight) / score.maximumWeightedRolls) *
             100
         )
       : 0;
@@ -141,6 +160,7 @@ export function evaluateBuildCompletion(
         const pieces = account.relics
           .filter(
             (relic) =>
+              isBuildRelicEligible(relic) &&
               relic.slot === slot &&
               relic.setId === setId &&
               relic.discarded !== true

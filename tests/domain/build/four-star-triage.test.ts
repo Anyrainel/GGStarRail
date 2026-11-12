@@ -15,7 +15,7 @@ import { DEFAULT_WORKSPACE } from "@/stores/schemas";
 import { makeAccountSnapshot, makeRelic } from "../../fixtures";
 
 describe("four-star Relic triage", () => {
-  it("uses four-star progression and includes the results in counts and manager actions", async () => {
+  it("keeps four-star progression available to scoring while protecting triage and manager actions", async () => {
     const references = await loadBuildReferences();
     const context = createRelicScoringContext(references);
     const piece = [...references.relicPieces.byId.values()].find(
@@ -56,11 +56,13 @@ describe("four-star Relic triage", () => {
         ).uiRounded,
       },
       substats: [],
+      locked: true,
     });
     const developing = {
       ...mature,
       key: "four-star:developing",
       level: 0,
+      locked: false,
       mainStat: {
         statId: "HPDelta",
         value: generatedRelicMainStatDisplayValues(
@@ -80,7 +82,11 @@ describe("four-star Relic triage", () => {
       account,
       [build],
       [profile],
-      DEFAULT_WORKSPACE.triageRules,
+      {
+        ...DEFAULT_WORKSPACE.triageRules,
+        protectLocked: false,
+        protectEquipped: false,
+      },
       context
     );
 
@@ -89,20 +95,20 @@ describe("four-star Relic triage", () => {
     expect(
       evaluations.find(({ relic }) => relic.key === mature.key)
     ).toMatchObject({
-      score: 100,
-      grade: "S",
-      matchingBuildIds: [build.id],
-      result: { decision: "keep", reasons: ["build-match", "keep-score"] },
+      score: 0,
+      grade: null,
+      matchingBuildIds: [],
+      result: { decision: "protected", reasons: ["unsupported-rarity"] },
     });
     expect(
       evaluations.find(({ relic }) => relic.key === developing.key)
     ).toMatchObject({
-      matchingBuildIds: [build.id],
-      result: { decision: "review", reasons: ["upgrade-potential"] },
+      matchingBuildIds: [],
+      result: { decision: "protected", reasons: ["unsupported-rarity"] },
     });
     expect(summarizeAccountTriage(evaluations)).toMatchObject({
       total: 2,
-      decisions: { keep: 1, review: 1, "salvage-review": 0 },
+      decisions: { keep: 0, review: 0, "salvage-review": 0, protected: 2 },
     });
 
     const preview = await createManagerInstructionPreview(
@@ -110,13 +116,20 @@ describe("four-star Relic triage", () => {
       evaluations,
       "four-star-regression"
     );
-    expect(preview.envelope.instructions).toEqual([
-      expect.objectContaining({
-        matcher: expect.objectContaining({ rarity: 4, level: 12 }),
-        desired: { lock: true },
-      }),
-    ]);
-    expect(preview.actionability.actionableCount).toBe(1);
-    expect(account.relics.every(({ locked }) => locked === false)).toBe(true);
+    expect(preview.envelope.instructions).toEqual([]);
+    expect(preview.actionability.actionableCount).toBe(0);
+
+    // Manager safety also holds if a caller supplies a stale keep decision.
+    const staleKeeps = evaluations.map((evaluation) => ({
+      ...evaluation,
+      result: { decision: "keep" as const, reasons: [] },
+    }));
+    const stalePreview = await createManagerInstructionPreview(
+      account,
+      staleKeeps,
+      "four-star-stale-result"
+    );
+    expect(stalePreview.envelope.instructions).toEqual([]);
+    expect(account.relics.map(({ locked }) => locked)).toEqual([true, false]);
   });
 });

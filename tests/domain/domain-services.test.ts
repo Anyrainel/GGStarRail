@@ -86,13 +86,21 @@ describe("HSR build services", () => {
   };
 
   function triage(relic: ReturnType<typeof makeRelic>, builds = [build]) {
+    // Fulfill the universal set/slot reserve with already protected pieces so
+    // these tests continue to isolate the target's threshold/potential result.
+    const reserves = Array.from({ length: 3 }, (_, index) => ({
+      ...relic,
+      key: `threshold-reserve:${index}`,
+      locked: true,
+      equippedCharacterKey: undefined,
+    }));
     return evaluateAccountTriage(
-      { ...makeAccountSnapshot(), relics: [relic] },
+      { ...makeAccountSnapshot(), relics: [relic, ...reserves] },
       builds,
       [profile],
       { ...rules, reviewScoreAtLeast: 5 },
       scoringContext
-    )[0]!;
+    ).find((evaluation) => evaluation.relic.key === relic.key)!;
   }
 
   it("uses triage thresholds below the build filter's grade-C floor", () => {
@@ -112,7 +120,7 @@ describe("HSR build services", () => {
   });
 
   it.each([4, 5])(
-    "reviews an unenhanced %i-star piece with an unrevealed useful substat",
+    "handles an unenhanced %i-star piece with an unrevealed useful substat",
     (rarity) => {
       const result = triage(
         makeRelic({
@@ -127,8 +135,8 @@ describe("HSR build services", () => {
         })
       );
       expect(result.result).toEqual({
-        decision: "review",
-        reasons: ["upgrade-potential"],
+        decision: rarity === 4 ? "protected" : "review",
+        reasons: rarity === 4 ? ["unsupported-rarity"] : ["upgrade-potential"],
       });
     }
   );
@@ -144,7 +152,13 @@ describe("HSR build services", () => {
         { statId: "other", value: 1 },
       ],
     });
-    expect(triage(relic).result.decision).toBe("salvage-review");
+    const evaluation = triage(relic);
+    expect(evaluation.result.decision).toBe("review");
+    expect(evaluation.result.reasons).not.toContain("upgrade-potential");
+    expect(evaluation.embryo).toMatchObject({
+      tier: "unknown",
+      probability: null,
+    });
     expect(triage({ ...relic, locked: true }).result.decision).toBe("keep");
   });
 

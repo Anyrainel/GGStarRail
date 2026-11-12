@@ -8,6 +8,7 @@ export const TRIAGE_DECISIONS: readonly TriageDecision[] = [
   "keep",
   "review",
   "salvage-review",
+  "protected",
 ];
 
 export interface TriageDecisionPresentation {
@@ -21,6 +22,12 @@ export interface TriageDecisionPresentation {
 export const TRIAGE_DECISION: Readonly<
   Record<TriageDecision, TriageDecisionPresentation>
 > = {
+  protected: {
+    labelKey: "triage.protected",
+    helpKey: "triage.help.protected",
+    icon: ShieldCheck,
+    badgeClass: "border-primary/40 bg-primary/15 text-primary",
+  },
   keep: {
     labelKey: "triage.keep",
     helpKey: "triage.help.keep",
@@ -53,6 +60,14 @@ export const TRIAGE_REASON_KEY: Readonly<Record<TriageReason, MessageKey>> = {
   "review-score": "triage.reason.reviewScore",
   "low-score": "triage.reason.lowScore",
   "upgrade-potential": "triage.reason.upgradePotential",
+  "unsupported-rarity": "triage.reason.unsupportedRarity",
+  "double-crit": "triage.reason.doubleCrit",
+  "embryo-prime": "triage.reason.embryoPrime",
+  "embryo-solid": "triage.reason.embryoSolid",
+  "embryo-filler": "triage.reason.embryoFiller",
+  "reserve-full": "triage.reason.reserveFull",
+  "set-reserve": "triage.reason.setReserve",
+  "probability-unavailable": "triage.reason.probabilityUnavailable",
 };
 
 /** Grade filter buckets; a Relic with no matching build has no grade. */

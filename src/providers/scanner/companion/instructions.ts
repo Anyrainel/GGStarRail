@@ -158,6 +158,7 @@ function desiredStates(
   evaluation: RelicTriageEvaluation
 ): { lock?: boolean; discard?: boolean }[] {
   const { relic, result } = evaluation;
+  if (relic.rarity < 5) return [];
   if (result.decision === "keep") {
     return [
       ...(relic.locked !== true ? [{ lock: true }] : []),

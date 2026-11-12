@@ -6,6 +6,7 @@ import {
 } from "@/domain/game-account/schemas";
 import { buildMainStats } from "./configuration";
 import { BUILD_SLOT_ORDER, type ScoredRelic } from "./evaluation";
+import { isBuildRelicEligible } from "./filters";
 import type { BuildConfiguration, ScoreProfile } from "./schemas";
 import { type RelicScoringContext, scoreRelic } from "./scoring";
 
@@ -110,6 +111,7 @@ export function recommendCharacterEquipment(
     );
     for (const relic of account.relics.filter(
       (entry) =>
+        isBuildRelicEligible(entry) &&
         entry.equippedCharacterKey === characterKey &&
         slots.includes(entry.slot)
     ))
@@ -131,6 +133,7 @@ export function recommendCharacterEquipment(
     const candidates = account.relics
       .filter(
         (relic) =>
+          isBuildRelicEligible(relic) &&
           relic.discarded !== true &&
           (!relic.equippedCharacterKey ||
             relic.equippedCharacterKey === characterKey) &&
@@ -217,6 +220,7 @@ export function equipRecommendedRelics(
     new Set(relics.map((relic) => relic.slot)).size !== 6 ||
     relics.some(
       (relic) =>
+        !isBuildRelicEligible(relic) ||
         relic.discarded === true ||
         (relic.equippedCharacterKey &&
           relic.equippedCharacterKey !== characterKey)

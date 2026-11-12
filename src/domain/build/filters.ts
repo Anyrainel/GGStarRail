@@ -48,6 +48,11 @@ export interface BuildFilterMatch {
   )[];
 }
 
+/** Account imports retain lower rarities, but build targets use five-star gear. */
+export function isBuildRelicEligible(relic: Pick<Relic, "rarity">): boolean {
+  return relic.rarity === 5;
+}
+
 const SLOT_ORDER: readonly RelicSlot[] = [
   "head",
   "hands",
@@ -144,6 +149,7 @@ export function evaluateBuildFilter(
   const passesScore = score === undefined || score >= filter.minimumScore;
   if (score !== undefined && passesScore) reasons.push("minimum-score");
   const structuralMatch =
+    isBuildRelicEligible(relic) &&
     reasons.includes("slot") &&
     reasons.includes("set") &&
     reasons.includes("main-stat");

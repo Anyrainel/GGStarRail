@@ -136,8 +136,10 @@ export function TriageView() {
     const slot: Partial<Record<RelicSlotId, number>> = {};
     const set = new Map<string, number>();
     for (const evaluation of evaluations) {
-      const key = triageGradeKey(evaluation);
-      grade.set(key, (grade.get(key) ?? 0) + 1);
+      if (evaluation.result.decision !== "protected") {
+        const key = triageGradeKey(evaluation);
+        grade.set(key, (grade.get(key) ?? 0) + 1);
+      }
       slot[evaluation.relic.slot] = (slot[evaluation.relic.slot] ?? 0) + 1;
       set.set(
         evaluation.relic.setId,
@@ -180,7 +182,8 @@ export function TriageView() {
     () =>
       evaluations.filter(
         (evaluation) =>
-          grades.has(triageGradeKey(evaluation)) &&
+          (evaluation.result.decision === "protected" ||
+            grades.has(triageGradeKey(evaluation))) &&
           (slots.size === 0 || slots.has(evaluation.relic.slot)) &&
           (sets.size === 0 || sets.has(evaluation.relic.setId))
       ),
@@ -191,6 +194,7 @@ export function TriageView() {
       keep: 0,
       review: 0,
       "salvage-review": 0,
+      protected: 0,
     };
     for (const evaluation of filtered) result[evaluation.result.decision] += 1;
     return result;

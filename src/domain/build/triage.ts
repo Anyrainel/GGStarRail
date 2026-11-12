@@ -1,6 +1,6 @@
 import type { TriageRules } from "./schemas";
 
-export type TriageDecision = "keep" | "review" | "salvage-review";
+export type TriageDecision = "keep" | "review" | "salvage-review" | "protected";
 
 export interface TriageContext {
   score: number;
@@ -21,7 +21,15 @@ export type TriageReason =
   | "keep-score"
   | "review-score"
   | "low-score"
-  | "upgrade-potential";
+  | "upgrade-potential"
+  | "unsupported-rarity"
+  | "double-crit"
+  | "embryo-prime"
+  | "embryo-solid"
+  | "embryo-filler"
+  | "reserve-full"
+  | "set-reserve"
+  | "probability-unavailable";
 
 export interface TriageResult {
   decision: TriageDecision;

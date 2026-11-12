@@ -67,6 +67,23 @@ export const messagesEn = {
   "scoreUp.potentialRule":
     "Optimistic ceiling: every remaining enhancement hits the best eligible stat. This is not an expected score.",
   "triage.reason.upgradePotential": "Enhancement potential",
+  "triage.protected": "Protected",
+  "triage.help.protected":
+    "Relics below 5 stars are shown here without changing their lock or discard marks.",
+  "triage.reason.unsupportedRarity":
+    "{rarity}-star Relics are excluded from lock and discard decisions",
+  "triage.reason.doubleCrit":
+    "Four starting substats with CRIT Rate and CRIT DMG",
+  "triage.reason.embryoPrime": "Rare substat combination",
+  "triage.reason.embryoSolid": "Worth keeping for a build",
+  "triage.reason.embryoFiller": "Fills a build shortage",
+  "triage.reason.reserveFull": "Build reserves are full",
+  "triage.reason.setReserve": "Set and slot reserve",
+  "triage.reason.probabilityUnavailable":
+    "Rarity estimate unavailable; review manually",
+  "triage.embryoProbability": "Estimated combination rarity: {value}%",
+  "triage.reserveTarget":
+    "Ordinary reserve target: {capacity} (demand {demand})",
   "preset.updateFailed":
     "Couldn't update subscribed presets. Your saved configuration is preserved.",
   "preset.retry": "Retry",
@@ -912,7 +929,7 @@ export const messagesEn = {
   "triage.reason.reviewScore": "Meets review score",
   "triage.reason.lowScore": "Below review score",
   "triage.needsBoth": "Account data and builds required.",
-  "triage.analyzed": "{count} Relics analyzed:",
+  "triage.analyzed": "{count} Relics in inventory:",
   "triage.gradeFilter": "Grade",
   "triage.ungraded": "Ungraded",
   "triage.sort.label": "Sort",
@@ -927,13 +944,13 @@ export const messagesEn = {
   "triage.score": "Score",
   "triage.matchingBuildsOne": "Matches {count} build",
   "triage.help.keep":
-    "Matches a build at or above the keep score, or is protected as equipped or locked.",
+    "Kept for a build, a rare substat combination, set reserves, or equipment protection.",
   "triage.help.review":
     "Matches a build between the review and keep scores, has an unknown lock state, or has no build configured for its type.",
   "triage.help.salvageReview":
-    "Matches no build or scores below the review score. Nothing is salvaged automatically.",
+    "Outside current build needs or surplus reserves. Nothing is salvaged automatically.",
   "triage.help.order":
-    "Protection rules apply before scores, and scores count only against builds the Relic matches.",
+    "Protection comes first. Actual scores, combination rarity and available build reserves decide what to keep.",
   "resource.needsAccount": "Account import required.",
   "resource.needsBuild": "No builds configured.",
   "resource.action.levelUp": "Level Relics",

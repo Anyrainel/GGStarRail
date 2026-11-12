@@ -43,7 +43,10 @@ and error recovery are localized in English and Simplified Chinese.
   nothing about damage rotations or Character value.
 - Per-slot filters and recommended loadouts are derived from a build and its
   scoring profile, including legal aggregate two-plus-two allocation.
-- Triage emits only `keep`, `review`, or `salvage-review`. Locked, equipped,
+- Triage emits `keep`, `review`, `salvage-review`, or `protected`. Its
+  combination-quality and account-reserve policy is documented in
+  [Relic triage](relic-triage.md). Relics below five stars are protected without
+  lock/discard changes. Locked, equipped,
   and unknown-state pieces are protected or held for review. The optional
   GGScanner manager file contains review instructions, not an in-game
   mutation claim.

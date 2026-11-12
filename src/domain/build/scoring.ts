@@ -135,8 +135,6 @@ function maximumWeightedRolls(
   profile: ScoreProfile,
   context: RelicScoringContext
 ): number {
-  const initialLines = Math.max(0, Math.min(4, relic.rarity - 1));
-  const upgradeRolls = Math.floor(piece.max_level / 3);
   const eligibleWeights = context.subAffixes
     .filter(
       (affix) =>
@@ -144,14 +142,27 @@ function maximumWeightedRolls(
         affix.property_id !== relic.mainStat.statId
     )
     .map((affix) => profile.statWeights[affix.property_id] ?? 0)
-    .sort((left, right) => right - left)
-    .slice(0, initialLines);
+    .sort((left, right) => right - left);
   if (eligibleWeights.length === 0) return 0;
-  return eligibleWeights.reduce(
-    (total, weight, index) =>
-      total + weight * (index === 0 ? 1 + upgradeRolls : 1),
-    0
+  const initialLines = Math.max(
+    0,
+    Math.min(4, relic.rarity - 1, eligibleWeights.length)
   );
+  const upgradeEvents = Math.floor(piece.max_level / 3);
+  const finalLines = Math.min(
+    4,
+    initialLines + upgradeEvents,
+    eligibleWeights.length
+  );
+  // Before four distinct substats exist, an enhancement event adds a new line
+  // instead of raising an existing one. Only the remaining events can all
+  // land on the highest-weight stat. Every final line contributes its base roll.
+  const lineUnlocks = finalLines - initialLines;
+  const statUpgrades = upgradeEvents - lineUnlocks;
+  const baseRolls = eligibleWeights
+    .slice(0, finalLines)
+    .reduce((total, weight) => total + weight, 0);
+  return baseRolls + eligibleWeights[0] * statUpgrades;
 }
 
 function normalizedSubstatRolls(

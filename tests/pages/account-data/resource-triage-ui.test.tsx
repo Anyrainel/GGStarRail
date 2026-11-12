@@ -114,6 +114,9 @@ function metricValue(scope: HTMLElement, label: string): number {
 /** Counts result cards across every decision tab; expanded cards nest a stat article. */
 async function countCardsAcrossTabs(user: ReturnType<typeof userEvent.setup>) {
   let total = 0;
+  const selectedTab = screen
+    .getAllByRole("tab")
+    .find((tab) => tab.getAttribute("aria-selected") === "true");
   for (const tab of screen.getAllByRole("tab")) {
     await user.click(tab);
     await waitFor(() => expect(tab).toHaveAttribute("aria-selected", "true"));
@@ -121,6 +124,7 @@ async function countCardsAcrossTabs(user: ReturnType<typeof userEvent.setup>) {
       .queryAllByRole("article")
       .filter((article) => !article.parentElement?.closest("article")).length;
   }
+  if (selectedTab) await user.click(selectedTab);
   return total;
 }
 
@@ -276,12 +280,13 @@ describe("Resource and Relic Triage views", () => {
       screen.getByRole("heading", { level: 1, name: "Relic Triage" })
     ).toBeVisible();
     expect(
-      screen.getByText(`${account.relics.length} Relics analyzed:`)
+      screen.getByText(`${account.relics.length} Relics in inventory:`)
     ).toBeInTheDocument();
     expect(tabs.map((tab) => tab.textContent?.replace(/\s*\d+$/, ""))).toEqual([
       "Keep",
       "Review",
       "Salvage review",
+      "Protected",
     ]);
     const firstCards = screen.getAllByRole("article");
     expect(
@@ -357,7 +362,7 @@ describe("Resource and Relic Triage views", () => {
     expect(screen.queryByText(/Showing the first/)).not.toBeInTheDocument();
   }, 30_000);
 
-  it("renders supported four-star Relics in the decision tabs and total count", async () => {
+  it("renders four-star Relics in the protected tab and total count independently of quality filters", async () => {
     const [baseAccount, references] = await Promise.all([
       createDemoAccount(new Date("2026-09-02T00:00:00.000Z")),
       loadBuildReferences(),
@@ -415,16 +420,29 @@ describe("Resource and Relic Triage views", () => {
     const user = userEvent.setup();
     renderView(<TriageView />);
 
-    await user.click(await screen.findByRole("tab", { name: /^Keep/ }));
+    await user.click(await screen.findByRole("tab", { name: /^Protected/ }));
     const fourStar = screen
       .getAllByRole("article")
       .find((card) => card.querySelector('[data-item-rarity="4"]'));
-    expect(fourStar).toHaveAttribute("data-triage-decision", "keep");
-    expect(within(fourStar!).getByText("Meets keep score")).toBeVisible();
+    expect(fourStar).toHaveAttribute("data-triage-decision", "protected");
     expect(
-      screen.getByText(`${account.relics.length} Relics analyzed:`)
+      within(fourStar!).getByText(
+        "4-star Relics are excluded from lock and discard decisions"
+      )
+    ).toBeVisible();
+    expect(
+      screen.getByText(`${account.relics.length} Relics in inventory:`)
     ).toBeInTheDocument();
     expect(await countCardsAcrossTabs(user)).toBe(account.relics.length);
+    await user.click(screen.getByRole("button", { name: /Ungraded/ }));
+    expect(screen.getByRole("tab", { name: /^Protected/ })).toHaveTextContent(
+      "1"
+    );
+    expect(
+      screen.getByText(
+        "4-star Relics are excluded from lock and discard decisions"
+      )
+    ).toBeVisible();
   });
 
   it("updates triage thresholds from the rules popover and switches decision tabs", async () => {
@@ -461,7 +479,7 @@ describe("Resource and Relic Triage views", () => {
     ).toBe(true);
   });
 
-  it("previews per-reason manager actionability without applying an unconnected task", async () => {
+  it("previews overlapping manager blockers, including duplicate matchers, without applying an unconnected task", async () => {
     await prepareBuildWorkspace();
     const user = userEvent.setup();
     renderView(<TriageView />);
@@ -477,7 +495,9 @@ describe("Resource and Relic Triage views", () => {
     expect(metricValue(dialog, "Actionable")).toBe(0);
     expect(metricValue(dialog, "Unknown prior state")).toBe(instructionCount);
     expect(metricValue(dialog, "Equipped pieces")).toBeGreaterThan(0);
-    expect(metricValue(dialog, "Ambiguous matchers")).toBe(0);
+    // Some demo spares duplicate equipped records. Retaining them must expose
+    // the matcher ambiguity alongside the missing scanner-state evidence.
+    expect(metricValue(dialog, "Ambiguous matchers")).toBeGreaterThan(0);
     expect(
       within(dialog).getByRole("button", { name: "Apply to game" })
     ).toBeDisabled();
@@ -498,14 +518,41 @@ describe("Resource and Relic Triage views", () => {
       (relic) => !relic.equippedCharacterKey && relic.discarded !== true
     );
     if (!candidate) throw new Error("Unequipped demo Relic missing");
+    const reserveSubstats = [
+      { statId: "CriticalChanceBase", value: 3.24 },
+      { statId: "CriticalDamageBase", value: 6.48 },
+      { statId: "HPAddedRatio", value: 4.32 },
+      { statId: "DefenceAddedRatio", value: 5.4 },
+    ];
     act(() => {
       state.replaceAccount({
         ...account,
-        relics: account.relics.map((relic) =>
-          relic.key === candidate.key
-            ? { ...relic, setId: "manager-locked-guard", locked: true }
-            : relic
-        ),
+        relics: [
+          ...account.relics.map((relic) =>
+            relic.key === candidate.key
+              ? {
+                  ...relic,
+                  setId: "manager-locked-guard",
+                  locked: true,
+                  substats: [
+                    { statId: "HPAddedRatio", value: 4.32 },
+                    { statId: "DefenceAddedRatio", value: 5.4 },
+                    { statId: "StatusProbabilityBase", value: 4.32 },
+                    { statId: "StatusResistanceBase", value: 4.32 },
+                  ],
+                }
+              : relic
+          ),
+          // Fill the new three-piece reserve with known double-crit keeps.
+          // The remaining locked target is genuinely a discard candidate.
+          ...Array.from({ length: 3 }, (_, index) => ({
+            ...candidate,
+            key: `locked-discard-reserve:${index}`,
+            setId: "manager-locked-guard",
+            locked: true,
+            substats: reserveSubstats,
+          })),
+        ],
         source: { ...account.source, provider: "scanner-export" },
       });
       state.setTriageRules({ ...state.triageRules, protectLocked: false });
