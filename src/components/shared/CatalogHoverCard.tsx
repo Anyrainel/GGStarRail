@@ -10,14 +10,13 @@ import { useBuildReferences } from "@/hooks/useCatalogReferences";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useI18n } from "@/i18n/I18nContext";
 import { formatGameText } from "@/lib/game/text";
-import { formatGameTextVariants } from "@/lib/game/textVariants";
-import { groupLightConeEffects } from "@/services/catalog/lightConeEffects";
 import {
   characterCatalogName,
   formatAccountStatValue,
   localizedName,
   localizedPropertyName,
 } from "@/services/catalog/presentation";
+import { LightConeEffects, RelicSetEffects } from "./CatalogEffects";
 import { getCombatTypeColor } from "./colors";
 import { ItemIcon } from "./ItemIcon";
 import { RarityStars } from "./RarityStars";
@@ -171,24 +170,7 @@ function CatalogHoverContent({
           )}
         </p>
       )}
-      {cone &&
-        [...groupLightConeEffects(cone, locale)].map(([key, group]) => (
-          <section
-            key={key}
-            className="space-y-1 border-t border-border pt-2 text-sm"
-          >
-            <h4 className="font-semibold">
-              {formatGameText(group.name, [], t("terms.trailblazer"))}
-            </h4>
-            <p className="whitespace-pre-line leading-relaxed">
-              {formatGameTextVariants(
-                group.description,
-                group.levels,
-                t("terms.trailblazer")
-              )}
-            </p>
-          </section>
-        ))}
+      {cone && <LightConeEffects cone={cone} />}
       {relic && (
         <dl className="space-y-1 border-t border-border pt-2 text-sm">
           {[relic.mainStat, ...relic.substats].map((stat, index) => (
@@ -214,27 +196,7 @@ function CatalogHoverContent({
           ))}
         </dl>
       )}
-      {set && (
-        <section className="space-y-2 border-t border-border pt-2 text-sm">
-          {piece && (
-            <h4 className="font-semibold">
-              {localizedName(set.name, locale, set.id)}
-            </h4>
-          )}
-          {set.bonuses.map((bonus) => (
-            <p key={bonus.required_pieces} className="leading-relaxed">
-              <span className="mr-1 font-semibold text-primary">
-                {t("archive.setPieces", { value: bonus.required_pieces })}
-              </span>
-              {formatGameText(
-                localizedName(bonus.description, locale, ""),
-                bonus.parameters,
-                t("terms.trailblazer")
-              )}
-            </p>
-          ))}
-        </section>
-      )}
+      {set && <RelicSetEffects set={set} showName={Boolean(piece)} />}
     </article>
   );
 }

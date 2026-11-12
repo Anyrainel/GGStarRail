@@ -1,4 +1,4 @@
-import { HoverCard } from "radix-ui";
+import { Popover } from "radix-ui";
 import {
   type ReactElement,
   type ReactNode,
@@ -8,78 +8,101 @@ import {
 } from "react";
 
 /**
- * A ranking row's detail beside the row on desktop. The trigger keeps its own
- * click behaviour; hovering it or focusing it from the keyboard shows the card.
+ * Hover previews a ranking row; clicking pins its detail until an outside click.
  */
 export function ChoiceHoverCard({
   children,
   content,
-  disabled = false,
 }: {
   children: ReactElement;
   content: ReactNode;
-  /** E.g. while the same detail is open in a dialog. */
-  disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  // Radix types the trigger as a link; with asChild it is the row's element.
-  const triggerRef = useRef<HTMLAnchorElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
+  const pinned = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // The dialog takes over the detail; the card must not come back when it
-  // closes.
-  useEffect(() => {
-    if (disabled) setOpen(false);
-  }, [disabled]);
+  function clearTimer() {
+    if (timer.current !== null) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
+  }
 
-  /**
-   * Radix opens after a delay, by when the pointer or focus may have moved
-   * on (e.g. into a dialog), and only closes on leaving the trigger or card.
-   */
-  function engaged(): boolean {
-    const trigger = triggerRef.current;
-    return Boolean(
-      trigger?.matches(":hover") ||
-        trigger?.matches(":focus-visible") ||
-        contentRef.current?.matches(":hover")
-    );
+  useEffect(
+    () => () => {
+      if (timer.current !== null) clearTimeout(timer.current);
+    },
+    []
+  );
+
+  function preview() {
+    clearTimer();
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      setOpen(true);
+    }, 300);
+  }
+
+  function leave() {
+    clearTimer();
+    if (!pinned.current)
+      timer.current = setTimeout(() => {
+        timer.current = null;
+        setOpen(false);
+      }, 100);
   }
 
   return (
-    <HoverCard.Root
-      open={open && !disabled}
-      onOpenChange={(next) => setOpen(next && !disabled && engaged())}
-      openDelay={300}
-      closeDelay={100}
+    <Popover.Root
+      open={open}
+      onOpenChange={(next) => {
+        clearTimer();
+        pinned.current = false;
+        setOpen(next);
+      }}
     >
-      <HoverCard.Trigger
+      <Popover.Trigger
         asChild
-        ref={triggerRef}
-        onFocus={(event) => {
-          // Keyboard focus only; a click focuses the row and opens the dialog,
-          // so Radix's own open on focus is skipped.
-          if (!event.currentTarget.matches(":focus-visible"))
-            event.preventDefault();
-          else if (!disabled) setOpen(true);
+        onPointerEnter={(event) => {
+          if (event.pointerType !== "touch") preview();
         }}
-        onBlur={() => setOpen(false)}
-        onPointerDown={() => setOpen(false)}
+        onPointerLeave={leave}
+        onFocus={(event) => {
+          if (event.currentTarget.matches(":focus-visible")) {
+            clearTimer();
+            setOpen(true);
+          }
+        }}
+        onClick={(event) => {
+          event.preventDefault();
+          clearTimer();
+          pinned.current = true;
+          setOpen(true);
+        }}
       >
         {children}
-      </HoverCard.Trigger>
-      <HoverCard.Portal>
-        <HoverCard.Content
-          ref={contentRef}
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
           side="right"
           align="start"
           sideOffset={8}
           collisionPadding={12}
-          className="z-50 w-64 rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-md outline-hidden data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
+          className="z-50 max-h-[min(40rem,var(--radix-popover-content-available-height))] w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-md outline-hidden data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
+          onPointerEnter={clearTimer}
+          onPointerLeave={leave}
+          onOpenAutoFocus={(event) => {
+            if (!pinned.current) event.preventDefault();
+          }}
+          onCloseAutoFocus={(event) => {
+            // Hover dismissal must not return focus and reopen the preview.
+            event.preventDefault();
+          }}
           data-choice-hover-card
         >
-          {open && !disabled && content}
-        </HoverCard.Content>
-      </HoverCard.Portal>
-    </HoverCard.Root>
+          {open && content}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

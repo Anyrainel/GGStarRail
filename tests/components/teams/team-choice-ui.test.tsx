@@ -1,6 +1,5 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "@/app/App";
@@ -296,6 +295,12 @@ describe("Team DMG Light Cone & Relic Choice", () => {
     await user.click(within(other).getByRole("button"));
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Total DMG")).toBeInTheDocument();
+    const effects = dialog.querySelector("[data-choice-effects]");
+    expect(effects?.querySelector("h4")).not.toBeNull();
+    expect(effects?.querySelector("p")?.textContent?.length).toBeGreaterThan(0);
+    expect(
+      effects?.compareDocumentPosition(within(dialog).getByText("Total DMG"))
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     const mainStats = dialog.querySelector("[data-choice-main-stats]");
     expect(mainStats).not.toBeNull();
     const slots = [
@@ -391,6 +396,15 @@ describe("Team DMG Light Cone & Relic Choice", () => {
 
     await user.click(within(rows[1] as HTMLElement).getByRole("button"));
     const dialog = await screen.findByRole("dialog");
+    const effects = dialog.querySelector("[data-choice-effects]");
+    expect(effects).toHaveTextContent("Increases Ice DMG by 10%.");
+    expect(effects).toHaveTextContent(
+      "After the wearer uses their Ultimate, their CRIT DMG increases by 25% for 2 turn(s)."
+    );
+    expect(effects).toHaveTextContent("Celestial Differentiator");
+    expect(
+      effects?.compareDocumentPosition(within(dialog).getByText("Total DMG"))
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(
       dialog.querySelector('[data-slot="planarSphere"] dd')
     ).toHaveTextContent("Quantum");
@@ -568,43 +582,67 @@ describe("Team DMG Light Cone & Relic Choice", () => {
 });
 
 describe("Choice row hover card", () => {
-  /** A row whose click opens its detail in a dialog, as on desktop. */
   function Row() {
-    const [dialog, setDialog] = useState(false);
     return (
       <>
-        <ChoiceHoverCard disabled={dialog} content={<p>Row detail</p>}>
-          <button type="button" onClick={() => setDialog(true)}>
-            Row
-          </button>
+        <ChoiceHoverCard content={<p>Row detail</p>}>
+          <button type="button">Row</button>
         </ChoiceHoverCard>
-        {dialog && (
-          <button type="button" onClick={() => setDialog(false)}>
-            Close
-          </button>
-        )}
+        <button type="button">Elsewhere</button>
       </>
     );
   }
-  const pause = (ms: number) =>
-    new Promise((resolve) => setTimeout(resolve, ms));
 
-  it("stays closed after the row's dialog closes", async () => {
+  it("previews on hover and closes after leaving the row and card", async () => {
     const user = userEvent.setup();
     render(<Row />);
     const row = screen.getByRole("button", { name: "Row" });
+    await user.hover(row);
+    expect(await screen.findByText("Row detail")).toBeInTheDocument();
+    await user.unhover(row);
+    await waitFor(() => expect(screen.queryByText("Row detail")).toBeNull());
+  });
 
-    await user.click(row);
-    await user.click(screen.getByRole("button", { name: "Close" }));
-    await pause(500);
-    expect(screen.queryByText("Row detail")).toBeNull();
-
+  it("pins a hovered card on click until clicking elsewhere", async () => {
+    const user = userEvent.setup();
+    render(<Row />);
+    const row = screen.getByRole("button", { name: "Row" });
     await user.hover(row);
     expect(await screen.findByText("Row detail")).toBeInTheDocument();
     await user.click(row);
-    expect(screen.queryByText("Row detail")).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Close" }));
-    await pause(500);
-    expect(screen.queryByText("Row detail")).toBeNull();
+    await user.hover(screen.getByRole("button", { name: "Elsewhere" }));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(screen.getByText("Row detail")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Elsewhere" }));
+    await waitFor(() => expect(screen.queryByText("Row detail")).toBeNull());
+  });
+
+  it("opens immediately on click and dismisses on Escape", async () => {
+    const user = userEvent.setup();
+    render(<Row />);
+    await user.click(screen.getByRole("button", { name: "Row" }));
+    expect(screen.getByText("Row detail")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByText("Row detail")).toBeNull());
+  });
+
+  it("keeps the pinned card's action keyboard accessible", async () => {
+    const user = userEvent.setup();
+    const apply = vi.fn();
+    render(
+      <ChoiceHoverCard
+        content={
+          <button type="button" onClick={apply}>
+            Use candidate
+          </button>
+        }
+      >
+        <button type="button">Row</button>
+      </ChoiceHoverCard>
+    );
+    await user.click(screen.getByRole("button", { name: "Row" }));
+    expect(screen.getByRole("button", { name: "Use candidate" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(apply).toHaveBeenCalledOnce();
   });
 });

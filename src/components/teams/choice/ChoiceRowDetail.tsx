@@ -1,4 +1,8 @@
 import { Check } from "lucide-react";
+import {
+  LightConeEffects,
+  RelicSetEffects,
+} from "@/components/shared/CatalogEffects";
 import { ItemIcon } from "@/components/shared/ItemIcon";
 import {
   CavernBonusIcon,
@@ -130,10 +134,22 @@ export function ChoiceDetailContent({
   mainStatsClassName?: string;
 }) {
   const { locale, t } = useI18n();
-  const { lookup } = useTeamDmgData();
+  const { lookup, references } = useTeamDmgData();
   const labels = useStatLabels();
   const ideal = entry.ideal;
   const bonuses = entryBonuses(entry);
+  const cone = entry.lightCone
+    ? references.lightCones.byId.get(entry.lightCone.id)
+    : undefined;
+  const sets = bonuses
+    ? [
+        ...bonuses.cavern.map(({ setId, tier }) => ({
+          id: setId,
+          pieces: tier,
+        })),
+        ...(bonuses.planar ? [{ id: bonuses.planar, pieces: 2 }] : []),
+      ]
+    : [];
   const rolls = ideal
     ? Object.entries(ideal.rolls)
         .filter(([, count]) => count > 0)
@@ -203,6 +219,16 @@ export function ChoiceDetailContent({
           {title}
         </div>
       )}
+
+      <div data-choice-effects>
+        {cone && <LightConeEffects cone={cone} />}
+        {sets.map(({ id, pieces }) => {
+          const set = references.relicSets.byId.get(id);
+          return set ? (
+            <RelicSetEffects key={id} set={set} pieces={pieces} showName />
+          ) : null;
+        })}
+      </div>
 
       <div className="flex justify-between gap-2 border-t border-border pt-1.5">
         <span className="text-muted-foreground">

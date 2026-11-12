@@ -113,7 +113,6 @@ function RankingRow({
   rank,
   member,
   desktop,
-  dialogOpen,
   onOpen,
   onUse,
 }: {
@@ -121,8 +120,6 @@ function RankingRow({
   rank: number;
   member: ChoicePanelMember;
   desktop: boolean;
-  /** A detail dialog of this panel is open. */
-  dialogOpen: boolean;
   onOpen: () => void;
   onUse?: () => void;
 }) {
@@ -215,8 +212,8 @@ function RankingRow({
   const button = (
     <button
       type="button"
-      aria-haspopup="dialog"
-      onClick={onOpen}
+      aria-haspopup={desktop ? undefined : "dialog"}
+      onClick={desktop ? undefined : onOpen}
       className={cn(
         rowClass,
         "outline-hidden transition-colors hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring"
@@ -230,7 +227,6 @@ function RankingRow({
     <li>
       {desktop ? (
         <ChoiceHoverCard
-          disabled={dialogOpen}
           content={
             <ChoiceDetailContent
               entry={entry}
@@ -254,7 +250,7 @@ function RankingRow({
 /**
  * One member's ranking: candidates best first with their share of the best
  * damage. Top rows are highlighted and the member's current choice ringed;
- * a row opens its detail (hover card on desktop, dialog on click).
+ * a row previews its detail on hover and pins it on click (dialog on mobile).
  */
 export function ChoiceRankingPanel({
   member,
@@ -311,7 +307,6 @@ export function ChoiceRankingPanel({
               rank={index + 1}
               member={member}
               desktop={desktop}
-              dialogOpen={detail !== null}
               onOpen={() => setDetail(row)}
               onUse={onUse ? () => onUse(row.entry) : undefined}
             />
