@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ScannerContinuousSync } from "@/components/game-account/imports/ScannerContinuousSync";
@@ -58,9 +58,7 @@ async function start() {
       <ScannerContinuousSync />
     </Providers>
   );
-  fireEvent.click(
-    screen.getByRole("switch", { name: "Background inventory sync" })
-  );
+  fireEvent.click(screen.getByRole("button", { name: "Start sync" }));
   await tick();
   return view;
 }
@@ -82,6 +80,45 @@ afterEach(() => {
 });
 
 describe("hands-off continuous scanner capture", () => {
+  it("waits for Start sync and uses the visible edited port on its first request", async () => {
+    vi.useFakeTimers();
+    mockAccount(account());
+    const fetch = vi.fn((url: string) =>
+      Promise.resolve(response(url.endsWith("/continuous") ? snapshot() : idle))
+    );
+    vi.stubGlobal("fetch", fetch);
+    render(
+      <Providers>
+        <ScannerContinuousSync />
+      </Providers>
+    );
+    const port = screen.getByLabelText<HTMLInputElement>("Port", {
+      exact: true,
+    });
+    expect(port).toBeVisible();
+    expect(port).toBeEnabled();
+    expect(port.value).toBe("8765");
+    await tick(9000);
+    expect(fetch).not.toHaveBeenCalled();
+    fireEvent.change(port, { target: { value: "9123" } });
+    fireEvent.click(screen.getByRole("button", { name: "Start sync" }));
+    await tick();
+    expect(fetch).toHaveBeenCalled();
+    expect(
+      fetch.mock.calls.every(([url]) =>
+        url.startsWith("http://127.0.0.1:9123/")
+      )
+    ).toBe(true);
+    expect(port).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Turn off" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
+    await tick();
+    const stoppedAt = fetch.mock.calls.length;
+    await tick(9000);
+    expect(fetch).toHaveBeenCalledTimes(stoppedAt);
+    expect(port).toBeEnabled();
+  });
+
   it.each([
     [409, "continuous_capture_disabled", "disabled"],
     [503, "continuous_capture_no_data", "waiting"],
@@ -161,7 +198,7 @@ describe("hands-off continuous scanner capture", () => {
     expect(useWorkspaceStore.getState().account?.achievementCompletion).toEqual(
       original.achievementCompletion
     );
-    fireEvent.click(screen.getByRole("switch"));
+    fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
     await tick();
     const count = fetch.mock.calls.length;
     await tick(12000);
@@ -326,6 +363,122 @@ describe("hands-off continuous scanner capture", () => {
     await tick(9000);
     expect(useWorkspaceStore.getState().account).toBe(before);
   });
+  it("shows the port, elapsed last success and request activity with only a stop action", async () => {
+    vi.useFakeTimers();
+    const now = new Date("2026-11-12T12:00:00.000Z");
+    vi.setSystemTime(now);
+    const main = account();
+    act(() => useWorkspaceStore.getState().replaceAccount(main));
+    mockAccount(main);
+    let finish: ((value: Response) => void) | undefined;
+    let first = true;
+    const fetch = vi.fn((url: string) => {
+      if (!url.endsWith("/continuous")) return Promise.resolve(response(idle));
+      if (first) {
+        first = false;
+        return new Promise<Response>((resolve) => {
+          finish = resolve;
+        });
+      }
+      return Promise.resolve(
+        response({ error: "continuous_capture_failed" }, 503)
+      );
+    });
+    vi.stubGlobal("fetch", fetch);
+    render(
+      <Providers>
+        <ScannerContinuousSync />
+        <ScannerSyncStatus />
+      </Providers>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Start sync" }));
+    await tick();
+    const bar = screen.getByRole("region", {
+      name: "Continuous Sync (Capture)",
+    });
+    expect(bar).toHaveTextContent("Port 8765");
+    expect(bar).toHaveAttribute("data-requesting", "true");
+    expect(within(bar).getAllByRole("button")).toHaveLength(1);
+    expect(within(bar).getByRole("button", { name: "Turn off" })).toBeVisible();
+    expect(bar.querySelector("time")).toBeNull();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await act(async () => finish?.(response(snapshot())));
+    await tick();
+    expect(bar).toHaveAttribute("data-requesting", "false");
+    expect(bar).toHaveTextContent("Last sync: 0s ago");
+    expect(bar.querySelector("time")).toHaveAttribute(
+      "datetime",
+      now.toISOString()
+    );
+    await tick(2000);
+    expect(bar).toHaveTextContent("Last sync: 2s ago");
+    await tick(1000);
+    expect(bar).toHaveTextContent("Last sync: 3s ago");
+    expect(bar).toHaveTextContent("Continuous capture failed.");
+    expect(bar).toHaveAttribute("data-requesting", "false");
+    expect(bar.querySelector("time")).toHaveAttribute(
+      "datetime",
+      now.toISOString()
+    );
+    await tick(58000);
+    expect(bar).toHaveTextContent("Last sync: 1m ago");
+    fireEvent.click(within(bar).getByRole("button", { name: "Turn off" }));
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+  });
+  it("shows the newly selected fallback without the previous sync target or time on restart", async () => {
+    vi.useFakeTimers();
+    const first = { ...account(), nickname: "First pilot" };
+    const second = { ...account("600000002"), nickname: "Second pilot" };
+    act(() => useWorkspaceStore.getState().replaceAccount(first));
+    mockAccount(first);
+    let pending = false;
+    let finish: ((value: Response) => void) | undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string) => {
+        if (!url.endsWith("/continuous"))
+          return Promise.resolve(response(idle));
+        if (pending)
+          return new Promise<Response>((resolve) => {
+            finish = resolve;
+          });
+        return Promise.resolve(response(snapshot()));
+      })
+    );
+    render(
+      <Providers>
+        <ScannerContinuousSync />
+        <ScannerSyncStatus />
+      </Providers>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Start sync" }));
+    await tick();
+    const firstBar = screen.getByRole("region", {
+      name: "Continuous Sync (Capture)",
+    });
+    expect(firstBar).toHaveTextContent("First pilot");
+    expect(firstBar.querySelector("time")).not.toBeNull();
+    fireEvent.click(within(firstBar).getByRole("button", { name: "Turn off" }));
+    await tick();
+    act(() => useWorkspaceStore.getState().replaceAccount(second));
+    pending = true;
+    fireEvent.click(screen.getByRole("button", { name: "Start sync" }));
+    await tick();
+    const secondBar = screen.getByRole("region", {
+      name: "Continuous Sync (Capture)",
+    });
+    expect(secondBar).toHaveAttribute("data-requesting", "true");
+    expect(secondBar).toHaveTextContent("Second pilot");
+    expect(secondBar).not.toHaveTextContent("First pilot");
+    expect(secondBar.querySelector("time")).toBeNull();
+    await act(async () =>
+      finish?.(response({ error: "continuous_capture_failed" }, 503))
+    );
+    await tick();
+    expect(secondBar).toHaveTextContent("Second pilot");
+    expect(secondBar).not.toHaveTextContent("First pilot");
+    expect(secondBar.querySelector("time")).toBeNull();
+  });
   it("restores the explicit local setting without restoring permission from workspace data", async () => {
     vi.useFakeTimers();
     mockAccount(account());
@@ -345,7 +498,8 @@ describe("hands-off continuous scanner capture", () => {
     );
     await tick();
     expect(useWorkspaceStore.getState().account?.uid).toBe("600000001");
-    expect(screen.getByRole("switch")).toBeChecked();
+    expect(screen.getByRole("button", { name: "Turn off" })).toBeVisible();
+    expect(screen.getByLabelText("Port", { exact: true })).toBeDisabled();
     expect(useWorkspaceStore.persist.getOptions().name).toBe(
       "ggstarrail:workspace:v1"
     );

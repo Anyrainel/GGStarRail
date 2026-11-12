@@ -40,6 +40,8 @@ export function getThemePrimaryColor(theme: ThemeId): string {
 
 export function applyThemeVars(theme: ThemeId): void {
   const root = document.documentElement;
+  root.style.setProperty("--golden", "43 80% 60%");
+  root.style.setProperty("--golden-foreground", "35 60% 12%");
   for (const [name, value] of Object.entries(THEME_VARS[theme])) {
     root.style.setProperty(`--${name}`, value);
   }

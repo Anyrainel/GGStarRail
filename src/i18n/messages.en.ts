@@ -1570,22 +1570,27 @@ export const messagesEn = {
   "continuous.routing":
     "Identified accounts sync to their matching profiles automatically.",
   "continuous.unidentifiedTarget": "Unidentified captures → profile",
-  "continuous.enable": "Background inventory sync",
+  "accountProfiles.open": "Accounts",
+  "accountProfiles.title": "Manage Profiles",
+  "accountProfiles.import": "Import Data",
+  "accountProfiles.active": "Active",
+  "continuous.enable": "Continuous Sync (Capture)",
+  "continuous.newBadge": "New",
+  "continuous.start": "Start sync",
+  "continuous.lastSyncSeconds": "Last sync: {count}s ago",
+  "continuous.lastSyncMinutes": "Last sync: {count}m ago",
+  "continuous.port": "Port {port}",
   "continuous.connecting": "Waiting for GGScanner… Retrying automatically.",
   "continuous.connectionSettings": "Connection settings",
-  "continuous.details": "Details",
   "continuous.turnOff": "Turn off",
   "continuous.retry": "Retry",
-  "continuous.status.syncing": "Syncing",
-  "continuous.status.waiting": "Waiting",
-  "continuous.status.attention": "Needs attention",
   "continuous.off": "Continuous sync off",
   "continuous.waiting": "Waiting for game inventory…",
   "continuous.synced": "Inventory synced",
   "continuous.unsupported":
     "This scanner does not support continuous sync. Update GGScanner.",
   "continuous.disabled":
-    "Enable Continuous capture sync in GGScanner, then restart its server.",
+    "Enable Continuous Sync (Capture) in GGScanner, then restart its server.",
   "continuous.failed":
     "Continuous capture failed. Check the diagnostics and restart the scanner server.",
   "continuous.limit":

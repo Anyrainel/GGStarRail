@@ -3,7 +3,7 @@ import fixture from "../fixtures/scanner/hsr-scanner-v4.json" with {
   type: "json",
 };
 
-test("background sync survives closing import and navigation, then stops from the global bar", async ({
+test("continuous sync starts from account management and survives navigation, then stops from the global bar", async ({
   page,
 }, testInfo) => {
   if (testInfo.project.name === "mobile")
@@ -46,15 +46,37 @@ test("background sync survives closing import and navigation, then stops from th
         },
       });
   });
+  const manager = page.getByRole("dialog", {
+    name: "Manage Profiles",
+    exact: true,
+  });
+  async function openSyncSettings() {
+    if (testInfo.project.name === "mobile") {
+      await page.getByRole("button", { name: "More", exact: true }).click();
+      await page
+        .getByRole("menuitem", { name: "Accounts", exact: true })
+        .click();
+    } else {
+      await page.getByRole("button", { name: "Accounts", exact: true }).click();
+    }
+    const syncButton = manager.getByRole("button", {
+      name: /^Continuous Sync \(Capture\)/,
+    });
+    await expect(syncButton.getByText("New", { exact: true })).toBeVisible();
+    await syncButton.click();
+  }
   await page.goto("/account-data/inventory");
-  await page
-    .getByRole("main")
-    .getByRole("button", { name: "Import game account", exact: true })
-    .click();
-  const dialog = page.getByRole("dialog");
-  await dialog
-    .getByRole("switch", { name: "Background inventory sync" })
-    .check();
+  await openSyncSettings();
+  const dialog = page.getByRole("dialog", {
+    name: "Continuous Sync (Capture)",
+    exact: true,
+  });
+  await expect(dialog.getByRole("spinbutton", { name: "Port" })).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Start sync", exact: true })
+  ).toBeVisible();
+  expect(polls).toBe(0);
+  await dialog.getByRole("button", { name: "Start sync", exact: true }).click();
   await expect(
     dialog.getByText("Inventory synced", { exact: true })
   ).toBeVisible();
@@ -67,12 +89,13 @@ test("background sync survives closing import and navigation, then stops from th
   await dialog.getByRole("button", { name: "Close", exact: true }).click();
   await expect(dialog).toBeHidden();
   const syncBar = page.getByRole("region", {
-    name: "Background inventory sync",
+    name: "Continuous Sync (Capture)",
   });
-  await expect(syncBar.getByText("Syncing", { exact: true })).toBeVisible();
-  await syncBar.getByRole("button", { name: "Details", exact: true }).click();
+  await expect(syncBar).toContainText("Port 8765");
+  await expect(syncBar.locator("time")).toContainText(/Last sync: \d+[sm] ago/);
+  await expect(syncBar.getByRole("button")).toHaveCount(1);
   await expect(
-    dialog.getByText("Inventory synced", { exact: true })
+    syncBar.getByRole("button", { name: "Turn off", exact: true })
   ).toBeVisible();
   revision = 2;
   await expect.poll(() => polls).toBeGreaterThan(1);
@@ -99,6 +122,7 @@ test("background sync survives closing import and navigation, then stops from th
       })
     )
     .toEqual(["600000001", "600000002"]);
+  await openSyncSettings();
   await expect(
     dialog.getByRole("combobox", { name: "Account profile", exact: true })
   ).toHaveValue("uid:600000001");
@@ -120,18 +144,19 @@ test("background sync survives closing import and navigation, then stops from th
   await expect(syncBar.getByRole("status")).toBeVisible();
   expect(
     await syncBar
-      .getByText("Syncing", { exact: true })
+      .getByRole("status")
       .evaluate((element) => element.scrollWidth <= element.clientWidth)
   ).toBe(true);
   const continuedAt = polls;
   await page.getByRole("link", { name: "GGArtifact", exact: true }).click();
   await expect.poll(() => polls).toBeGreaterThan(continuedAt);
-  await page.getByRole("button", { name: "Details", exact: true }).click();
-  await expect(
-    dialog.getByRole("switch", { name: "Background inventory sync" })
-  ).toBeChecked();
-  await dialog.getByRole("button", { name: "Close", exact: true }).click();
-  await page.getByRole("button", { name: "Turn off", exact: true }).click();
+  await expect(syncBar).toContainText("Port 8765");
+  await expect(syncBar.locator("time")).toContainText(/Last sync: \d+[sm] ago/);
+  await expect(syncBar.getByRole("button")).toHaveCount(1);
+  await syncBar.screenshot({
+    path: testInfo.outputPath("continuous-banner.png"),
+  });
+  await syncBar.getByRole("button", { name: "Turn off", exact: true }).click();
   await expect(syncBar).toBeHidden();
   const stoppedAt = polls;
   await page.waitForTimeout(3300);

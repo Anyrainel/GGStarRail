@@ -39,6 +39,9 @@ interface ScannerSyncState {
   setPort: (port: string) => void;
   status: SyncStatus;
   details: string | undefined;
+  isRequesting: boolean;
+  requestStartedAt: number | null;
+  lastSyncedAt: number | null;
 }
 const ScannerSyncContext = createContext<ScannerSyncState | null>(null);
 
@@ -52,6 +55,9 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<SyncStatus>("off");
   const [details, setDetails] = useState<string>();
+  const [isRequesting, setIsRequesting] = useState(false);
+  const [requestStartedAt, setRequestStartedAt] = useState<number | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [syncedProfileId, setSyncedProfileId] = useState<string | null>(null);
   const stop = useRef<(() => void) | null>(null);
   const setEnabled = useCallback((next: boolean) => {
@@ -83,6 +89,10 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!enabled) {
       setStatus("off");
+      setIsRequesting(false);
+      setRequestStartedAt(null);
+      setLastSyncedAt(null);
+      setSyncedProfileId(null);
       return;
     }
     const abort = new AbortController();
@@ -95,6 +105,7 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
     let content: string | undefined;
     setStatus("connect");
     setDetails(undefined);
+    setIsRequesting(false);
     function dispose() {
       abort.abort();
       requestAbort?.abort();
@@ -108,6 +119,8 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
       return dispose;
     }
     async function poll() {
+      setRequestStartedAt(Date.now());
+      setIsRequesting(true);
       requestAbort = new AbortController();
       const timeout = setTimeout(() => requestAbort?.abort(), 8000);
       try {
@@ -147,6 +160,7 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
           content = nextContent;
         }
         setStatus("synced");
+        setLastSyncedAt(Date.now());
         setDetails(undefined);
       } catch (error) {
         if (abort.signal.aborted) return;
@@ -172,6 +186,7 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
         if (failure.code === "connect") verified = false;
       } finally {
         clearTimeout(timeout);
+        if (!abort.signal.aborted) setIsRequesting(false);
       }
       if (!abort.signal.aborted) timer = setTimeout(() => void poll(), 3000);
     }
@@ -195,6 +210,9 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
         setPort,
         status,
         details,
+        isRequesting,
+        requestStartedAt,
+        lastSyncedAt,
       }}
     >
       {children}

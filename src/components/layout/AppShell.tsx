@@ -447,12 +447,14 @@ function SectionTabs() {
 export function AppShell({
   children,
   statusBar,
-  accountImportAction,
+  accountActions,
+  accountMenuActions,
   renderAccountImportDialog,
 }: {
   children: ReactNode;
   statusBar?: ReactNode;
-  accountImportAction?: ReactNode;
+  accountActions?: ReactNode;
+  accountMenuActions?: ReactNode;
   renderAccountImportDialog?: (props: {
     open: boolean;
     onOpenChange: (open: boolean) => void;
@@ -486,7 +488,7 @@ export function AppShell({
               <DesktopNavigation />
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              {showAccountImport && accountImportAction}
+              {showAccountImport && accountActions}
               <div className="hidden items-center gap-2 sm:flex">
                 {actions?.primary}
               </div>
@@ -504,13 +506,16 @@ export function AppShell({
                   actions={actions?.overflow}
                   phoneActions={
                     showAccountImport ? (
-                      <DropdownMenuItem
-                        className="sm:hidden"
-                        onSelect={() => setImportOpen(true)}
-                      >
-                        <ImportIcon className="h-4 w-4" aria-hidden />
-                        {t("common.import")}
-                      </DropdownMenuItem>
+                      <>
+                        {accountMenuActions}
+                        <DropdownMenuItem
+                          className="sm:hidden"
+                          onSelect={() => setImportOpen(true)}
+                        >
+                          <ImportIcon className="h-4 w-4" aria-hidden />
+                          {t("common.import")}
+                        </DropdownMenuItem>
+                      </>
                     ) : undefined
                   }
                 />

@@ -51,7 +51,6 @@ import {
 } from "@/providers/scanner/formats/schema";
 import type { AccountImportDraft } from "@/providers/types";
 import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
-import { ScannerContinuousSync } from "./ScannerContinuousSync";
 
 type SuccessState = "import" | null;
 
@@ -311,7 +310,6 @@ export function AccountImportPanel({
 
   return (
     <section className="space-y-4">
-      <ScannerContinuousSync />
       {!draft && (
         <Accordion
           type="single"
