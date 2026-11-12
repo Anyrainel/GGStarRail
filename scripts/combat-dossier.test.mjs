@@ -109,7 +109,7 @@ test("dossier uses current catalog facts and the variant's declared level cap", 
   assert.match(result.stdout, /energy=27/);
   assert.doesNotMatch(result.stdout, /energy=99/);
   assert.match(result.stdout, /normal max 2/);
-  assert.match(result.stdout, /EN@L2:.*20%/);
+  assert.match(result.stdout, /L2:.*20%/);
   assert.match(result.stdout, /params L2: \[0\.2\]/);
 });
 
@@ -139,7 +139,7 @@ test("preview dossier uses supplied combat facts and preserves unknown caps", as
   const result = run();
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /normal max unknown \(base row shown\)/);
-  assert.match(result.stdout, /EN@L1:.*10%/);
+  assert.match(result.stdout, /L1:.*10%/);
   assert.match(result.stdout, /energy=11 SP-cost=0 SP-gain=1/);
   assert.match(result.stdout, /toughness main=10/);
   assert.match(result.stdout, /source row, cap unknown/);

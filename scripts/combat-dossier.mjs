@@ -260,9 +260,9 @@ async function character(id) {
       `levels 1..${levels.length}; normal max ${skill.normal_max_level ?? "unknown (base row shown)"}`
     );
     out.push(
-      `EN@L${Math.min(normal, levels.length)}: ${annotate(skill.description?.en, at(normal))}`
+      `L${Math.min(normal, levels.length)}: ${annotate(skill.description?.en, at(normal))}`
     );
-    out.push(`ZH: ${clean(skill.description?.zh)}`);
+    out.push(clean(skill.description?.zh));
     out.push(
       `params L${Math.min(normal, levels.length)}: ${JSON.stringify(at(normal))}`
     );
@@ -305,14 +305,14 @@ async function character(id) {
       out.push(
         `A${(index + 1) * 2} (n=${index + 1}) ${trace.id} ${trace.name?.en} / ${trace.name?.zh}`
       );
-      out.push(`  EN: ${annotate(trace.description?.en, parameters)}`);
-      out.push(`  ZH: ${clean(trace.description?.zh)}`);
+      out.push(`  ${annotate(trace.description?.en, parameters)}`);
+      out.push(`  ${clean(trace.description?.zh)}`);
     });
   out.push("\n## Eidolons (k.e(n), k.rankParam(n, i))");
   for (const rank of data.ranks) {
     out.push(`E${rank.rank} ${rank.name?.en} / ${rank.name?.zh}`);
-    out.push(`  EN: ${annotate(rank.description?.en, rank.parameters)}`);
-    out.push(`  ZH: ${clean(rank.description?.zh)}`);
+    out.push(`  ${annotate(rank.description?.en, rank.parameters)}`);
+    out.push(`  ${clean(rank.description?.zh)}`);
   }
   appendCommon(out, id, kit);
   return out.join("\n");
@@ -332,9 +332,9 @@ function lightCone(id) {
     `\n## ${effect.name.en} / ${effect.name.zh} (k.s(i) reads #i at the Superimposition)`
   );
   out.push(
-    `EN@S1: ${annotate(effect.description.en, effect.superimpositions[0]?.parameters)}`
+    `S1: ${annotate(effect.description.en, effect.superimpositions[0]?.parameters)}`
   );
-  out.push(`ZH: ${clean(effect.description.zh)}`);
+  out.push(clean(effect.description.zh));
   for (const row of effect.superimpositions) {
     out.push(
       `S${row.level}: params ${JSON.stringify(row.parameters)} · properties (applied from data) ${JSON.stringify(row.properties)}`
@@ -356,8 +356,8 @@ function relicSet(id) {
   );
   for (const bonus of data.bonuses) {
     out.push(`\n## ${bonus.required_pieces}-piece (k.param(i))`);
-    out.push(`EN: ${annotate(bonus.description.en, bonus.parameters)}`);
-    out.push(`ZH: ${clean(bonus.description.zh)}`);
+    out.push(annotate(bonus.description.en, bonus.parameters));
+    out.push(clean(bonus.description.zh));
     out.push(
       `params ${JSON.stringify(bonus.parameters)} · properties (applied from data) ${JSON.stringify(bonus.properties)}`
     );
