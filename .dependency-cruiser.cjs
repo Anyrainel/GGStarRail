@@ -1,5 +1,6 @@
 // TypeScript dependency rules require SWC; a failed native load must not silently
 // select dependency-cruiser's JavaScript parser and misclassify type-only imports.
+// Keep SWC on 1.16.2: compressed addons in 1.16.12+ require a cache Cloudflare rejects.
 try {
   require("@swc/core").parseFileSync(__filename, { syntax: "ecmascript" });
 } catch (error) {
