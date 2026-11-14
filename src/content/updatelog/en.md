@@ -1,5 +1,17 @@
 ## roadmap
 
+## 2026-11-14
+
+### features
+- Added continuous GGScanner sync: one switch in Accounts starts automatic updates to the account matching the captured UID, while data without a UID stays in Default. Sync continues across pages and resumes after reconnection without repeated confirmation.
+- Improved Relic triage for your owned Characters and Eidolons, with better protection for promising unenhanced Relics and useful spare copies.
+- Light Cone and Relic comparisons now show their effects in hover previews; click a result to keep its details open.
+- Updated Archive data and build presets to version 4.7 and expanded and corrected Character, Light Cone, and Relic set effects in team simulations.
+
+### fixes
+- Lower-rarity Relics are now protected from automatic lock and discard changes and cannot fulfill five-star build targets.
+- Relics and Light Cones confirmed removed by GGScanner now disappear from the matching UID account without affecting other accounts.
+
 ## 2026-10-21
 
 ### features
