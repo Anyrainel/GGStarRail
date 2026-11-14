@@ -1,3 +1,13 @@
+// TypeScript dependency rules require SWC; a failed native load must not silently
+// select dependency-cruiser's JavaScript parser and misclassify type-only imports.
+try {
+  require("@swc/core").parseFileSync(__filename, { syntax: "ecmascript" });
+} catch (error) {
+  // The CLI prints only error.message, so retain native loader causes here.
+  console.error("Could not initialize the dependency parser:", error);
+  throw error;
+}
+
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [

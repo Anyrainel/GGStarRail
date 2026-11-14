@@ -7,6 +7,49 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+test("dependency validation fails with the native parser error and its cause", () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const temporary = mkdtempSync(path.join(tmpdir(), "ggstarrail-parser-"));
+  const preload = path.join(temporary, "reject-swc.cjs");
+  try {
+    writeFileSync(
+      preload,
+      `const Module = require("node:module");
+const originalLoad = Module._load;
+Module._load = function(request, ...args) {
+  if (request === "@swc/core") {
+    throw new Error("Native SWC parser unavailable", {
+      cause: new Error("SWC native cache unavailable"),
+    });
+  }
+  return originalLoad.call(this, request, ...args);
+};
+`
+    );
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--require",
+        preload,
+        path.join(
+          root,
+          "node_modules/dependency-cruiser/bin/dependency-cruiser.mjs"
+        ),
+        "src",
+        "--config",
+        ".dependency-cruiser.cjs",
+      ],
+      { cwd: root, encoding: "utf8" }
+    );
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Native SWC parser unavailable/);
+    assert.match(result.stderr, /SWC native cache unavailable/);
+    assert.doesNotMatch(result.stderr, /dependency violations/);
+  } finally {
+    rmSync(temporary, { recursive: true, force: true });
+  }
+});
+
 test("dependency-cruiser rejects representative forbidden imports", () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const config = structuredClone(
