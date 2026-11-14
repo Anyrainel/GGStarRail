@@ -92,8 +92,10 @@ control.
 Enabling continuous sync authorizes hands-off writes: verified UID metadata
 routes each snapshot to its matching local profile, creating a separate profile
 for a previously unseen UID. Nicknames are display labels only. UID-less
-captures use the one explicitly selected fallback profile regardless of account
-identity. The setting and port remain device-local and are excluded from
+captures always use an unbound Default, creating it without modifying the
+currently viewed UID account. A previously bound Default retains its data and
+settings under a separate UID profile before the anonymous Default is created.
+The setting and port remain device-local and are excluded from
 workspace backups. Capture session changes reset deduplication, not consent.
 Normal manual imports retain their review and UID conflict checks.
 

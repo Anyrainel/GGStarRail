@@ -32,8 +32,6 @@ type SyncStatus =
 interface ScannerSyncState {
   enabled: boolean;
   setEnabled: (enabled: boolean) => void;
-  fallbackProfileId: string | null;
-  setFallbackProfileId: (profileId: string) => void;
   syncedProfileId: string | null;
   retry: () => void;
   port: string;
@@ -49,9 +47,6 @@ const ScannerSyncContext = createContext<ScannerSyncState | null>(null);
 /** One app-owned listener; UID routing never depends on the visible account. */
 export function ScannerSyncProvider({ children }: { children: ReactNode }) {
   const enabled = useScannerSyncStore((state) => state.enabled);
-  const fallbackProfileId = useScannerSyncStore(
-    (state) => state.fallbackProfileId
-  );
   const port = useScannerSyncStore((state) => state.port);
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<SyncStatus>("off");
@@ -63,23 +58,10 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
   const stop = useRef<(() => void) | null>(null);
   const setEnabled = useCallback((next: boolean) => {
     if (!next) stop.current?.();
-    const settings = useScannerSyncStore.getState();
-    settings.configure({
-      enabled: next,
-      ...(next
-        ? {
-            fallbackProfileId:
-              useWorkspaceStore.getState().activeAccountProfileId ??
-              settings.fallbackProfileId,
-          }
-        : {}),
-    });
+    useScannerSyncStore.getState().configure({ enabled: next });
   }, []);
   const setPort = useCallback((next: string) => {
     useScannerSyncStore.getState().configure({ port: next });
-  }, []);
-  const setFallbackProfileId = useCallback((next: string) => {
-    useScannerSyncStore.getState().configure({ fallbackProfileId: next });
   }, []);
   const retry = useCallback(() => {
     stop.current?.();
@@ -152,17 +134,9 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
               snapshot.data,
               incoming
             );
-            const settings = useScannerSyncStore.getState();
             const target = useWorkspaceStore
               .getState()
-              .syncCapturedAccount(
-                incoming,
-                settings.fallbackProfileId,
-                deletions
-              );
-            if (settings.fallbackProfileId === null) {
-              settings.configure({ fallbackProfileId: target });
-            }
+              .syncCapturedAccount(incoming, deletions);
             setSyncedProfileId(target);
           }
           revision = snapshot.revision;
@@ -204,15 +178,13 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
       dispose();
       if (stop.current === dispose) stop.current = null;
     };
-  }, [enabled, port, fallbackProfileId, attempt]);
+  }, [enabled, port, attempt]);
 
   return (
     <ScannerSyncContext.Provider
       value={{
         enabled,
         setEnabled,
-        fallbackProfileId,
-        setFallbackProfileId,
         syncedProfileId,
         retry,
         port,

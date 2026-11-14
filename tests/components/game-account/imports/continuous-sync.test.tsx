@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AccountManagerDialog } from "@/components/game-account/imports/AccountManagerDialog";
 import { ScannerContinuousSync } from "@/components/game-account/imports/ScannerContinuousSync";
 import { ScannerSyncStatus } from "@/components/game-account/imports/ScannerSyncStatus";
 import { ScannerSyncProvider } from "@/contexts/ScannerSyncContext";
@@ -58,29 +59,27 @@ async function start() {
       <ScannerContinuousSync />
     </Providers>
   );
-  fireEvent.click(screen.getByRole("button", { name: "Start sync" }));
+  fireEvent.click(
+    screen.getByRole("switch", { name: "Continuous Sync (Capture)" })
+  );
   await tick();
   return view;
 }
 beforeEach(() => {
-  useScannerSyncStore
-    .getState()
-    .configure({ enabled: false, fallbackProfileId: null, port: "8765" });
+  useScannerSyncStore.getState().configure({ enabled: false, port: "8765" });
 });
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   act(() => {
-    useScannerSyncStore
-      .getState()
-      .configure({ enabled: false, fallbackProfileId: null, port: "8765" });
+    useScannerSyncStore.getState().configure({ enabled: false, port: "8765" });
     useWorkspaceStore.getState().clearWorkspace();
   });
 });
 
 describe("hands-off continuous scanner capture", () => {
-  it("waits for Start sync and uses the visible edited port on its first request", async () => {
+  it("starts directly from the single Accounts switch using the visible edited port", async () => {
     vi.useFakeTimers();
     mockAccount(account());
     const fetch = vi.fn((url: string) =>
@@ -89,7 +88,7 @@ describe("hands-off continuous scanner capture", () => {
     vi.stubGlobal("fetch", fetch);
     render(
       <Providers>
-        <ScannerContinuousSync />
+        <AccountManagerDialog open onOpenChange={vi.fn()} />
       </Providers>
     );
     const port = screen.getByLabelText<HTMLInputElement>("Port", {
@@ -98,10 +97,23 @@ describe("hands-off continuous scanner capture", () => {
     expect(port).toBeVisible();
     expect(port).toBeEnabled();
     expect(port.value).toBe("8765");
+    expect(
+      screen.getAllByRole("switch", { name: "Continuous Sync (Capture)" })
+    ).toHaveLength(1);
+    expect(
+      screen.queryByRole("button", { name: "Start sync" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Automatically receive GGScanner captures: matching UID → its account; no UID → Default."
+      )
+    ).toBeVisible();
     await tick(9000);
     expect(fetch).not.toHaveBeenCalled();
     fireEvent.change(port, { target: { value: "9123" } });
-    fireEvent.click(screen.getByRole("button", { name: "Start sync" }));
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Continuous Sync (Capture)" })
+    );
     await tick();
     expect(fetch).toHaveBeenCalled();
     expect(
@@ -110,8 +122,12 @@ describe("hands-off continuous scanner capture", () => {
       )
     ).toBe(true);
     expect(port).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Turn off" })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
+    expect(
+      screen.getByRole("switch", { name: "Continuous Sync (Capture)" })
+    ).toBeVisible();
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Continuous Sync (Capture)" })
+    );
     await tick();
     const stoppedAt = fetch.mock.calls.length;
     await tick(9000);
@@ -198,7 +214,9 @@ describe("hands-off continuous scanner capture", () => {
     expect(useWorkspaceStore.getState().account?.achievementCompletion).toEqual(
       original.achievementCompletion
     );
-    fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Continuous Sync (Capture)" })
+    );
     await tick();
     const count = fetch.mock.calls.length;
     await tick(12000);
@@ -417,7 +435,7 @@ describe("hands-off continuous scanner capture", () => {
     ).toHaveLength(2);
     expect(screen.getByRole("status")).toHaveTextContent("Inventory synced");
   });
-  it("pins UID-less captures to the opted-in profile even after viewing another account", async () => {
+  it("routes UID-less captures to Default while viewing another UID account", async () => {
     vi.useFakeTimers();
     const main = account();
     act(() => useWorkspaceStore.getState().replaceAccount(main));
@@ -444,15 +462,21 @@ describe("hands-off continuous scanner capture", () => {
     revision = 2;
     await tick(3000);
     expect(
-      useWorkspaceStore.getState().accountProfiles[mainId]?.trailblazeLevel
+      useWorkspaceStore.getState().accountProfiles.default?.trailblazeLevel
     ).toBe(71);
+    expect(
+      useWorkspaceStore.getState().accountProfiles.default?.uid
+    ).toBeUndefined();
+    expect(
+      useWorkspaceStore.getState().accountProfiles[mainId]?.trailblazeLevel
+    ).toBe(main.trailblazeLevel);
     expect(useWorkspaceStore.getState().accountProfiles[mainId]?.uid).toBe(
       main.uid
     );
     expect(useWorkspaceStore.getState().activeAccountProfileId).toBe(selected);
     expect(useWorkspaceStore.getState().account?.uid).toBe("600000002");
   });
-  it("pins the first identified capture as fallback when enabled in an empty workspace", async () => {
+  it("creates Default after an identified capture without mixing the two accounts", async () => {
     vi.useFakeTimers();
     const first = account();
     mockAccount(first);
@@ -466,8 +490,8 @@ describe("hands-off continuous scanner capture", () => {
       )
     );
     await start();
-    const fallback = useScannerSyncStore.getState().fallbackProfileId;
-    expect(fallback).toBe("uid:600000001");
+    const firstId = useWorkspaceStore.getState().activeAccountProfileId;
+    expect(firstId).toBe("uid:600000001");
     act(() =>
       useWorkspaceStore.getState().replaceAccount(account("600000002"))
     );
@@ -478,10 +502,15 @@ describe("hands-off continuous scanner capture", () => {
     revision = 2;
     await tick(3000);
     expect(
-      useWorkspaceStore.getState().accountProfiles[fallback!]?.trailblazeLevel
+      useWorkspaceStore.getState().accountProfiles.default?.trailblazeLevel
     ).toBe(72);
+    expect(
+      useWorkspaceStore.getState().accountProfiles.default?.uid
+    ).toBeUndefined();
     expect(useWorkspaceStore.getState().account?.uid).toBe("600000002");
-    expect(useScannerSyncStore.getState().fallbackProfileId).toBe(fallback);
+    expect(
+      useWorkspaceStore.getState().accountProfiles[firstId!]?.trailblazeLevel
+    ).toBe(first.trailblazeLevel);
   });
   it("keeps running off route and cancels an in-flight response immediately on disable", async () => {
     vi.useFakeTimers();
@@ -505,20 +534,20 @@ describe("hands-off continuous scanner capture", () => {
     const view = await start();
     view.rerender(
       <Providers>
-        <ScannerSyncStatus />
+        <ScannerSyncStatus onOpenSettings={vi.fn()} />
         <p>Archive page</p>
       </Providers>
     );
     revision = 2;
     await tick(3000);
     const before = useWorkspaceStore.getState().account;
-    fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
+    act(() => useScannerSyncStore.getState().configure({ enabled: false }));
     expect(signal?.aborted).toBe(true);
     finish?.(response(snapshot(2)));
     await tick(9000);
     expect(useWorkspaceStore.getState().account).toBe(before);
   });
-  it("shows the port, elapsed last success and request activity with only a stop action", async () => {
+  it("shows the port, elapsed last success and request activity with a settings shortcut only", async () => {
     vi.useFakeTimers();
     const now = new Date("2026-11-12T12:00:00.000Z");
     vi.setSystemTime(now);
@@ -540,13 +569,16 @@ describe("hands-off continuous scanner capture", () => {
       );
     });
     vi.stubGlobal("fetch", fetch);
+    const openSettings = vi.fn();
     render(
       <Providers>
         <ScannerContinuousSync />
-        <ScannerSyncStatus />
+        <ScannerSyncStatus onOpenSettings={openSettings} />
       </Providers>
     );
-    fireEvent.click(screen.getByRole("button", { name: "Start sync" }));
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Continuous Sync (Capture)" })
+    );
     await tick();
     const bar = screen.getByRole("region", {
       name: "Continuous Sync (Capture)",
@@ -554,7 +586,12 @@ describe("hands-off continuous scanner capture", () => {
     expect(bar).toHaveTextContent("Port 8765");
     expect(bar).toHaveAttribute("data-requesting", "true");
     expect(within(bar).getAllByRole("button")).toHaveLength(1);
-    expect(within(bar).getByRole("button", { name: "Turn off" })).toBeVisible();
+    fireEvent.click(
+      within(bar).getByRole("button", { name: "Connection settings" })
+    );
+    expect(openSettings).toHaveBeenCalledOnce();
+    expect(useScannerSyncStore.getState().enabled).toBe(true);
+    expect(within(bar).queryByRole("switch")).not.toBeInTheDocument();
     expect(bar.querySelector("time")).toBeNull();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await act(async () => finish?.(response(snapshot())));
@@ -577,10 +614,12 @@ describe("hands-off continuous scanner capture", () => {
     );
     await tick(58000);
     expect(bar).toHaveTextContent("Last sync: 1m ago");
-    fireEvent.click(within(bar).getByRole("button", { name: "Turn off" }));
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Continuous Sync (Capture)" })
+    );
     expect(screen.queryByRole("region")).not.toBeInTheDocument();
   });
-  it("shows the newly selected fallback without the previous sync target or time on restart", async () => {
+  it("clears the previous sync target and time on restart rather than showing the viewed account", async () => {
     vi.useFakeTimers();
     const first = { ...account(), nickname: "First pilot" };
     const second = { ...account("600000002"), nickname: "Second pilot" };
@@ -603,34 +642,40 @@ describe("hands-off continuous scanner capture", () => {
     render(
       <Providers>
         <ScannerContinuousSync />
-        <ScannerSyncStatus />
+        <ScannerSyncStatus onOpenSettings={vi.fn()} />
       </Providers>
     );
-    fireEvent.click(screen.getByRole("button", { name: "Start sync" }));
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Continuous Sync (Capture)" })
+    );
     await tick();
     const firstBar = screen.getByRole("region", {
       name: "Continuous Sync (Capture)",
     });
     expect(firstBar).toHaveTextContent("First pilot");
     expect(firstBar.querySelector("time")).not.toBeNull();
-    fireEvent.click(within(firstBar).getByRole("button", { name: "Turn off" }));
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Continuous Sync (Capture)" })
+    );
     await tick();
     act(() => useWorkspaceStore.getState().replaceAccount(second));
     pending = true;
-    fireEvent.click(screen.getByRole("button", { name: "Start sync" }));
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Continuous Sync (Capture)" })
+    );
     await tick();
     const secondBar = screen.getByRole("region", {
       name: "Continuous Sync (Capture)",
     });
     expect(secondBar).toHaveAttribute("data-requesting", "true");
-    expect(secondBar).toHaveTextContent("Second pilot");
+    expect(secondBar).not.toHaveTextContent("Second pilot");
     expect(secondBar).not.toHaveTextContent("First pilot");
     expect(secondBar.querySelector("time")).toBeNull();
     await act(async () =>
       finish?.(response({ error: "continuous_capture_failed" }, 503))
     );
     await tick();
-    expect(secondBar).toHaveTextContent("Second pilot");
+    expect(secondBar).not.toHaveTextContent("Second pilot");
     expect(secondBar).not.toHaveTextContent("First pilot");
     expect(secondBar.querySelector("time")).toBeNull();
   });
@@ -653,7 +698,9 @@ describe("hands-off continuous scanner capture", () => {
     );
     await tick();
     expect(useWorkspaceStore.getState().account?.uid).toBe("600000001");
-    expect(screen.getByRole("button", { name: "Turn off" })).toBeVisible();
+    expect(
+      screen.getByRole("switch", { name: "Continuous Sync (Capture)" })
+    ).toBeVisible();
     expect(screen.getByLabelText("Port", { exact: true })).toBeDisabled();
     expect(useWorkspaceStore.persist.getOptions().name).toBe(
       "ggstarrail:workspace:v1"

@@ -1,4 +1,4 @@
-import { Power, Radio, TriangleAlert } from "lucide-react";
+import { Radio, Settings, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useScannerSync } from "@/contexts/ScannerSyncContext";
@@ -19,7 +19,11 @@ const statusKeys = {
   response: "manager.responseError",
 } satisfies Record<string, MessageKey>;
 
-export function ScannerSyncStatus() {
+export function ScannerSyncStatus({
+  onOpenSettings,
+}: {
+  onOpenSettings: () => void;
+}) {
   const { t } = useI18n();
   const sync = useScannerSync();
   const [now, setNow] = useState(Date.now);
@@ -43,7 +47,7 @@ export function ScannerSyncStatus() {
     );
     return () => clearTimeout(timer);
   }, [sync.enabled, sync.isRequesting, sync.requestStartedAt]);
-  const targetProfileId = sync.syncedProfileId ?? sync.fallbackProfileId;
+  const targetProfileId = sync.syncedProfileId;
   const syncedAccount = useWorkspaceStore((state) =>
     targetProfileId ? state.accountProfiles[targetProfileId] : undefined
   );
@@ -100,10 +104,10 @@ export function ScannerSyncStatus() {
           type="button"
           variant="ghost"
           size="sm"
-          onClick={() => sync.setEnabled(false)}
+          onClick={onOpenSettings}
         >
-          <Power className="h-4 w-4" aria-hidden />
-          {t("continuous.turnOff")}
+          <Settings className="h-4 w-4" aria-hidden />
+          {t("continuous.connectionSettings")}
         </Button>
       </div>
     </section>

@@ -1582,24 +1582,20 @@ export const messagesEn = {
   "teamCharacters.superimposition34": "3–4★ Light Cones",
   "teamCharacters.superimposition5": "5★ Light Cones",
   "teamCharacters.unavailable": "Coming soon",
-  "continuous.profile": "Account profile",
   "continuous.defaultProfile": "Default",
   "continuous.routing":
-    "Identified accounts sync to their matching profiles automatically.",
-  "continuous.unidentifiedTarget": "Unidentified captures → profile",
+    "Automatically receive GGScanner captures: matching UID → its account; no UID → Default.",
   "accountProfiles.open": "Accounts",
   "accountProfiles.title": "Manage Profiles",
   "accountProfiles.import": "Import Data",
   "accountProfiles.active": "Active",
   "continuous.enable": "Continuous Sync (Capture)",
   "continuous.newBadge": "New",
-  "continuous.start": "Start sync",
   "continuous.lastSyncSeconds": "Last sync: {count}s ago",
   "continuous.lastSyncMinutes": "Last sync: {count}m ago",
   "continuous.port": "Port {port}",
   "continuous.connecting": "Waiting for GGScanner… Retrying automatically.",
   "continuous.connectionSettings": "Connection settings",
-  "continuous.turnOff": "Turn off",
   "continuous.retry": "Retry",
   "continuous.off": "Continuous sync off",
   "continuous.waiting": "Waiting for game inventory…",
@@ -1610,8 +1606,6 @@ export const messagesEn = {
     "Enable Continuous Sync (Capture) in GGScanner, then restart its server.",
   "continuous.failed":
     "Continuous capture failed. Check the diagnostics and restart the scanner server.",
-  "continuous.limit":
-    "Some deletions and lock or equipment changes require a new login to be captured.",
 } as const;
 
 export type MessageKey = keyof typeof messagesEn;

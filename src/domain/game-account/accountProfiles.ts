@@ -154,52 +154,46 @@ export function replaceActiveAccountProfile(
 export function routeCapturedAccount(
   state: AccountProfileState,
   incoming: AccountSnapshot,
-  fallbackProfileId: string | null,
   deletions?: CapturedInventoryDeletions
 ): { state: AccountProfileState; profileId: string } {
   if (deletions && (!incoming.uid || deletions.uid !== incoming.uid)) {
     throw new Error("CAPTURE_DELETION_UID_MISMATCH");
   }
-  const current = synchronizeAccountProfiles(state);
-  const profiles = current.accountProfiles;
+  let current = synchronizeAccountProfiles(state);
+  let profiles = current.accountProfiles;
   let profileId: string;
   if (incoming.uid) {
     const matching = profileForUid(profiles, incoming.uid);
-    const unboundDefault = storedProfile(profiles, DEFAULT_ACCOUNT_PROFILE_ID);
-    profileId =
-      matching ??
-      (unboundDefault && !unboundDefault.uid
-        ? DEFAULT_ACCOUNT_PROFILE_ID
-        : availableProfileId(profiles, `uid:${incoming.uid}`));
+    profileId = matching ?? availableProfileId(profiles, `uid:${incoming.uid}`);
   } else {
-    if (
-      fallbackProfileId !== null &&
-      !storedProfile(profiles, fallbackProfileId)
-    ) {
-      throw new Error("CAPTURE_FALLBACK_PROFILE_MISSING");
+    const previousDefault = storedProfile(profiles, DEFAULT_ACCOUNT_PROFILE_ID);
+    if (previousDefault?.uid) {
+      // Older workspaces and identified imports can bind Default to a UID.
+      // Keep that account and its settings identity before freeing Default.
+      const identifiedId = availableProfileId(
+        profiles,
+        `uid:${previousDefault.uid}`
+      );
+      const { [DEFAULT_ACCOUNT_PROFILE_ID]: _boundDefault, ...others } =
+        profiles;
+      profiles = { ...others, [identifiedId]: previousDefault };
+      current = {
+        ...current,
+        accountProfiles: profiles,
+        activeAccountProfileId:
+          current.activeAccountProfileId === DEFAULT_ACCOUNT_PROFILE_ID
+            ? identifiedId
+            : current.activeAccountProfileId,
+      };
     }
-    profileId =
-      (fallbackProfileId && storedProfile(profiles, fallbackProfileId)
-        ? fallbackProfileId
-        : current.activeAccountProfileId) ??
-      availableProfileId(profiles, DEFAULT_ACCOUNT_PROFILE_ID);
+    profileId = DEFAULT_ACCOUNT_PROFILE_ID;
   }
   const previous = storedProfile(profiles, profileId);
-  // UID-less capture writes to the chosen account without renaming its identity.
-  const source =
-    previous && !incoming.uid
-      ? {
-          ...incoming,
-          uid: previous.uid,
-          region: previous.region ?? incoming.region,
-          nickname: previous.nickname ?? incoming.nickname,
-        }
-      : incoming;
   const baseline =
     previous && deletions
       ? removeCapturedInventory(previous, deletions)
       : previous;
-  const account = applyAccountImport(baseline ?? null, source, "merge");
+  const account = applyAccountImport(baseline ?? null, incoming, "merge");
   return {
     profileId,
     state: updateAccountProfile(current, profileId, account),

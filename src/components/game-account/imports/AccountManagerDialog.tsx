@@ -1,5 +1,6 @@
-import { Check, Radio, User } from "lucide-react";
+import { Check, User } from "lucide-react";
 import { useAccountImportHost } from "@/components/game-account/imports/AccountImportAction";
+import { ScannerContinuousSync } from "@/components/game-account/imports/ScannerContinuousSync";
 import { ImportIcon } from "@/components/shared/importExportIcons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,11 +17,9 @@ import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
 export function AccountManagerDialog({
   open,
   onOpenChange,
-  onOpenContinuousSync,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onOpenContinuousSync: () => void;
 }) {
   const { t } = useI18n();
   const profiles = useWorkspaceStore((state) => state.accountProfiles);
@@ -93,20 +92,7 @@ export function AccountManagerDialog({
                 <ImportIcon className="h-4 w-4" aria-hidden />
                 {t("accountProfiles.import")}
               </Button>
-              <Button
-                type="button"
-                className="h-auto min-h-12 w-full gap-2 whitespace-normal bg-golden py-3 text-golden-foreground hover:bg-golden/90 focus-visible:ring-golden/50"
-                onClick={() => {
-                  onOpenChange(false);
-                  onOpenContinuousSync();
-                }}
-              >
-                <Radio className="h-4 w-4" aria-hidden />
-                {t("continuous.enable")}
-                <Badge className="bg-golden-foreground/10 text-golden-foreground">
-                  {t("continuous.newBadge")}
-                </Badge>
-              </Button>
+              <ScannerContinuousSync />
             </div>
           </div>
         </ResponsiveDialogContent>

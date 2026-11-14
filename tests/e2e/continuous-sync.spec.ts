@@ -3,7 +3,7 @@ import fixture from "../fixtures/scanner/hsr-scanner-v4.json" with {
   type: "json",
 };
 
-test("continuous sync starts from account management and survives navigation, then stops from the global bar", async ({
+test("one Accounts switch starts background sync and remains the only stop control", async ({
   page,
 }, testInfo) => {
   if (testInfo.project.name === "mobile")
@@ -50,62 +50,61 @@ test("continuous sync starts from account management and survives navigation, th
     name: "Manage Profiles",
     exact: true,
   });
-  async function openSyncSettings() {
+  async function openAccounts() {
     if (testInfo.project.name === "mobile") {
       await page.getByRole("button", { name: "More", exact: true }).click();
       await page
         .getByRole("menuitem", { name: "Accounts", exact: true })
         .click();
-    } else {
+    } else
       await page.getByRole("button", { name: "Accounts", exact: true }).click();
-    }
-    const syncButton = manager.getByRole("button", {
-      name: /^Continuous Sync \(Capture\)/,
-    });
-    await expect(syncButton.getByText("New", { exact: true })).toBeVisible();
-    await syncButton.click();
   }
   await page.goto("/account-data/inventory");
-  await openSyncSettings();
-  const dialog = page.getByRole("dialog", {
+  await openAccounts();
+  const toggle = manager.getByRole("switch", {
     name: "Continuous Sync (Capture)",
     exact: true,
   });
-  await expect(dialog.getByRole("spinbutton", { name: "Port" })).toBeVisible();
+  await expect(toggle).toBeVisible();
+  await expect(toggle).not.toBeChecked();
   await expect(
-    dialog.getByRole("button", { name: "Start sync", exact: true })
+    manager.getByRole("spinbutton", { name: "Port", exact: true })
+  ).toHaveValue("8765");
+  await expect(
+    manager.getByText(
+      "Automatically receive GGScanner captures: matching UID → its account; no UID → Default."
+    )
   ).toBeVisible();
+  await expect(manager.getByRole("button", { name: "Start sync" })).toHaveCount(
+    0
+  );
   expect(polls).toBe(0);
-  await dialog.getByRole("button", { name: "Start sync", exact: true }).click();
+  await toggle.click();
+  await expect(toggle).toBeChecked();
   await expect(
-    dialog.getByText("Inventory synced", { exact: true })
+    manager.getByText("Inventory synced", { exact: true })
   ).toBeVisible();
-  await expect(
-    dialog.getByText("Review the inventory before starting sync.")
-  ).toHaveCount(0);
-  await dialog.screenshot({
+  await manager.screenshot({
     path: testInfo.outputPath("continuous-started.png"),
   });
-  await dialog.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(dialog).toBeHidden();
+  await manager.getByRole("button", { name: "Close", exact: true }).click();
   const syncBar = page.getByRole("region", {
     name: "Continuous Sync (Capture)",
   });
   await expect(syncBar).toContainText("Port 8765");
   await expect(syncBar.locator("time")).toContainText(/Last sync: \d+[sm] ago/);
-  await expect(syncBar.getByRole("button")).toHaveCount(1);
-  await expect(
-    syncBar.getByRole("button", { name: "Turn off", exact: true })
-  ).toBeVisible();
+  await expect(syncBar.getByRole("switch")).toHaveCount(0);
+  await expect(syncBar.getByRole("button", { name: "Turn off" })).toHaveCount(
+    0
+  );
   revision = 2;
-  await expect.poll(() => polls).toBeGreaterThan(1);
   await expect
     .poll(() =>
       page.evaluate(() => {
-        const value = localStorage.getItem("ggstarrail:workspace:v1");
-        return value
-          ? JSON.parse(value).state.account?.relics[0]?.locked
-          : undefined;
+        const saved = localStorage.getItem("ggstarrail:workspace:v1");
+        return saved
+          ? JSON.parse(saved).state.account?.relics[0]?.locked
+          : null;
       })
     )
     .toBe(false);
@@ -114,49 +113,46 @@ test("continuous sync starts from account management and survives navigation, th
   await expect
     .poll(() =>
       page.evaluate(() => {
-        const value = localStorage.getItem("ggstarrail:workspace:v1");
-        const profiles = value ? JSON.parse(value).state.accountProfiles : {};
-        return Object.values(profiles)
-          .map((account: unknown) => (account as { uid?: string }).uid)
-          .sort();
+        const saved = localStorage.getItem("ggstarrail:workspace:v1");
+        return saved
+          ? Object.values(JSON.parse(saved).state.accountProfiles)
+              .map((account: unknown) => (account as { uid?: string }).uid)
+              .sort()
+          : [];
       })
     )
     .toEqual(["600000001", "600000002"]);
-  await openSyncSettings();
-  await expect(
-    dialog.getByRole("combobox", { name: "Account profile", exact: true })
-  ).toHaveValue("uid:600000001");
-  await dialog
-    .getByRole("combobox", { name: "Account profile", exact: true })
-    .selectOption("uid:600000002");
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const value = localStorage.getItem("ggstarrail:workspace:v1");
-        return value ? JSON.parse(value).state.account?.uid : null;
-      })
-    )
-    .toBe("600000002");
-  await dialog.screenshot({
+  const continuedAt = polls;
+  await page.getByRole("link", { name: "GGArtifact", exact: true }).click();
+  await expect.poll(() => polls).toBeGreaterThan(continuedAt);
+  await syncBar
+    .getByRole("button", { name: "Connection settings", exact: true })
+    .click();
+  await expect(manager).toBeVisible();
+  await expect(toggle).toBeChecked();
+  await manager.getByRole("button", { name: /Alt.*600000002/ }).click();
+  await expect(manager).toBeHidden();
+  await syncBar
+    .getByRole("button", { name: "Connection settings", exact: true })
+    .click();
+  await manager.screenshot({
     path: testInfo.outputPath("continuous-synced.png"),
   });
-  await dialog.getByRole("button", { name: "Close", exact: true }).click();
-  await expect(syncBar.getByRole("status")).toBeVisible();
+  await manager.getByRole("button", { name: "Close", exact: true }).click();
   expect(
     await syncBar
       .getByRole("status")
       .evaluate((element) => element.scrollWidth <= element.clientWidth)
   ).toBe(true);
-  const continuedAt = polls;
-  await page.getByRole("link", { name: "GGArtifact", exact: true }).click();
-  await expect.poll(() => polls).toBeGreaterThan(continuedAt);
-  await expect(syncBar).toContainText("Port 8765");
-  await expect(syncBar.locator("time")).toContainText(/Last sync: \d+[sm] ago/);
-  await expect(syncBar.getByRole("button")).toHaveCount(1);
   await syncBar.screenshot({
     path: testInfo.outputPath("continuous-banner.png"),
   });
-  await syncBar.getByRole("button", { name: "Turn off", exact: true }).click();
+  await syncBar
+    .getByRole("button", { name: "Connection settings", exact: true })
+    .click();
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await manager.getByRole("button", { name: "Close", exact: true }).click();
   await expect(syncBar).toBeHidden();
   const stoppedAt = polls;
   await page.waitForTimeout(3300);

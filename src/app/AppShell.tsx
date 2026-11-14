@@ -8,7 +8,6 @@ import {
   AccountImportProvider,
 } from "@/components/game-account/imports/AccountImportAction";
 import { AccountManagerDialog } from "@/components/game-account/imports/AccountManagerDialog";
-import { ScannerContinuousSyncDialog } from "@/components/game-account/imports/ScannerContinuousSyncDialog";
 import { ScannerSyncStatus } from "@/components/game-account/imports/ScannerSyncStatus";
 import { AppShell as LayoutShell } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
@@ -20,12 +19,13 @@ import { useI18n } from "@/i18n/I18nContext";
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const [accountsOpen, setAccountsOpen] = useState(false);
-  const [continuousOpen, setContinuousOpen] = useState(false);
   return (
     <ScannerSyncProvider>
       <AccountImportProvider>
         <LayoutShell
-          statusBar={<ScannerSyncStatus />}
+          statusBar={
+            <ScannerSyncStatus onOpenSettings={() => setAccountsOpen(true)} />
+          }
           accountActions={
             <>
               <Button
@@ -75,11 +75,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         <AccountManagerDialog
           open={accountsOpen}
           onOpenChange={setAccountsOpen}
-          onOpenContinuousSync={() => setContinuousOpen(true)}
-        />
-        <ScannerContinuousSyncDialog
-          open={continuousOpen}
-          onOpenChange={setContinuousOpen}
         />
       </AccountImportProvider>
     </ScannerSyncProvider>

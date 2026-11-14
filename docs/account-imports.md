@@ -241,30 +241,38 @@ codes, never request material or an upstream error body.
 
 ## Continuous scanner inventory
 
-The account import panel enables background sync using the Star Rail loopback
-manager connection. Its enabled choice and fallback target are device-local.
-The app owns the session, so closing the panel and navigating between pages
-keep syncing. A global status bar shows the destination, opens settings, and
-turns sync off directly. Disabling sync, importing another source, or leaving
+The Accounts dialog contains the only continuous-sync switch and an always-visible
+port input (8765 by default). Turning on the switch immediately starts background
+sync using the Star Rail loopback manager connection, without a second Start or
+review step. Its enabled choice and port are device-local. The app owns the
+session, so closing the dialog and navigating between pages keep syncing. A
+global status bar shows the destination and opens the same Accounts settings.
+Disabling sync, importing another source, or leaving
 the site aborts requests and clears timers. GET /continuous is serialized
 at three-second intervals with an eight-second request deadline; revisions are
 deduplicated per server session. Unix-millisecond updatedAt is the import timestamp.
 
 Continuous sync is an explicit device-local setting. Once enabled, identified
-captures route by UID to an existing account profile or create a separate one;
-an unbound Default profile is augmented when no matching UID profile exists.
+captures route by UID to an existing account profile or create a separate one,
+preserving anonymous Default data.
 Changing accounts and reconnecting do not require another review. The visible
 account does not determine the destination of an identified capture.
 
-Unidentified captures write to the single selected fallback profile, even when
-the game account cannot be verified. The target is fixed when enabled and can be
-changed in connection settings. This preference is kept outside workspace
-backups, so restoring game data cannot enable automatic writes.
+Unidentified captures always write to an unbound Default profile, creating it
+when absent; the viewed account never determines their destination. If a legacy
+or manually identified Default already carries a UID, its account moves to a
+separate UID profile before a new anonymous Default is created. Its provider
+profileId, settings identity and active selection are preserved. The unpublished
+device-local preference v1 is consolidated to enabled/port; hydration drops its
+old fallbackProfileId without changing the saved enabled choice or port. These
+preferences remain outside workspace backups and cloud snapshots, so restoring
+game data cannot enable automatic writes.
 
 Workspace v6 preserves every account profile and its selected active account.
 Legacy v1–v5 workspaces retain their account and local settings under Default;
-identified imports can bind it without discarding quests, achievements or other
-stored profiles. A matching UID profile always wins over an unbound Default.
+reviewed manual imports can bind it without discarding quests, achievements or
+other stored profiles. Continuous captures keep known and anonymous accounts
+separate, and a matching UID profile always wins.
 
 Capture exports marked `generator.itemIdentity=account-instance-v1` must contain
 a UID and unique opaque 64-character item IDs. These account-scoped identities

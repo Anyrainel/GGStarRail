@@ -59,7 +59,6 @@ interface WorkspaceActions {
   setActiveAccountProfile: (profileId: string) => void;
   syncCapturedAccount: (
     account: AccountSnapshot,
-    fallbackProfileId: string | null,
     deletions?: CapturedInventoryDeletions
   ) => string;
   applyAccountImport: (
@@ -194,15 +193,10 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         set((state) => replaceActiveAccountProfile(state, account)),
       setActiveAccountProfile: (profileId) =>
         set((state) => selectAccountProfile(state, profileId)),
-      syncCapturedAccount: (account, fallbackProfileId, deletions) => {
+      syncCapturedAccount: (account, deletions) => {
         let profileId = "";
         set((state) => {
-          const routed = routeCapturedAccount(
-            state,
-            account,
-            fallbackProfileId,
-            deletions
-          );
+          const routed = routeCapturedAccount(state, account, deletions);
           profileId = routed.profileId;
           return routed.state;
         });
