@@ -2,11 +2,16 @@ import { expect, type Page, test } from "@playwright/test";
 
 test.setTimeout(90_000);
 
-async function openAction(page: Page, name: string) {
+async function openAction(page: Page, name: "Import" | "Export") {
   const header = page.getByRole("banner");
-  const button = header.getByRole("button", { name, exact: true });
-  if (await button.isVisible()) await button.click();
-  else {
+  // Import registers asynchronously in the desktop app bar; an immediate
+  // visibility check can choose its intentionally hidden overflow copy.
+  const desktopImport =
+    name === "Import" &&
+    (await page.evaluate(() => matchMedia("(min-width: 640px)").matches));
+  if (desktopImport) {
+    await header.getByRole("button", { name, exact: true }).click();
+  } else {
     await header.getByRole("button", { name: "More", exact: true }).click();
     await page.getByRole("menuitem", { name, exact: true }).click();
   }

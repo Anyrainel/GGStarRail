@@ -18,6 +18,14 @@ for (const locale of ["en", "zh-CN"] as const) {
         name: locale === "en" ? "Character catalog results" : "角色图鉴结果",
       })
     ).toBeVisible();
+    // Release-order sorting and virtualization need not mount an older
+    // Character until the player searches for it.
+    await page
+      .getByRole("searchbox", {
+        name: locale === "en" ? "Search" : "搜索",
+        exact: true,
+      })
+      .fill(locale === "en" ? "March 7th" : "三月七");
     await expect(page.getByRole("main")).toContainText(
       locale === "en" ? "March 7th" : "三月七"
     );

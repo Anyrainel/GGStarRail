@@ -5,7 +5,11 @@ import {
   AccountSnapshotSchema,
   type RelicSlot,
 } from "@/domain/game-account/schemas";
-import { DEFAULT_WORKSPACE, WORKSPACE_SCHEMA_VERSION } from "@/stores/schemas";
+import {
+  DEFAULT_WORKSPACE,
+  PersistedWorkspaceSchema,
+  WORKSPACE_SCHEMA_VERSION,
+} from "@/stores/schemas";
 import { makeAccountSnapshot, makeRelic } from "../fixtures";
 
 const profile: ScoreProfile = {
@@ -100,8 +104,8 @@ function planningWorkspace() {
             ],
     })
   );
-  const account = makeAccountSnapshot();
-  const character = account.characters[0]!;
+  const baseAccount = makeAccountSnapshot();
+  const character = baseAccount.characters[0]!;
   const upgraded = {
     ...relics[0]!,
     key: "planning:head-upgrade",
@@ -111,24 +115,28 @@ function planningWorkspace() {
       { statId: "CriticalDamageBase", value: 6.4 },
     ],
   };
-  return {
+  const account = AccountSnapshotSchema.parse({
+    ...baseAccount,
+    characters: [
+      {
+        ...character,
+        definitionId: "1001",
+        lightConeKey: undefined,
+        relicKeys: relics.map((relic) => relic.key),
+      },
+    ],
+    lightCones: [],
+    relics: [...relics, upgraded],
+  });
+  const activeAccountProfileId = `uid:${account.uid}`;
+  return PersistedWorkspaceSchema.parse({
     ...DEFAULT_WORKSPACE,
     builds,
     scoreProfiles: [profile],
-    account: AccountSnapshotSchema.parse({
-      ...account,
-      characters: [
-        {
-          ...character,
-          definitionId: "1001",
-          lightConeKey: undefined,
-          relicKeys: relics.map((relic) => relic.key),
-        },
-      ],
-      lightCones: [],
-      relics: [...relics, upgraded],
-    }),
-  };
+    account,
+    accountProfiles: { [activeAccountProfileId]: account },
+    activeAccountProfileId,
+  });
 }
 
 test("six-slot account planning, safe equip and linked resource scope", async ({

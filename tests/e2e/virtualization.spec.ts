@@ -164,8 +164,11 @@ test("a 2001-relic inventory mounts only nearby rows", async ({
   await page.evaluate(() => {
     const key = "ggstarrail:workspace:v1";
     const saved = JSON.parse(localStorage.getItem(key)!);
-    const original = saved.state.account.relics[0];
-    saved.state.account.relics = [
+    const account =
+      saved.state.accountProfiles[saved.state.activeAccountProfileId];
+    if (!account) throw new Error("Imported account has no active profile");
+    const original = account.relics[0];
+    account.relics = [
       original,
       ...Array.from({ length: 2000 }, (_, index) => {
         const relic = { ...original, key: `virtualization-relic-${index}` };
@@ -173,6 +176,7 @@ test("a 2001-relic inventory mounts only nearby rows", async ({
         return relic;
       }),
     ];
+    saved.state.account = account;
     localStorage.setItem(key, JSON.stringify(saved));
   });
   await page.goto("/account-data/inventory");
