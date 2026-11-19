@@ -77,9 +77,11 @@ export async function currencyWarAssetRequests(referenceRoot) {
 export async function publishCurrencyWarAssets({
   referenceRoot,
   cached = false,
+  outputDirectory = path.join(root, "data/source-assets"),
+  publicDirectory = path.join(root, "public/assets/ggstarrail"),
 } = {}) {
   if (!referenceRoot) throw new Error("An explicit referenceRoot is required");
-  const directory = path.join(root, "data/source-assets");
+  const directory = outputDirectory;
   const manifestPath = path.join(directory, "manifest.json");
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   const reference = await currencyWarAssetRequests(referenceRoot);
@@ -108,22 +110,25 @@ export async function publishCurrencyWarAssets({
         throw new Error(
           `Currency War asset checksum mismatch: ${previous.path}`
         );
-      return previous;
+      if (cached) return previous;
     }
     if (cached)
       throw new Error(
         `Currency War artwork is not cached: ${request.kind}:${request.id}`
       );
-    const asset = await webpAsset(request.source_url);
+    const asset = await webpAsset(request.source_url, undefined, previous, {
+      refresh: true,
+      assetDirectory: publicDirectory,
+    });
     downloaded.add(asset.path);
-    return { kind: request.kind, id: request.id, ...asset };
+    return { ...asset, kind: request.kind, id: request.id };
   });
   // Multiple catalog entries share artwork. Copy each content-addressed file
   // once after acquisition so parallel aliases never contend on Windows.
   await mkdir(path.join(directory, "webp"), { recursive: true });
   for (const assetPath of downloaded)
     await copyFile(
-      path.join(root, "public/assets/ggstarrail", assetPath),
+      path.join(publicDirectory, assetPath),
       path.join(directory, assetPath)
     );
   const kinds = new Set(Object.values(currencyWarAssetKinds));
@@ -131,7 +136,7 @@ export async function publishCurrencyWarAssets({
     ...manifest,
     entries: [
       ...manifest.entries.filter((entry) => !kinds.has(entry.kind)),
-      ...entries,
+      ...entries.map(({ kind, id, ...fields }) => ({ kind, id, ...fields })),
     ].sort((a, b) =>
       `${a.kind}:${a.id}`.localeCompare(`${b.kind}:${b.id}`, "en")
     ),

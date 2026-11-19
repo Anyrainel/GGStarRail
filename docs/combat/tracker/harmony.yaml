@@ -366,18 +366,3 @@
     Nihility teammate, else the first teammate). The SPD workaround is
     gone: Ten-Lords' Decree carries `spdFlat` scaled from the applier's
     SPD (ratio #3), which turn order now reads.
-- id: astra-yao-a2-skill-atk-scaling
-  entity: "1515"
-  rule: U7
-  status: completed
-  category: bug
-  summary: >
-    Astra Yao's A2 CRIT DMG conversion ignores the ATK supplied by her own
-    Skill, so gaining the Skill buff can cross the stated ATK thresholds
-    without granting the corresponding CRIT DMG.
-  detail: >
-    A2 explicitly reads holder ATK after ordinary conversions in evaluated groups and
-    live currentStat. The active Skill 24%/E2-36% plus 300 and other timed ATK changes
-    feed each candidate without feedback. Exact E0 source regression gives2505.3257152
-    ATK and0.9 total CRIT DMG; E0/E2 floors/cap, six damage entries, expiry/refresh and
-    cached objectives pass. https://static.nanoka.cc/hsr/4.7.51/zh/character/1515.json

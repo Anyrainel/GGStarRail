@@ -164,6 +164,7 @@ export async function publishNanokaArtwork({
   catalogRoot,
   cached = false,
   outputDirectory = path.join(root, "data/source-assets"),
+  publicDirectory = path.join(root, "public/assets/ggstarrail"),
 }) {
   let previous = { entries: [] };
   try {
@@ -222,13 +223,19 @@ export async function publishNanokaArtwork({
           if (absent) return absent;
           const old = byUrl.get(request.source_url);
           let bytes;
+          let reusableFields;
           if (old) {
-            bytes = await readFile(path.join(outputDirectory, old.path));
-            if (sha256(bytes) !== old.sha256 || bytes.length !== old.byte_count)
+            const cachedBytes = await readFile(
+              path.join(outputDirectory, old.path)
+            );
+            if (
+              sha256(cachedBytes) !== old.sha256 ||
+              cachedBytes.length !== old.byte_count
+            )
               throw new Error(`Corrupted Nanoka cache: ${old.path}`);
             const policy = artworkEncodingPolicy(request.kind, request.variant);
             if (old.encoding === policy.id) {
-              await validateEncodedArtwork(old, bytes);
+              await validateEncodedArtwork(old, cachedBytes);
               const fields = { ...old };
               // Several rarity-specific Relic IDs share one URL/file. Cache
               // image fields only; preserve each current request's identity.
@@ -240,43 +247,44 @@ export async function publishNanokaArtwork({
                 "preview",
               ])
                 delete fields[key];
-              return fields;
+              if (cached) return fields;
+              reusableFields = fields;
             }
-            if (cached)
+            if (cached && !reusableFields)
               throw new Error(
                 `Stale artwork encoding; refresh required: ${request.source_url}`
               );
-            // Migrate existing originals once. A later policy change must fetch
-            // upstream again, never recompress an already optimized derivative.
-            if (old.source_sha256 !== old.sha256)
-              bytes = await fetchBytes(request.source_url);
-          } else {
-            if (cached)
-              throw new Error(
-                `Nanoka artwork is not cached: ${request.source_url}`
-              );
-            try {
-              bytes = await fetchBytes(request.source_url);
-            } catch (error) {
-              if (
-                request.kind === "character" &&
-                request.variant === "avatar" &&
-                error.message.startsWith("Source HTTP 404:")
-              ) {
-                const fallback = await acquireHoyowikiAvatarFallback(
-                  request,
-                  outputDirectory
-                );
-                return (
-                  fallback ?? {
-                    availability: "unavailable",
-                    source_http_status: 404,
-                  }
-                );
-              }
-              throw error;
-            }
           }
+          if (cached)
+            throw new Error(
+              `Nanoka artwork is not cached: ${request.source_url}`
+            );
+          try {
+            bytes = await fetchBytes(request.source_url);
+          } catch (error) {
+            if (old) throw error;
+            if (
+              request.kind === "character" &&
+              request.variant === "avatar" &&
+              error.message.startsWith("Source HTTP 404:")
+            ) {
+              const fallback = await acquireHoyowikiAvatarFallback(
+                request,
+                outputDirectory
+              );
+              return (
+                fallback ?? {
+                  availability: "unavailable",
+                  source_http_status: 404,
+                }
+              );
+            }
+            throw error;
+          }
+          // URLs are mutable upstream. Reuse the encoded derivative only after
+          // verifying the current source bytes, never by URL identity alone.
+          if (reusableFields && old.source_sha256 === sha256(bytes))
+            return reusableFields;
           const metadata = await sharp(bytes).metadata();
           if (metadata.format !== "webp" || !metadata.width || !metadata.height)
             throw new Error(`Invalid Nanoka WebP: ${request.source_url}`);
@@ -289,11 +297,7 @@ export async function publishNanokaArtwork({
           const hash = encoded.fields.sha256;
           const assetPath = `webp/${hash}.webp`;
           await writeFile(path.join(outputDirectory, assetPath), bytes);
-          const publicPath = path.join(
-            root,
-            "public/assets/ggstarrail",
-            assetPath
-          );
+          const publicPath = path.join(publicDirectory, assetPath);
           await mkdir(path.dirname(publicPath), { recursive: true });
           await copyFile(path.join(outputDirectory, assetPath), publicPath);
           return {

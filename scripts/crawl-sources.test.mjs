@@ -6,11 +6,12 @@ import path from "node:path";
 import test from "node:test";
 import sharp from "sharp";
 import { encodeArtwork, validateEncodedArtwork } from "./artwork-encoding.mjs";
-import { reusableWebpAsset, sha256 } from "./crawl-common.mjs";
+import { reusableWebpAsset, sha256, webpAsset } from "./crawl-common.mjs";
 import {
   currencyWarAssetKinds,
   currencyWarAssetRequests,
   currencyWarIconUrl,
+  publishCurrencyWarAssets,
 } from "./currency-war-assets.mjs";
 import {
   achievementHeadings,
@@ -69,7 +70,7 @@ test("artwork compression bounds each image kind without losing alpha or upscali
   }
 });
 
-test("cached optimized Relic art preserves separate rarity IDs sharing one source", async (t) => {
+test("Relic refresh checks mutable source bytes and preserves separate rarity IDs", async (t) => {
   const directory = await mkdtemp(
     path.join(os.tmpdir(), "ggsr-artwork-cache-")
   );
@@ -111,7 +112,7 @@ test("cached optimized Relic art preserves separate rarity IDs sharing one sourc
   const original = await sharp({
     create: { width: 32, height: 32, channels: 4, background: "transparent" },
   })
-    .png()
+    .webp()
     .toBuffer();
   const encoded = await encodeArtwork(original, "relic-piece");
   const assetPath = `webp/${encoded.fields.sha256}.webp`;
@@ -133,6 +134,92 @@ test("cached optimized Relic art preserves separate rarity IDs sharing one sourc
     ["31011", "41011"]
   );
   assert.equal(result[0].path, result[1].path);
+  const publicDirectory = path.join(directory, "public");
+  let current = original;
+  let requests = 0;
+  t.mock.method(globalThis, "fetch", async () => {
+    requests++;
+    return new Response(current);
+  });
+  const options = { catalogRoot, outputDirectory, publicDirectory };
+  const manifestPath = path.join(outputDirectory, "manifest.json");
+  const previousManifest = await readFile(manifestPath, "utf8");
+  const refreshed = await publishNanokaArtwork(options);
+  assert.equal(requests, 1, "shared URL is fetched once per refresh");
+  assert.deepEqual(refreshed, result);
+  assert.equal(await readFile(manifestPath, "utf8"), previousManifest);
+  current = await sharp({
+    create: {
+      width: 32,
+      height: 32,
+      channels: 4,
+      background: { r: 177, g: 43, b: 98, alpha: 0.7 },
+    },
+  })
+    .webp()
+    .toBuffer();
+  const changed = await publishNanokaArtwork(options);
+  assert.notEqual(changed[0].path, result[0].path);
+  assert.equal(changed[0].source_sha256, sha256(current));
+  assert.equal(changed[0].path, changed[1].path);
+  const validManifest = await readFile(manifestPath, "utf8");
+  t.mock.method(
+    globalThis,
+    "fetch",
+    async () => new Response(null, { status: 404 })
+  );
+  await assert.rejects(publishNanokaArtwork(options), /Source HTTP 404/);
+  assert.equal(await readFile(manifestPath, "utf8"), validManifest);
+});
+
+test("Currency War source refresh reuses unchanged encoding and detects changed bytes", async (t) => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), "ggsr-live-artwork-"));
+  t.after(async () => {
+    assert.equal(path.dirname(directory), path.resolve(os.tmpdir()));
+    await rm(directory, { recursive: true });
+  });
+  let current = await sharp({
+    create: { width: 16, height: 16, channels: 4, background: "red" },
+  })
+    .webp()
+    .toBuffer();
+  let requests = 0;
+  t.mock.method(globalThis, "fetch", async () => {
+    requests++;
+    return new Response(current);
+  });
+  const url =
+    "https://static.nanoka.cc/assets/hsr/gridfight/equipment/test.webp";
+  const options = { refresh: true, assetDirectory: directory };
+  const first = await webpAsset(url, undefined, undefined, options);
+  assert.deepEqual(await webpAsset(url, undefined, first, options), first);
+  assert.equal(requests, 2);
+  assert.deepEqual(
+    await webpAsset(url, undefined, first, { assetDirectory: directory }),
+    first
+  );
+  assert.equal(requests, 2, "offline reuse makes no request");
+  current = await sharp({
+    create: { width: 16, height: 16, channels: 4, background: "blue" },
+  })
+    .webp()
+    .toBuffer();
+  const changed = await webpAsset(url, undefined, first, options);
+  assert.notEqual(changed.path, first.path);
+  assert.equal(changed.source_sha256, sha256(current));
+  t.mock.method(
+    globalThis,
+    "fetch",
+    async () => new Response(null, { status: 404 })
+  );
+  await assert.rejects(
+    webpAsset(url, undefined, changed, options),
+    /Source HTTP 404/
+  );
+  assert.equal(
+    sha256(await readFile(path.join(directory, changed.path))),
+    changed.sha256
+  );
 });
 
 for (const format of ["png", "webp"])
@@ -686,6 +773,39 @@ test("Currency War artwork inventory validates source checksums and revision", a
     result.requests.map((entry) => entry.kind),
     Object.values(currencyWarAssetKinds)
   );
+  const outputDirectory = path.join(directory, "assets");
+  const publicDirectory = path.join(directory, "public");
+  await mkdir(outputDirectory);
+  await writeFile(
+    path.join(outputDirectory, "manifest.json"),
+    JSON.stringify({
+      schema_version: "3.0.0",
+      source_revision: revision,
+      entries: [],
+    })
+  );
+  const source = await sharp({
+    create: { width: 16, height: 16, channels: 4, background: "green" },
+  })
+    .webp()
+    .toBuffer();
+  t.mock.method(globalThis, "fetch", async () => new Response(source));
+  const options = {
+    referenceRoot: directory,
+    outputDirectory,
+    publicDirectory,
+  };
+  await publishCurrencyWarAssets(options);
+  const assetManifestPath = path.join(outputDirectory, "manifest.json");
+  const before = await readFile(assetManifestPath, "utf8");
+  await publishCurrencyWarAssets(options);
+  assert.equal(await readFile(assetManifestPath, "utf8"), before);
+  const assetEntries = JSON.parse(before).entries;
+  assert.deepEqual(
+    assetEntries.map((entry) => entry.kind).sort(),
+    Object.values(currencyWarAssetKinds).sort()
+  );
+  assert.equal(new Set(assetEntries.map((entry) => entry.path)).size, 1);
 
   const file = path.join(directory, "currency_war_bonds.json");
   const original = await readFile(file, "utf8");

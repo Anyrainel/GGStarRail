@@ -92,7 +92,7 @@ describe.each(["en", "zh-CN"] as const)(
       ]);
 
       expect(HSR_REFERENCE_REVISION).toBe(
-        "dad9155eb00fdeda31fb8456507c53590d49071f"
+        "2c8a218502ebfccaf6e01675b0bdf6948d723bbb"
       );
       expect(HSR_REFERENCE_MANIFEST.schema_version).toBe("2.1.0");
       expect(achievementIds.size).toBe(1993);

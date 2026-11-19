@@ -106,12 +106,17 @@ damage are scaled by the chance.
 - Cycles: the first is 150 AV, then 100 AV each [COM].
 - Action advance/delay changes the distance by the fraction × 10,000.
 - Extra turns run immediately after the current turn, or before the next turn
-  when an Ultimate grants them. Ultimates cannot be used during them [GT], and
-  they do not reset the gauge. A probabilistic extra turn accumulates: two
-  50% grants make one extra turn.
-- Ultimates are checked before every turn and after every action. They are
-  cast in slot order when Energy (or the kit's Ultimate resource) is full and
-  the kit's policy agrees.
+  when an Ultimate grants them, and do not reset the gauge. Ellen's Revelry
+  Instant and Astra Yao's Zero Link extra turns explicitly permit Ultimate
+  insertion [GT: Nanoka 4.7.52, C1514 E6 and skills 151405/151505]. The engine
+  checks ready Ultimates before entering each extra turn (before `turnStart`
+  and its countdown); a queued Zero Link attack sequence resolves in full
+  before that window. A probabilistic
+  extra turn accumulates: two 50% grants make one extra turn.
+- Ultimates are checked before normal and extra turns, after the normal turn
+  and its extra turns resolve, and between abilities that do not end a turn.
+  Attacks themselves resolve atomically. Ultimates are cast in slot order when
+  Energy (or the kit's Ultimate resource) is full and the kit's policy agrees.
 - Characters outside the Action Order cannot cast, unless the Ultimate is
   marked usable while Departed.
 - Follow-up actions queue after the current action; actions queued at turn

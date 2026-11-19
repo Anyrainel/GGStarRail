@@ -96,6 +96,18 @@ describe("Nanoka Zenless combat previews", () => {
       expect(count("ally:1", "zeroLinkCadenza")).toBe(astraUlts);
       expect(count("ally:0", "zeroLinkBasic")).toBe(astraUlts);
       expect(count("ally:0", "zeroLinkDiveEnd")).toBe(astraUlts);
+      for (const [index, action] of actions.entries()) {
+        if (action.abilityId !== "ultimate") continue;
+        const sequence =
+          action.unitId === "ally:0"
+            ? ["zeroLinkDiveStart", "zeroLinkMinuet"]
+            : ["zeroLinkCadenza", "zeroLinkBasic", "zeroLinkDiveEnd"];
+        expect(
+          actions
+            .slice(index + 1, index + 1 + sequence.length)
+            .map((next) => next.abilityId)
+        ).toEqual(sequence);
+      }
       for (let index = 1; index < actions.length; index += 1) {
         const action = actions[index];
         if (action.abilityId.startsWith("zeroLink")) {

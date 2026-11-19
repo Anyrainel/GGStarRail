@@ -50,10 +50,24 @@ export async function mapConcurrent(values, action, concurrency = 6) {
   return result;
 }
 
-export async function webpAsset(url, frame, previous) {
-  const key = `${url}#${frame ?? "default"}`;
+export async function webpAsset(
+  url,
+  frame,
+  previous,
+  {
+    refresh = false,
+    assetDirectory = path.join(root, "public/assets/ggstarrail"),
+  } = {}
+) {
+  const key = `${assetDirectory}#${refresh}#${url}#${frame ?? "default"}`;
   if (!assetPromises.has(key)) {
-    const pending = reuseOrEncodeAsset(url, frame, previous);
+    const pending = reuseOrEncodeAsset(
+      url,
+      frame,
+      previous,
+      refresh,
+      assetDirectory
+    );
     assetPromises.set(key, pending);
     pending.then(
       () => assetPromises.delete(key),
@@ -63,10 +77,24 @@ export async function webpAsset(url, frame, previous) {
   return assetPromises.get(key);
 }
 
-async function reuseOrEncodeAsset(url, frame, previous) {
-  return (
-    (await reusableWebpAsset(url, frame, previous)) ?? encodeAsset(url, frame)
+async function reuseOrEncodeAsset(
+  url,
+  frame,
+  previous,
+  refresh,
+  assetDirectory
+) {
+  const reusable = await reusableWebpAsset(
+    url,
+    frame,
+    previous,
+    assetDirectory
   );
+  if (!refresh)
+    return reusable ?? encodeAsset(url, frame, undefined, assetDirectory);
+  const bytes = await fetchBytes(url);
+  if (reusable && previous.source_sha256 === sha256(bytes)) return reusable;
+  return encodeAsset(url, frame, bytes, assetDirectory);
 }
 
 export async function reusableWebpAsset(
@@ -95,8 +123,8 @@ export async function reusableWebpAsset(
   return null;
 }
 
-async function encodeAsset(url, frame) {
-  const bytes = await fetchBytes(url);
+async function encodeAsset(url, frame, bytes, assetDirectory) {
+  bytes ??= await fetchBytes(url);
   if (frame !== undefined) {
     const metadata = await sharp(bytes, { animated: true }).metadata();
     if (metadata.pages !== 2)
@@ -109,11 +137,7 @@ async function encodeAsset(url, frame) {
     .webp({ quality: 90, alphaQuality: 100, effort: 4 })
     .toBuffer();
   const hash = sha256(output);
-  const target = path.join(
-    root,
-    "public/assets/ggstarrail/webp",
-    `${hash}.webp`
-  );
+  const target = path.join(assetDirectory, "webp", `${hash}.webp`);
   await mkdir(path.dirname(target), { recursive: true });
   await writeFile(target, output);
   return {

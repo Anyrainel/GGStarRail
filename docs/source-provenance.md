@@ -194,7 +194,9 @@ content-hashed WebPs to `data/source-assets/`. Each manifest entry preserves the
 source URL, source image checksum, WebP checksum, and encoded byte count. The
 tracked source-asset restore step adds these four asset kinds to the runtime
 lookup, so archive pages serve local artwork through the usual asset helpers.
-The producer's source refresh includes acquisition; cached preparation only verifies existing
+The producer's source refresh downloads current artwork even when its URL is
+unchanged. Matching source checksums reuse the existing encoded files; changed
+bytes produce new content-addressed files. Cached preparation only verifies existing
 artwork and fails if an image is missing. A previously unknown icon namespace
 also fails for explicit review instead of generating an unverified URL.
 
@@ -246,6 +248,7 @@ WebP is kept unchanged if encoding would increase its size. Metadata is removed
 from generated images. The 256px equipment width covers an 80 CSS px icon at 3×
 pixel density. Currency War's existing small 128/256px icons remain unchanged.
 
+Normal acquisition verifies current source bytes before reusing a derivative.
 Cached acquisition verifies the current policy and never re-encodes a derivative.
 On a policy change, normal acquisition downloads the original source again;
 the one-time original-to-optimized migration can use a verified original already
