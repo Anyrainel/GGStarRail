@@ -910,7 +910,7 @@
     reduction to those extra instances. Obtain the corresponding ability
     configuration or controlled Toughness measurements with three versus
     six Bite and with E6 to establish any additional reduction.
-    Rechecked against live 4.7.52 and TBGD 2c8a218502eb on 2026-11-19.
+    Rechecked against live 4.7.52 and TBGD 2c8a218502eb on 2026-11-23.
     Triage keeps this open. The current bilingual dossier and preview
     facts identify only the base Blast reduction, and the available raw
     TurnBasedGameData cache supplies no Ellen ability config to separate
@@ -918,6 +918,8 @@
     bounce, Toughness per E6-added bounce, and any shared total or cap.
     Compare the same enemy and break-efficiency state at three/six Bite
     and E0/E6, or obtain the corresponding raw attack definitions.
+    Live EN SHA256 9f845d11fa39ad09c07477bbe1ccb970753821eb0f4e695bf57806756599b65b;
+    ZH SHA256 082fa1a2fcb1fc0053e0d061257764dee544029409a57abb8b7fc72075ab808f.
     https://static.nanoka.cc/hsr/4.7.52/zh/character/1514.json
 - id: ellen-151418-variant-source
   entity: "1514"
@@ -939,11 +941,13 @@
     source text establishing whether151418 replaces a particular route and
     how its levels map before assigning its damage rows to an existing action.
     Do not select the highest source row or invent an activation condition.
-    Rechecked against live 4.7.52 and TBGD 2c8a218502eb on 2026-11-19.
+    Rechecked against live 4.7.52 and TBGD 2c8a218502eb on 2026-11-23.
     Triage keeps this open. The source dossier confirms empty bilingual
     descriptions, ten source rows, and an unknown normal level cap. The
     available raw cache provides no ability selecting this row. Required
     evidence is its activation/dispatch path, whether it substitutes for
     a documented dive, and its Trace-level/Eidolon mapping. Damage rows
     and the shared display name alone leave that relationship unresolved.
+    Live EN/ZH detail hashes match those recorded for ellen-dive-extra-toughness;
+    both have null descriptions and no Trace/Eidolon reference to 151418.
     https://static.nanoka.cc/hsr/4.7.52/zh/character/1514.json
