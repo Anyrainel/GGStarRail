@@ -7,7 +7,7 @@ import {
 import { defineCharacter } from "../../kit/character";
 
 const BITE = "ellen-sharks-gotta-bite";
-const HEAT_OVERFLOW = "ellen-heat-overflow";
+const A4_ADVANCES = "ellen-a4-advances";
 const REVELRY = "ellen-revelry-instant";
 
 /** Ellen — Destruction, Ice. */
@@ -44,12 +44,6 @@ export default defineCharacter("1514", (k) => {
         filter: { tags: ["basic"] },
       },
     ],
-  });
-  const nextDive = k.status({ id: "ellen-next-dive", origin: "ultimate" });
-  const diveBoost = k.status({
-    id: "ellen-dive-ultimate-boost",
-    origin: "ultimate",
-    modifiers: [{ stat: "dmgBoost", value: k.param("03", 3) }],
   });
   const nextDiveCrit = k.status({ id: "ellen-next-dive-crit", origin: "e2" });
   const diveCrit = k.status({
@@ -92,12 +86,15 @@ export default defineCharacter("1514", (k) => {
   });
 
   const gainBite = (ctx: BattleApi, owner: UnitView, amount: number) => {
-    // Six Bite, two excess points per Heat, and two Heat maximum are
-    // stated directly by the Talent and Diving Status.
     const overflow = Math.max(0, owner.counter(BITE) + amount * ctx.weight - 6);
     ctx.addCounter(owner, BITE, amount, 6);
-    if (k.a(2) && overflow > 0) {
-      ctx.addCounter(owner, HEAT_OVERFLOW, overflow / ctx.weight, 4);
+    if (
+      k.a(2) &&
+      overflow > 0 &&
+      owner.counter(A4_ADVANCES) < k.traceParam(2, 3)
+    ) {
+      ctx.advanceAction(owner, k.traceParam(2, 2));
+      ctx.addCounter(owner, A4_ADVANCES, 1);
     }
   };
   const priorityTarget = (ctx: {
@@ -143,7 +140,10 @@ export default defineCharacter("1514", (k) => {
   });
   k.on("battleStart", "talent", { subject: "any" }, (ctx) => {
     ctx.summon(ctx.self, sharkboo.id);
-    if (k.a(2)) gainBite(ctx, ctx.self, 3);
+    if (k.a(2)) gainBite(ctx, ctx.self, k.traceParam(2, 1));
+  });
+  k.on("turnEnd", "a4", { subject: "self" }, (ctx) => {
+    ctx.setCounter(ctx.self, A4_ADVANCES, 0);
   });
   k.on(
     "actionEnd",
@@ -206,10 +206,6 @@ export default defineCharacter("1514", (k) => {
     if (consumesBite) ctx.setCounter(ctx.self, BITE, 0);
     if (ctx.target && isEnemy(ctx.target))
       ctx.applyStatus(ctx.target, biteMark);
-    if (ctx.self.has(nextDive)) {
-      ctx.applyStatus(ctx.self, diveBoost);
-      ctx.removeStatus(ctx.self, nextDive);
-    }
     if (k.e(2) && ctx.self.has(nextDiveCrit)) {
       ctx.applyStatus(ctx.self, diveCrit);
       ctx.removeStatus(ctx.self, nextDiveCrit);
@@ -229,32 +225,17 @@ export default defineCharacter("1514", (k) => {
         { targets: ctx.targetsHit(), abilityId: ctx.abilityId }
       );
     }
-    for (const status of [
-      diveBoost,
-      diveCrit,
-      sixBiteIgnore,
-      biteResPen,
-      revelryResPen,
-    ]) {
+    for (const status of [diveCrit, sixBiteIgnore, biteResPen, revelryResPen]) {
       ctx.removeStatus(ctx.self, status);
     }
-    const summoned = ctx.findSummon(ctx.self, sharkboo.id);
     if (spent >= 6) {
-      if (k.a(2)) {
-        const overflow = ctx.self.counter(HEAT_OVERFLOW);
-        const heat = Math.floor(overflow / 2);
-        ctx.setCounter(ctx.self, HEAT_OVERFLOW, overflow - 2 * heat);
-        gainBite(ctx, ctx.self, heat);
-        if (k.a(3) && summoned) {
-          ctx.advanceAction(summoned, heat * k.traceParam(3, 1));
-        }
-      }
       if (k.e(1)) {
         ctx.advanceAction(ctx.self, k.rankParam(1, 1));
         gainBite(ctx, ctx.self, k.rankParam(1, 2));
       }
     }
     // E2 explicitly states 100% action advance without a parameter.
+    const summoned = ctx.findSummon(ctx.self, sharkboo.id);
     if (k.e(2) && summoned) ctx.advanceAction(summoned, 1);
     if (finishesLink) consumeRevelry(ctx);
   };
@@ -291,7 +272,6 @@ export default defineCharacter("1514", (k) => {
           { targets: marked, abilityId: "ultimate" }
         );
       }
-      ctx.applyStatus(ctx.self, nextDive);
       if (k.e(6)) {
         ctx.addCounter(ctx.self, REVELRY, k.rankParam(6, 1), k.rankParam(6, 2));
       }

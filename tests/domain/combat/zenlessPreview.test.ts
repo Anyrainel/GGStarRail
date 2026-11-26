@@ -10,7 +10,7 @@ import {
 } from "@/domain/combat/kit/character";
 import { createKitRegistry } from "@/domain/combat/kit/registry";
 import type { CombatReferenceData } from "@/domain/combat/model/data";
-import { finalStat, readStat } from "@/domain/combat/model/stats";
+import { readStat } from "@/domain/combat/model/stats";
 import { simulateTeam } from "@/domain/combat/simulate";
 import { type MemberInput, SCENARIO_PRESETS } from "@/domain/combat/team/input";
 import { bonusAbilityTraceId } from "@/domain/game-account/traces";
@@ -210,9 +210,9 @@ describe("Nanoka Zenless combat previews", () => {
   it.each([
     ["1515", 1, true],
     ["1515", 0, true],
-    ["1309", 1, false],
+    ["1309", 1, true],
   ] as const)(
-    "handles Shine Bright's lineup and Energy gates for %s in slot%s",
+    "applies Shine Bright's Ultimate effects to every ally for %s in slot%s",
     (wearerId, wearerSlot, hasMelody) => {
       const recipient = member(ellen.id);
       const wearer = member(wearerId, {
@@ -229,16 +229,6 @@ describe("Nanoka Zenless combat previews", () => {
           relicSets: [],
         })
       );
-      const first = result.team.units().get("ally:0");
-      if (!first) throw new Error("Missing first Character");
-      const firstTurn = result.log.actions.find(
-        (action) => action.unitId === first.id && action.mode === "turn"
-      );
-      const expectedGauge = wearerSlot === 0 ? 10000 : 7500;
-      expect(firstTurn?.time).toBeCloseTo(
-        expectedGauge / finalStat(first.panel, "spd"),
-        7
-      );
       const recipientId = wearerSlot === 0 ? "ally:1" : "ally:0";
       const unit = result.team.units().get(recipientId);
       const group = result.model.groups.find(
@@ -253,7 +243,7 @@ describe("Nanoka Zenless combat previews", () => {
       );
       expect(
         readStat(stats, "critDmg") - readStat(unit.panel, "critDmg")
-      ).toBeCloseTo(hasMelody ? 0.48 : 0, 8);
+      ).toBeCloseTo(hasMelody ? 0.4 : 0, 8);
     }
   );
 });

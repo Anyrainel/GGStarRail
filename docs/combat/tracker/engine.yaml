@@ -1066,3 +1066,19 @@
     ordinary Aha116/Silver Wolf42 inputs.
     https://static.nanoka.cc/hsr/4.7.51/zh/character/8009.json
     https://static.nanoka.cc/hsr/4.7.51/zh/character/1511.json
+- id: engine-enemy-current-hp-targeting
+  entity: engine
+  rule: U12
+  status: open
+  category: engine-gap
+  summary: >
+    The battle has no current HP for enemies or target-selective deferred
+    damage, so effects selecting the highest-current-HP enemy among targets
+    cannot be represented.
+  detail: >
+    Affects C1515 Astra Yao E1 and C1403 Tribbie Zone. The scenario needs
+    concrete enemy Max/current HP inputs, evaluated damage must update those
+    values, and a deferred damage-tally release must accept one selected enemy
+    instead of splitting over all enemies. This is distinct from enemy-kill
+    options and C1511's phase/debt accounting: it only establishes current-HP
+    target selection for a known action's targetsHit.

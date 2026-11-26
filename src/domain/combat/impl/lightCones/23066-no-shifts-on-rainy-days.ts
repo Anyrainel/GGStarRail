@@ -47,19 +47,14 @@ export default defineLightCone("23066", (k) => {
     ctx.applyStatus(ctx.self, snack);
     syncMood(ctx);
   });
-  k.on(
-    "actionStart",
-    "lightCone",
-    {
-      abilityKinds: ["ultimate"],
-      // The source explicitly requires at least 200 Energy in one use.
-      when: (event) => (event.energySpent ?? 0) >= 200,
-    },
-    (ctx) => {
-      ctx.applyStatus(ctx.self, icedDrink);
-      syncMood(ctx);
-    }
-  );
+  k.on("battleStart", "lightCone", { subject: "any" }, (ctx) => {
+    ctx.applyStatus(ctx.self, icedDrink);
+    syncMood(ctx);
+  });
+  k.on("actionStart", "lightCone", { abilityKinds: ["ultimate"] }, (ctx) => {
+    ctx.applyStatus(ctx.self, icedDrink);
+    syncMood(ctx);
+  });
   k.on(
     "statusRemoved",
     "lightCone",

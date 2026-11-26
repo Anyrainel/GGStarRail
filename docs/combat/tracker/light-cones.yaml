@@ -1,5 +1,4 @@
 # Combat translation tracker: light-cones. Schema: .agents/skills/hsr-combat/tracking.md
-
 - id: the-birth-of-the-self-enemy-hp
   entity: "21006"
   rule: U12

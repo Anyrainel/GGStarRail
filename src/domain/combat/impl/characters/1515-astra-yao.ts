@@ -3,6 +3,7 @@ import { defineCharacter } from "../../kit/character";
 import type { StatusDef } from "../../kit/model";
 
 const ULTIMATES = "astra-yao-ultimates";
+const E1_TALLY_START = "astra-yao-e1-tally-start";
 
 /** Astra Yao — Harmony, Quantum. */
 export default defineCharacter("1515", (k) => {
@@ -37,15 +38,6 @@ export default defineCharacter("1515", (k) => {
     id: "astra-yao-zone",
     origin: "ultimate",
     duration: zoneDuration,
-    modifiers: k.e(2)
-      ? [
-          {
-            stat: "dmgBoost",
-            value: k.rankParam(2, 2),
-            filter: { tags: ["additional"] },
-          },
-        ]
-      : [],
   });
   const vulnerability = k.status({
     id: "astra-yao-zone-vulnerability",
@@ -74,20 +66,9 @@ export default defineCharacter("1515", (k) => {
       {
         stat: "dmgBoost",
         value: k.param("04", 1),
-        filter: { tags: ["basic"] },
+        filter: k.e(2) ? undefined : { tags: ["basic"] },
       },
     ],
-  });
-  const allAttackBoost = k.status({
-    id: "astra-yao-syncopation-all-attacks",
-    origin: "e1",
-    maxStacks: k.param("04", 3),
-    modifiers: k.e(1)
-      ? [
-          { stat: "dmgBoost", value: k.param("04", 1) },
-          { stat: "defIgnore", value: k.rankParam(1, 1) },
-        ]
-      : [],
   });
   const nevernight = k.status({
     id: "astra-yao-nevernight-tour",
@@ -106,15 +87,8 @@ export default defineCharacter("1515", (k) => {
   };
   const syncBuffs = (ctx: BattleApi) => {
     const stacks = ctx.self.stacks(syncopation);
-    const expanded = k.e(1) && ctx.self.has(zone);
     for (const ally of ctx.allies) {
-      setStacks(
-        ctx,
-        ally,
-        basicBoost,
-        !expanded && ally.kind === "character" ? stacks : 0
-      );
-      setStacks(ctx, ally, allAttackBoost, expanded ? stacks : 0);
+      setStacks(ctx, ally, basicBoost, stacks);
       setStacks(ctx, ally, nevernight, k.a(3) && stacks > 0 ? 1 : 0);
     }
   };
@@ -128,11 +102,7 @@ export default defineCharacter("1515", (k) => {
     { subject: "ally", attack: true },
     (ctx, event) => {
       const basicBonus =
-        k.a(3) &&
-        event.unit.kind === "character" &&
-        event.abilityKind === "basic"
-          ? k.traceParam(3, 2)
-          : 0;
+        k.a(3) && event.abilityKind === "basic" ? k.traceParam(3, 2) : 0;
       // Both descriptions name their counts directly: one per attack,
       // plus A6's parameterized amount for a Character's Basic ATK.
       gainSyncopation(ctx, 1 + basicBonus);
@@ -174,7 +144,6 @@ export default defineCharacter("1515", (k) => {
     });
   }
   k.on("battleStart", "talent", { subject: "any" }, (ctx) => {
-    if (k.e(1)) ctx.gainEnergy(ctx.self, k.rankParam(1, 3));
     if (k.e(6)) gainSyncopation(ctx, k.rankParam(6, 4));
   });
 
@@ -255,6 +224,36 @@ export default defineCharacter("1515", (k) => {
       }
     },
   });
+  k.on(
+    "actionStart",
+    "e1",
+    {
+      subject: "ally",
+      abilityKinds: ["basic"],
+      attack: true,
+      when: (event, self) => event.unit.kind === "character" && self.has(zone),
+    },
+    (ctx) => ctx.setCounter(ctx.self, E1_TALLY_START, ctx.beginDamageTally())
+  );
+  k.on(
+    "actionEnd",
+    "e1",
+    {
+      subject: "ally",
+      abilityKinds: ["basic"],
+      attack: true,
+      when: (event, self) => event.unit.kind === "character" && self.has(zone),
+    },
+    (ctx) => {
+      ctx.releaseDamageTally(
+        ctx.self.counter(E1_TALLY_START),
+        k.rankParam(1, 1),
+        {
+          abilityId: "e1TrueDamage",
+        }
+      );
+    }
+  );
   k.on(
     "actionEnd",
     "ultimate",

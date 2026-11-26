@@ -1,4 +1,23 @@
 # Combat translation tracker: harmony. Schema: .agents/skills/hsr-combat/tracking.md
+- id: astra-yao-e1-highest-hp-target
+  entity: "1515"
+  rule: U12
+  status: open
+  category: engine-gap
+  summary: >
+    Astra Yao E1's True DMG must target the highest-current-HP enemy among
+    those hit by the qualifying Basic ATK, but the battle model has no enemy
+    HP state or target-selective damage-tally API.
+  detail: >
+    Nanoka 4.7.53 E1 says its True DMG is dealt to the hit target with the
+    highest current HP. The current implementation uses releaseDamageTally,
+    which evenly records the tally over every enemy in the battle and therefore
+    cannot preserve the required hit-target/highest-HP selection. Blocked on
+    engine-enemy-current-hp-targeting. Once enemy current HP and a
+    target-selective tally release exist, select the highest-current-HP enemy
+    from the qualifying Basic ATK's targetsHit and release the E1 True DMG
+    only to it. Keep the sourced ratio and Basic-ATK/Zone gate. Dossier C
+    1515, reviewed 2026-11-26.
 - id: asta-burn-base
   entity: "1009"
   rule: C2
