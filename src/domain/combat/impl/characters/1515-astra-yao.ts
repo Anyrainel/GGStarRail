@@ -55,7 +55,7 @@ export default defineCharacter("1515", (k) => {
   const syncopation = k.status({
     id: "astra-yao-syncopation",
     origin: "talent",
-    duration: { turns: k.param("04", 2) },
+    duration: { turns: k.param("04", 2), countdown: "turnStart" },
     maxStacks: k.param("04", 3),
   });
   const basicBoost = k.status({

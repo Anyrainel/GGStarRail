@@ -51,25 +51,23 @@ export default defineCharacter("1514", (k) => {
     origin: "e2",
     modifiers: k.e(2) ? [{ stat: "critDmg", value: k.rankParam(2, 2) }] : [],
   });
-  const sixBiteIgnore = k.status({
-    id: "ellen-six-bite-def-ignore",
+  const diveResPen = k.status({
+    id: "ellen-dive-res-pen",
     origin: "e1",
-    modifiers: k.e(1) ? [{ stat: "defIgnore", value: k.rankParam(1, 3) }] : [],
-  });
-  const biteResPen = k.status({
-    id: "ellen-bite-res-pen",
-    origin: "e4",
-    // The Talent states a six-point cap without a parameter.
-    maxStacks: 6,
-    modifiers: k.e(4)
+    modifiers: k.e(1)
       ? [
           {
             stat: "resPen",
-            value: k.rankParam(4, 1),
+            value: k.rankParam(1, 3),
             filter: { combatTypes: ["Ice"] },
           },
         ]
       : [],
+  });
+  const diveDefIgnore = k.status({
+    id: "ellen-dive-def-ignore",
+    origin: "e4",
+    modifiers: k.e(4) ? [{ stat: "defIgnore", value: k.rankParam(4, 1) }] : [],
   });
   const revelryResPen = k.status({
     id: "ellen-revelry-res-pen",
@@ -86,15 +84,21 @@ export default defineCharacter("1514", (k) => {
   });
 
   const gainBite = (ctx: BattleApi, owner: UnitView, amount: number) => {
-    const overflow = Math.max(0, owner.counter(BITE) + amount * ctx.weight - 6);
+    const overflow = Math.max(0, owner.counter(BITE) + amount - 6);
     ctx.addCounter(owner, BITE, amount, 6);
     if (
       k.a(2) &&
+      ctx.weight > 0 &&
       overflow > 0 &&
       owner.counter(A4_ADVANCES) < k.traceParam(2, 3)
     ) {
-      ctx.advanceAction(owner, k.traceParam(2, 2));
-      ctx.addCounter(owner, A4_ADVANCES, 1);
+      const triggers = Math.min(
+        Math.min(overflow, k.traceParam(2, 3)) * ctx.weight,
+        k.traceParam(2, 3) - owner.counter(A4_ADVANCES)
+      );
+      // Cap each occurrence before weighting, then enforce the turn's expected limit.
+      ctx.advanceAction(owner, (triggers * k.traceParam(2, 2)) / ctx.weight);
+      ctx.addCounter(owner, A4_ADVANCES, triggers / ctx.weight);
     }
   };
   const priorityTarget = (ctx: {
@@ -124,10 +128,10 @@ export default defineCharacter("1514", (k) => {
         after: (ctx) => {
           const ellen = ctx.self.owner;
           if (!ellen) return;
-          if (k.a(3)) gainBite(ctx, ellen, 1);
+          if (k.a(3)) gainBite(ctx, ellen, k.traceParam(3, 1));
           if (k.e(2)) {
-            ctx.gainEnergy(ellen, k.rankParam(2, 1));
-            gainBite(ctx, ellen, k.rankParam(2, 3));
+            // 4.7.54 EN retains stale #3; ZH and parameters use #1 for Bite.
+            gainBite(ctx, ellen, k.rankParam(2, 1));
             ctx.applyStatus(ellen, nextDiveCrit);
           }
         },
@@ -142,6 +146,11 @@ export default defineCharacter("1514", (k) => {
     ctx.summon(ctx.self, sharkboo.id);
     if (k.a(2)) gainBite(ctx, ctx.self, k.traceParam(2, 1));
   });
+  if (k.e(1)) {
+    k.on("turnStart", "e1", { subject: "self" }, (ctx) =>
+      gainBite(ctx, ctx.self, k.rankParam(1, 2))
+    );
+  }
   k.on("turnEnd", "a4", { subject: "self" }, (ctx) => {
     ctx.setCounter(ctx.self, A4_ADVANCES, 0);
   });
@@ -177,6 +186,11 @@ export default defineCharacter("1514", (k) => {
       id,
       kind: "basic",
       skillPoints,
+      // ZH explicitly grants an additional Bite beyond the Talent's point.
+      after:
+        id === "zeroLinkBasic"
+          ? (ctx) => gainBite(ctx, ctx.self, 1)
+          : undefined,
       hits: [
         { shape: "single", main: k.param("01", 1), toughness: { main: 10 } },
       ],
@@ -210,29 +224,30 @@ export default defineCharacter("1514", (k) => {
       ctx.applyStatus(ctx.self, diveCrit);
       ctx.removeStatus(ctx.self, nextDiveCrit);
     }
-    if (k.e(1) && spent >= 6) ctx.applyStatus(ctx.self, sixBiteIgnore);
-    if (k.e(4) && spent > 0)
-      ctx.applyStatus(ctx.self, biteResPen, { setStacks: spent });
+    if (k.e(1)) ctx.applyStatus(ctx.self, diveResPen);
+    if (k.e(4)) ctx.applyStatus(ctx.self, diveDefIgnore);
     if (k.e(6)) ctx.applyStatus(ctx.self, revelryResPen);
   };
   const finishDive = (ctx: ActionContext, finishesLink: boolean) => {
     const spent = Number(ctx.scratch.get("biteSpent") ?? 0);
-    const bounces = Math.max(0, spent - 3) + (k.e(6) ? k.rankParam(6, 5) : 0);
+    const zeroLink = ctx.abilityId !== "iceSeaDive";
+    const bounces = zeroLink ? k.param("05", 2) : Math.max(0, spent - 3);
     if (bounces > 0) {
       // The source prioritizes the primary target and its adjacent targets.
       ctx.deal(
-        { shape: "bounce", each: k.param("08", 3), bounces },
+        {
+          shape: "bounce",
+          each: k.param(zeroLink ? "05" : "08", zeroLink ? 1 : 3),
+          bounces,
+        },
         { targets: ctx.targetsHit(), abilityId: ctx.abilityId }
       );
     }
-    for (const status of [diveCrit, sixBiteIgnore, biteResPen, revelryResPen]) {
+    for (const status of [diveCrit, diveResPen, diveDefIgnore, revelryResPen]) {
       ctx.removeStatus(ctx.self, status);
     }
-    if (spent >= 6) {
-      if (k.e(1)) {
-        ctx.advanceAction(ctx.self, k.rankParam(1, 1));
-        gainBite(ctx, ctx.self, k.rankParam(1, 2));
-      }
+    if (k.e(1) && spent >= 6) {
+      ctx.advanceAction(ctx.self, k.rankParam(1, 1));
     }
     // E2 explicitly states 100% action advance without a parameter.
     const summoned = ctx.findSummon(ctx.self, sharkboo.id);
@@ -279,7 +294,12 @@ export default defineCharacter("1514", (k) => {
         const astra = ctx.allies.find(
           (ally) => ally.kind === "character" && ally.definitionId === "1515"
         );
-        if (astra) {
+        if (
+          astra &&
+          !astra.departed &&
+          astra.inActionOrder &&
+          !ctx.self.departed
+        ) {
           const target = priorityTarget(ctx) ?? undefined;
           ctx.queueAction(ctx.self, "zeroLinkDiveStart", { target });
           ctx.queueAction(astra, "zeroLinkMinuet", { target });
@@ -300,6 +320,8 @@ export default defineCharacter("1514", (k) => {
         when: (event) => event.unit.definitionId === "1515",
       },
       (ctx, event) => {
+        if (ctx.self.departed || !ctx.self.inActionOrder || event.unit.departed)
+          return;
         const target = priorityTarget(ctx) ?? undefined;
         ctx.queueAction(event.unit, "zeroLinkCadenza", { target });
         ctx.queueAction(ctx.self, "zeroLinkBasic", { target });

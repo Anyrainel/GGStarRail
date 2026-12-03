@@ -1076,7 +1076,8 @@
     damage, so effects selecting the highest-current-HP enemy among targets
     cannot be represented.
   detail: >
-    Affects C1515 Astra Yao E1 and C1403 Tribbie Zone. The scenario needs
+    Affects C1515 Astra Yao E1, C1403 Tribbie Zone, and C1514 Ellen's
+    automatic Bite Mark. The scenario needs
     concrete enemy Max/current HP inputs, evaluated damage must update those
     values, and a deferred damage-tally release must accept one selected enemy
     instead of splitting over all enemies. This is distinct from enemy-kill

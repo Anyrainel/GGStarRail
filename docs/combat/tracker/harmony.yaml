@@ -17,7 +17,9 @@
     target-selective tally release exist, select the highest-current-HP enemy
     from the qualifying Basic ATK's targetsHit and release the E1 True DMG
     only to it. Keep the sourced ratio and Basic-ATK/Zone gate. Dossier C
-    1515, reviewed 2026-11-26.
+    1515, reviewed 2026-11-26. Rechecked live Nanoka 4.7.54 ZH/EN and
+    TBGD 957e082a2612 on 2026-12-03: the E1 highest-current-HP condition
+    and parameters are unchanged, and the engine targeting gap remains.
 - id: asta-burn-base
   entity: "1009"
   rule: C2
