@@ -100,8 +100,17 @@ describe("Nanoka Zenless combat previews", () => {
         if (action.abilityId !== "ultimate") continue;
         const sequence =
           action.unitId === "ally:0"
-            ? ["zeroLinkDiveStart", "zeroLinkMinuet"]
-            : ["zeroLinkCadenza", "zeroLinkBasic", "zeroLinkDiveEnd"];
+            ? [
+                "zeroLinkDiveStart",
+                ...(eidolon >= 2 ? ["attack"] : []),
+                "zeroLinkMinuet",
+              ]
+            : [
+                "zeroLinkCadenza",
+                "zeroLinkBasic",
+                "zeroLinkDiveEnd",
+                ...(eidolon >= 2 ? ["attack"] : []),
+              ];
         expect(
           actions
             .slice(index + 1, index + 1 + sequence.length)
@@ -123,6 +132,24 @@ describe("Nanoka Zenless combat previews", () => {
           (ability) => ability.abilityId === "attack"
         )
       ).toBe(true);
+      const dives = actions.filter(
+        (action) =>
+          action.unitId === "ally:0" &&
+          ["iceSeaDive", "zeroLinkDiveStart", "zeroLinkDiveEnd"].includes(
+            action.abilityId
+          )
+      );
+      const triggeredSharkboo = actions.filter(
+        (action) => action.abilityId === "attack" && action.mode === "queued"
+      );
+      expect(triggeredSharkboo).toHaveLength(eidolon >= 2 ? dives.length : 0);
+      if (eidolon >= 2) {
+        for (const [index, action] of actions.entries()) {
+          if (!dives.includes(action)) continue;
+          expect(actions[index + 1]?.abilityId).toBe("attack");
+          expect(actions[index + 1]?.unitId).toContain("summon:sharkboo");
+        }
+      }
     }
   );
 

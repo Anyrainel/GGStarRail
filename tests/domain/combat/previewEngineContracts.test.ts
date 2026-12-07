@@ -104,6 +104,22 @@ const a2Crit = (attack: number) =>
   0.5 + Math.min(2, Math.floor(Math.max(0, attack - 2000) / 200 + 1e-9) * 0.2);
 
 describe("Astra Yao's ordered ATK conversion", () => {
+  const isolatedA2 = defineCharacter(astra.id, (k) => {
+    astra.build(k);
+    // These contracts isolate A2's ATK conversion from E2's independent
+    // CRIT DMG. Remove each Syncopation grant before its linked buffs sync.
+    k.on(
+      "statusApplied",
+      "a2",
+      {
+        subject: "self",
+        when: (event) => event.status?.id === "astra-yao-syncopation",
+      },
+      (ctx, event) => {
+        if (event.status) ctx.removeStatus(ctx.self, event.status);
+      }
+    );
+  });
   it.each([0, 2])(
     "includes the own Skill's full ATK grant before A2 at E%s",
     (eidolon) => {
@@ -114,7 +130,7 @@ describe("Astra Yao's ordered ATK conversion", () => {
             relics: { stats: { AttackDelta: 1000 }, sets: {} },
           }),
         ],
-        [astra]
+        [isolatedA2]
       );
       const unit = team.members[0]!.unit;
       expect(finalStat(unit.panel, "atk")).toBeCloseTo(1778.48848, 8);
@@ -159,7 +175,7 @@ describe("Astra Yao's ordered ATK conversion", () => {
             relics: { stats: { AttackDelta: 1000 }, sets: {} },
           }),
         ],
-        [astra]
+        [isolatedA2]
       );
       const unit = team.members[0]!.unit;
       cast(team, 0, "skill");

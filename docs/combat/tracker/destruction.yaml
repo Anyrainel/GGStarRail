@@ -904,17 +904,20 @@
     separately identified Toughness reduction. Only the base Blast uses
     the supplied 20 main and 10 adjacent facts.
   detail: >
-    Rechecked live Nanoka 4.7.54 bilingual character 1514 and TBGD
-    957e082a2612 on 2026-12-03. Skill 151408 supplies the base Blast
+    Rechecked live Nanoka 4.7.55 bilingual character 1514 and TBGD
+    957e082a2612 on 2026-12-07. Skill 151408 supplies the base Blast
     show_stance_list [60,0,30], but no per-extra-Bite-bounce Toughness.
-    Skill 151405 now explicitly supplies three free Zero Link bounces
+    Skill 151405 explicitly supplies three free Zero Link bounces
     with damage parameters [2,3] at level 10 and no Toughness amount.
     E6 no longer adds bounces, so that former part of this gap is moot.
     No available Ellen ability configuration separates the remaining
     instances. Obtain attack definitions or controlled measurements of
     three versus six Bite and free Zero Link dives before assigning
     additional Toughness; do not invent it from damage multipliers.
-    https://static.nanoka.cc/hsr/4.7.54/zh/character/1514.json
+    https://static.nanoka.cc/hsr/4.7.55/zh/character/1514.json
+    Unified triage 2026-12-07: remains open. The current dossier and
+    glossary expose no separate bounce Toughness fact; an attack definition
+    or measured per-instance value is still needed under U1.
 - id: ellen-bite-mark-highest-hp
   entity: "1514"
   rule: U12
@@ -932,7 +935,12 @@
     Triage 2026-12-03: remains open. Current kit-authoring exposes HP only
     for allies, and the scenario has no enemy current/Max HP inputs. Neither
     target priority nor damage tallies supplies that missing state; the
-    existing engine-enemy-current-hp-targeting item includes C1514.
+    existing engine-enemy-current-hp-targeting item includes C1514. Rechecked
+    Nanoka 4.7.55 ZH/EN on 2026-12-07: skill 151402 still requires highest
+    current HP, and the engine still has no enemy HP inputs or damage updates.
+    Unified triage 2026-12-07: remains blocked on
+    engine-enemy-current-hp-targeting; current BattleApi cannot select by
+    enemy current HP, and a target priority is not an equivalent substitute.
 - id: ellen-151418-variant-source
   entity: "1514"
   rule: C1
@@ -943,8 +951,8 @@
     but its description and activation path remain unknown. Its relationship
     to the modeled normal and Zero Link dives is unresolved.
   detail: >
-    Rechecked live Nanoka 4.7.54 bilingual character 1514 and TBGD
-    957e082a2612 on 2026-12-03. Both descriptions remain null and source
+    Rechecked live Nanoka 4.7.55 bilingual character 1514 and TBGD
+    957e082a2612 on 2026-12-07. Both descriptions remain null and source
     rows 1 through 10 remain present, with [2,1.2] at row 1 and [4,3.36]
     at row 10. The current dossier correctly resolves the normal cap to
     6 and E5-boosted cap to 7 from PointNormal links, including 151418;
@@ -955,4 +963,7 @@
     ability configuration resolves that dispatch. Obtain an explicit
     relation before substituting its differing main multiplier into an
     existing action; neither its name nor level cap establishes the route.
-    https://static.nanoka.cc/hsr/4.7.54/zh/character/1514.json
+    https://static.nanoka.cc/hsr/4.7.55/zh/character/1514.json
+    Unified triage 2026-12-07: remains open. The new bilingual Zero Link
+    glossary still does not map 151418 to an attack route; the known level
+    cap and differing multipliers alone cannot establish its activation.

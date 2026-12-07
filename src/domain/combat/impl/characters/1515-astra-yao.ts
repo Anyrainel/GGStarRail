@@ -66,10 +66,18 @@ export default defineCharacter("1515", (k) => {
       {
         stat: "dmgBoost",
         value: k.param("04", 1),
-        filter: k.e(2) ? undefined : { tags: ["basic"] },
+        filter: { tags: ["basic"] },
       },
     ],
   });
+  const syncopationCrit = k.e(2)
+    ? k.status({
+        id: "astra-yao-syncopation-crit",
+        origin: "e2",
+        maxStacks: k.rankParam(2, 3) / k.rankParam(2, 2),
+        modifiers: [{ stat: "critDmg", value: k.rankParam(2, 2) }],
+      })
+    : null;
   const nevernight = k.status({
     id: "astra-yao-nevernight-tour",
     origin: "a6",
@@ -89,6 +97,7 @@ export default defineCharacter("1515", (k) => {
     const stacks = ctx.self.stacks(syncopation);
     for (const ally of ctx.allies) {
       setStacks(ctx, ally, basicBoost, stacks);
+      if (syncopationCrit) setStacks(ctx, ally, syncopationCrit, stacks);
       setStacks(ctx, ally, nevernight, k.a(3) && stacks > 0 ? 1 : 0);
     }
   };

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DamageModel, unitPanels } from "@/domain/combat/evaluate/damage";
+import march from "@/domain/combat/impl/characters/1001-march-7th";
 import ellen from "@/domain/combat/impl/characters/1514-ellen";
 import astra from "@/domain/combat/impl/characters/1515-astra-yao";
 import { defineCharacter } from "@/domain/combat/kit/character";
@@ -69,7 +70,120 @@ function model(team: AssembledTeam) {
   );
 }
 
+describe("Astra's 4.7.55 preview", () => {
+  function assembleAstra(eidolon: number, reference = data) {
+    return assembleTeam(
+      {
+        members: [member(astra.id, eidolon), member(march.id)],
+        scenario: { ...SCENARIO_PRESETS.singleBoss, toughness: 10000 },
+      },
+      reference,
+      createKitRegistry({
+        characters: [astra, march],
+        lightCones: [],
+        relicSets: [],
+      })
+    );
+  }
+
+  it.each([0, 2])(
+    "keeps Syncopation's DMG Boost on Basic ATK at E%s",
+    (eidolon) => {
+      const team = assembleAstra(eidolon);
+      cast(team, "enhancedBasic");
+      cast(team, "ultimate");
+      const damage = model(team);
+      const panels = unitPanels(team.units());
+      const basic = damage.groups.find(
+        (group) => group.sample.abilityId === "enhancedBasic"
+      )!;
+      const ultimate = damage.groups.find(
+        (group) => group.sample.abilityId === "ultimate"
+      )!;
+      const basicStats = damage.groupStats(basic, panels);
+      const ultimateStats = damage.groupStats(ultimate, panels);
+      expect(
+        readStat(basicStats, "dmgBoost") - readStat(ultimateStats, "dmgBoost")
+      ).toBeCloseTo(0.1);
+      expect(
+        readStat(ultimateStats, "critDmg") - readStat(basicStats, "critDmg")
+      ).toBeCloseTo(eidolon >= 2 ? 0.04 : 0);
+      expect(ultimate.incoming.vulnerability).toBeCloseTo(0.32);
+    }
+  );
+
+  it("caps E2 CRIT DMG from its own source parameter and removes it with Syncopation", () => {
+    const source = data.characters.get(astra.id)!;
+    const characters = new Map(data.characters);
+    characters.set(astra.id, {
+      ...source,
+      ranks: source.ranks.map((rank) =>
+        rank.rank === 2 ? { ...rank, parameters: [0.12, 0.04, 0.1] } : rank
+      ),
+    });
+    const team = assembleAstra(2, { ...data, characters });
+    const owner = team.members[0]!.unit;
+    const recipient = team.members[1]!.unit;
+    const initialCrit = owner.currentStat("critDmg");
+    const recipientCrit = recipient.currentStat("critDmg");
+    for (let action = 0; action < 10; action++) cast(team, "enhancedBasic");
+    expect(owner.currentStat("critDmg") - initialCrit).toBeCloseTo(0.1);
+    expect(recipient.currentStat("critDmg") - recipientCrit).toBeCloseTo(0.1);
+    const syncopation = [...owner.statuses.values()].find(
+      (status) => status.def.id === "astra-yao-syncopation"
+    )!;
+    team.battle.api(owner, 1, owner).removeStatus(owner, syncopation.def);
+    expect(owner.currentStat("critDmg")).toBeCloseTo(initialCrit);
+    expect(recipient.currentStat("critDmg")).toBeCloseTo(recipientCrit);
+  });
+});
+
 describe("Ellen's 4.7.54 preview", () => {
+  it.each([1, 0.5])(
+    "queues a distinct E2 Sharkboo attack for every consecutive dive at weight %s",
+    (weight) => {
+      const team = assemble(2);
+      const owner = team.members[0]!.unit;
+      const api = team.battle.api(owner, 1, owner);
+      const summon = api.summon(owner, "sharkboo");
+      const initialGauge = summon.actionGauge;
+      api.setCounter(owner, "ellen-sharks-gotta-bite", 6);
+      api.setEnergy(owner, owner.maxEnergy);
+      for (const ability of [
+        "iceSeaDive",
+        "zeroLinkDiveStart",
+        "zeroLinkDiveEnd",
+      ]) {
+        api.queueAction(owner, ability, { weight });
+      }
+      team.battle.checkUltimates();
+      const attacks = team.battle.actions.filter(
+        (action) => action.unitId === summon.id && action.abilityId === "attack"
+      );
+      expect(attacks).toHaveLength(3);
+      expect(attacks.every((action) => action.mode === "queued")).toBe(true);
+      expect(
+        team.battle.hits
+          .filter((hit) => hit.attackerId === summon.id)
+          .reduce((sum, hit) => sum + hit.weight, 0)
+      ).toBeCloseTo(3 * weight);
+      expect(summon.actionGauge).toBe(initialGauge);
+      expect(owner.counter("ellen-sharks-gotta-bite")).toBeCloseTo(6 * weight);
+      expect(owner.energy).toBeCloseTo(5 + 75 * weight);
+      cast(team, "iceSeaDive");
+      const damage = model(team);
+      const lastDive = damage.groups
+        .filter((group) => group.sample.abilityId === "iceSeaDive")
+        .at(-1)!;
+      expect(
+        readStat(
+          damage.groupStats(lastDive, unitPanels(team.units())),
+          "critDmg"
+        ) - readStat(owner.panel, "critDmg")
+      ).toBeCloseTo(0.4);
+    }
+  );
+
   it.each(["iceSeaDive", "zeroLinkDiveStart", "zeroLinkDiveEnd"])(
     "uses fixed E1 RES PEN and E4 DEF ignore throughout %s",
     (abilityId) => {

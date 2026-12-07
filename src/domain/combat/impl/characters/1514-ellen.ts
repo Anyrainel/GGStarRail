@@ -130,7 +130,6 @@ export default defineCharacter("1514", (k) => {
           if (!ellen) return;
           if (k.a(3)) gainBite(ctx, ellen, k.traceParam(3, 1));
           if (k.e(2)) {
-            // 4.7.54 EN retains stale #3; ZH and parameters use #1 for Bite.
             gainBite(ctx, ellen, k.rankParam(2, 1));
             ctx.applyStatus(ellen, nextDiveCrit);
           }
@@ -189,7 +188,13 @@ export default defineCharacter("1514", (k) => {
       // ZH explicitly grants an additional Bite beyond the Talent's point.
       after:
         id === "zeroLinkBasic"
-          ? (ctx) => gainBite(ctx, ctx.self, 1)
+          ? (ctx) => {
+              gainBite(ctx, ctx.self, 1);
+              if (hasAstra)
+                ctx.queueAction(ctx.self, "zeroLinkDiveEnd", {
+                  target: priorityTarget(ctx) ?? undefined,
+                });
+            }
           : undefined,
       hits: [
         { shape: "single", main: k.param("01", 1), toughness: { main: 10 } },
@@ -249,9 +254,21 @@ export default defineCharacter("1514", (k) => {
     if (k.e(1) && spent >= 6) {
       ctx.advanceAction(ctx.self, k.rankParam(1, 1));
     }
-    // E2 explicitly states 100% action advance without a parameter.
     const summoned = ctx.findSummon(ctx.self, sharkboo.id);
-    if (k.e(2) && summoned) ctx.advanceAction(summoned, 1);
+    if (k.e(2) && summoned) {
+      ctx.queueAction(summoned, "attack", {
+        target: priorityTarget(ctx) ?? undefined,
+      });
+    }
+    if (ctx.abilityId === "zeroLinkDiveStart" && hasAstra) {
+      const astra = ctx.allies.find(
+        (ally) => ally.kind === "character" && ally.definitionId === "1515"
+      );
+      if (astra)
+        ctx.queueAction(astra, "zeroLinkMinuet", {
+          target: priorityTarget(ctx) ?? undefined,
+        });
+    }
     if (finishesLink) consumeRevelry(ctx);
   };
   for (const [id, consumesBite, finishesLink] of [
@@ -302,7 +319,6 @@ export default defineCharacter("1514", (k) => {
         ) {
           const target = priorityTarget(ctx) ?? undefined;
           ctx.queueAction(ctx.self, "zeroLinkDiveStart", { target });
-          ctx.queueAction(astra, "zeroLinkMinuet", { target });
         }
       }
     },
@@ -324,9 +340,21 @@ export default defineCharacter("1514", (k) => {
           return;
         const target = priorityTarget(ctx) ?? undefined;
         ctx.queueAction(event.unit, "zeroLinkCadenza", { target });
-        ctx.queueAction(ctx.self, "zeroLinkBasic", { target });
-        ctx.queueAction(ctx.self, "zeroLinkDiveEnd", { target });
       }
+    );
+    k.on(
+      "actionEnd",
+      "talent",
+      {
+        subject: "otherAlly",
+        when: (event) =>
+          event.unit.definitionId === "1515" &&
+          event.abilityId === "zeroLinkCadenza",
+      },
+      (ctx) =>
+        ctx.queueAction(ctx.self, "zeroLinkBasic", {
+          target: priorityTarget(ctx) ?? undefined,
+        })
     );
     if (k.e(6)) {
       k.on(
