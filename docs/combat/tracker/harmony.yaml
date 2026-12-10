@@ -9,21 +9,22 @@
     those hit by the qualifying Basic ATK, but the battle model has no enemy
     HP state or target-selective damage-tally API.
   detail: >
-    Nanoka 4.7.53 E1 says its True DMG is dealt to the hit target with the
+    Nanoka 4.7.55 E1 says its True DMG is dealt to the hit target with the
     highest current HP. The current implementation uses releaseDamageTally,
     which evenly records the tally over every enemy in the battle and therefore
     cannot preserve the required hit-target/highest-HP selection. Blocked on
     engine-enemy-current-hp-targeting. Once enemy current HP and a
     target-selective tally release exist, select the highest-current-HP enemy
     from the qualifying Basic ATK's targetsHit and release the E1 True DMG
-    only to it. Keep the sourced ratio and Basic-ATK/Zone gate. Dossier C
-    1515, reviewed 2026-11-26. Rechecked live Nanoka 4.7.55 ZH/EN and
-    TBGD 957e082a2612 on 2026-12-07: the E1 highest-current-HP condition
-    and parameters are unchanged, and the engine targeting gap remains.
-    Unified triage 2026-12-07: remains blocked on
-    engine-enemy-current-hp-targeting. The current deferred-tally API has
-    no selected-enemy target and BattleApi has no tracked enemy current
-    HP, so neither required half can be expressed by an existing construct.
+    only to it. Keep the sourced ratio and Basic-ATK/Zone gate. Unified
+    triage 2026-12-10: re-fetched both live Nanoka 4.7.55 character 1515
+    locales; bytes match the current source snapshot at TBGD 957e082a2612.
+    E1 still requires the highest-current-HP hit target and a 24% ratio.
+    The current releaseDamageTally options only expose end/abilityId and
+    its implementation splits across all enemies. EnemyUnit still has no
+    concrete Max/current HP inputs or evaluated-damage HP updates, despite
+    inheriting UnitView.hpRatio. Neither required half can be expressed by
+    an existing construct; remains open on the linked engine item.
 - id: asta-burn-base
   entity: "1009"
   rule: C2
