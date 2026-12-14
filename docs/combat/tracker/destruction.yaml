@@ -904,7 +904,7 @@
     separately identified Toughness reduction. Only the base Blast uses
     the supplied 20 main and 10 adjacent facts.
   detail: >
-    Unified triage 2026-12-10: re-fetched both Nanoka 4.7.55 character
+    Unified triage 2026-12-14: re-fetched both Nanoka 4.7.55 character
     1514 locales; bytes match the current source snapshot. TBGD remains
     957e082a2612. Skill 151408 supplies the base Blast
     show_stance_list [60,0,30], but no per-extra-Bite-bounce Toughness.
@@ -916,9 +916,11 @@
     three versus six Bite and free Zero Link dives before assigning
     additional Toughness; do not invent it from damage multipliers.
     https://static.nanoka.cc/hsr/4.7.55/zh/character/1514.json
-    The current dossier and Zero Link glossary still expose no separate
-    bounce Toughness fact; an attack definition or measured per-instance
-    value is still needed under U1. Remains open.
+    The current dossier and Zero Link glossary 10015115 still expose no
+    separate bounce Toughness fact or numeric glossary parameters. The
+    released AvatarSkillConfig has no 151405/151408 rows to supply them.
+    An attack definition or measured per-instance value is still needed
+    under U1. Remains open.
 - id: ellen-bite-mark-highest-hp
   entity: "1514"
   rule: U12
@@ -933,7 +935,7 @@
     ensureMark assumes equal untracked HP, which cannot resolve differing
     damage histories. Once enemy current HP exists, select the highest-HP
     present enemy instead of treating mainTarget as an unconditional tie.
-    Unified triage 2026-12-10: both live locales still require highest
+    Unified triage 2026-12-14: both live locales still require highest
     current HP. EnemyView inherits UnitView.hpRatio, but EnemyUnit has no
     concrete Max/current HP inputs or evaluated-damage HP updates; that
     inherited share cannot distinguish enemies' actual current HP. Existing
@@ -949,7 +951,7 @@
     but its description and activation path remain unknown. Its relationship
     to the modeled normal and Zero Link dives is unresolved.
   detail: >
-    Unified triage 2026-12-10: re-fetched both Nanoka 4.7.55 character
+    Unified triage 2026-12-14: re-fetched both Nanoka 4.7.55 character
     1514 locales and checked TBGD 957e082a2612. Both descriptions remain
     null and source
     rows 1 through 10 remain present, with [2,1.2] at row 1 and [4,3.36]
@@ -963,6 +965,8 @@
     relation before substituting its differing main multiplier into an
     existing action; neither its name nor level cap establishes the route.
     https://static.nanoka.cc/hsr/4.7.55/zh/character/1514.json
-    The bilingual Zero Link glossary still does not map 151418 to an attack
-    route; the known level cap and differing multipliers alone cannot
-    establish its activation. Remains open.
+    The bilingual Zero Link glossary 10015115 has no parameters and still
+    does not map 151418 to an attack route; that row also has an empty
+    extra object, no related_ex_rank_id_list entries, and no counterpart
+    in released AvatarSkillConfig. The known level cap and differing
+    multipliers alone cannot establish its activation. Remains open.

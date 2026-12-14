@@ -17,7 +17,7 @@
     target-selective tally release exist, select the highest-current-HP enemy
     from the qualifying Basic ATK's targetsHit and release the E1 True DMG
     only to it. Keep the sourced ratio and Basic-ATK/Zone gate. Unified
-    triage 2026-12-10: re-fetched both live Nanoka 4.7.55 character 1515
+    triage 2026-12-14: re-fetched both live Nanoka 4.7.55 character 1515
     locales; bytes match the current source snapshot at TBGD 957e082a2612.
     E1 still requires the highest-current-HP hit target and a 24% ratio.
     The current releaseDamageTally options only expose end/abilityId and
