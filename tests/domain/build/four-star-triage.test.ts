@@ -114,6 +114,7 @@ describe("four-star Relic triage", () => {
     const preview = await createManagerInstructionPreview(
       account,
       evaluations,
+      references,
       "four-star-regression"
     );
     expect(preview.envelope.instructions).toEqual([]);
@@ -127,6 +128,7 @@ describe("four-star Relic triage", () => {
     const stalePreview = await createManagerInstructionPreview(
       account,
       staleKeeps,
+      references,
       "four-star-stale-result"
     );
     expect(stalePreview.envelope.instructions).toEqual([]);

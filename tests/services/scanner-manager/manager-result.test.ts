@@ -4,23 +4,35 @@ import {
   type ManagerInstructionEnvelope,
   matcherForRelic,
 } from "@/providers/scanner/companion/instructions";
+import { loadBuildReferences } from "@/services/catalog/buildReferences";
 import { reconcileManagerResult } from "@/services/scanner/reconcile";
 import { createDemoAccount } from "../../fixtures/demoAccount";
 
 describe("verified manager state reconciliation", () => {
   it("patches only uniquely matched verified changes and preserves all inventory and identity", async () => {
     const base = await createDemoAccount();
+    const references = await loadBuildReferences();
     const target = base.relics.find((relic) => !relic.equippedCharacterKey);
     if (!target) throw new Error("fixture must include unequipped gear");
-    const relic = { ...target, locked: false, discarded: false };
+    const relic = {
+      ...target,
+      definitionId: "61011",
+      setId: "101",
+      slot: "head" as const,
+      level: 12,
+      mainStat: { statId: "HPDelta", value: 587.059 },
+      locked: false,
+      discarded: false,
+    };
     const account = {
       ...base,
       relics: base.relics.map((item) =>
         item.key === relic.key ? relic : item
       ),
     };
-    const matcher = matcherForRelic(relic, null);
+    const matcher = matcherForRelic(relic, null, references);
     if (!matcher) throw new Error("fixture must have public matcher");
+    expect(matcher.mainStat.value).toBe(587.0592);
     const envelope: ManagerInstructionEnvelope = {
       schema: "goodscanner.hsr.manager-instructions",
       schemaVersion: 1,
@@ -61,10 +73,16 @@ describe("verified manager state reconciliation", () => {
         },
       ],
     };
-    const updated = reconcileManagerResult(account, envelope, result);
-    expect(updated.relics.find((item) => item.key === relic.key)?.locked).toBe(
-      true
+    const updated = reconcileManagerResult(
+      account,
+      envelope,
+      result,
+      references
     );
+    expect(updated.relics.find((item) => item.key === relic.key)).toEqual({
+      ...relic,
+      locked: true,
+    });
     expect(updated.relics.length).toBe(account.relics.length);
     expect(updated.profileId).toEqual(account.profileId);
     expect(updated.uid).toEqual(account.uid);
@@ -77,25 +95,39 @@ describe("verified manager state reconciliation", () => {
       "needsReview",
     ] as const) {
       expect(
-        reconcileManagerResult(account, envelope, {
-          ...result,
-          entries: [{ ...result.entries[0], status }],
-        })
+        reconcileManagerResult(
+          account,
+          envelope,
+          {
+            ...result,
+            entries: [{ ...result.entries[0], status }],
+          },
+          references
+        )
       ).toEqual(account);
     }
     const ambiguous = {
       ...account,
-      relics: [...account.relics, { ...relic, key: `${relic.key}-copy` }],
+      relics: [
+        ...account.relics,
+        {
+          ...relic,
+          key: `${relic.key}-copy`,
+          mainStat: { statId: "HPDelta", value: 587.0592 },
+        },
+      ],
     };
-    expect(reconcileManagerResult(ambiguous, envelope, result)).toEqual(
-      ambiguous
-    );
+    expect(
+      reconcileManagerResult(ambiguous, envelope, result, references)
+    ).toEqual(ambiguous);
     const altered = {
       ...envelope,
       instructions: [
         { ...envelope.instructions[0], desired: { discard: true } },
       ],
     };
-    expect(reconcileManagerResult(account, altered, result)).toEqual(account);
+    expect(
+      reconcileManagerResult(account, altered, result, references)
+    ).toEqual(account);
   });
 });

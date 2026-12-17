@@ -239,13 +239,15 @@ export function TriageView() {
   ).some((key) => expandedRows.has(key));
 
   const createPreview = useCallback(() => {
-    if (!account) return Promise.reject(new Error("No account"));
+    if (!account || !data)
+      return Promise.reject(new Error("Missing manager inputs"));
     return createManagerInstructionPreview(
       account,
       evaluations,
+      data,
       HSR_REFERENCE_REVISION
     );
-  }, [account, evaluations]);
+  }, [account, data, evaluations]);
 
   const startState = !account
     ? builds.length === 0
@@ -523,7 +525,7 @@ export function TriageView() {
           const workspace = useWorkspaceStore.getState();
           if (workspace.account !== account) return false;
           workspace.replaceAccount(
-            reconcileManagerResult(account, submitted, result)
+            reconcileManagerResult(account, submitted, result, data)
           );
           return true;
         }}

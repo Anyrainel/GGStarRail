@@ -5,6 +5,13 @@ import type {
   Relic,
   RelicSlot,
 } from "@/domain/game-account/schemas";
+import type {
+  DefinitionCatalog,
+  ProgressionTables,
+  PropertyCatalog,
+  RelicPieceDefinition,
+} from "@/providers/reference/types";
+import { validateRelicMainStatDisplayValue } from "@/providers/relicMainStat";
 import { assertNoSensitiveFields } from "../../../lib/security/credentials";
 
 const SAFE_MANAGER_IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/;
@@ -127,12 +134,31 @@ async function sha256(value: string): Promise<string> {
     .join("");
 }
 
+export interface ManagerRelicReferences {
+  relicPieces: DefinitionCatalog<RelicPieceDefinition>;
+  properties: PropertyCatalog;
+  progression: ProgressionTables;
+}
+
 export function matcherForRelic(
   relic: Relic,
-  locationKey: string | null
+  locationKey: string | null,
+  references: ManagerRelicReferences
 ): z.infer<typeof ManagerRelicMatcherSchema> | null {
   const gameId = Number(relic.definitionId);
   if (!Number.isSafeInteger(gameId) || gameId <= 0) return null;
+  const piece = references.relicPieces.byId.get(relic.definitionId);
+  if (!piece)
+    throw new Error(`Unknown Relic definition: ${relic.definitionId}`);
+  // Account imports can store a rounded value. GGScanner binds each matcher
+  // to the exact main-stat progression before allowing a fresh observation.
+  const mainStatValue = validateRelicMainStatDisplayValue(
+    piece,
+    relic.mainStat,
+    relic.level,
+    references.properties.properties,
+    references.progression.relic_main_affixes
+  );
   return {
     key: relic.definitionId,
     gameId,
@@ -143,7 +169,7 @@ export function matcherForRelic(
     level: relic.level,
     mainStat: {
       key: relic.mainStat.statId,
-      value: relic.mainStat.value,
+      value: mainStatValue,
     },
     substats: relic.substats
       .map((stat) => ({ key: stat.statId, value: stat.value }))
@@ -186,6 +212,7 @@ function isLockedDiscardInstruction(
 export async function createManagerInstructionPreview(
   account: AccountSnapshot,
   evaluations: readonly RelicTriageEvaluation[],
+  references: ManagerRelicReferences,
   referenceRevision: string,
   requestId: string = crypto.randomUUID()
 ): Promise<ManagerInstructionPreview> {
@@ -200,14 +227,20 @@ export async function createManagerInstructionPreview(
   );
   const plans = evaluations
     .flatMap((evaluation) => {
+      const states = desiredStates(evaluation);
+      if (!states.length) return [];
       const locationKey = evaluation.relic.equippedCharacterKey
         ? (characterDefinitionByKey.get(
             evaluation.relic.equippedCharacterKey
           ) ?? null)
         : null;
-      const matcher = matcherForRelic(evaluation.relic, locationKey);
+      const matcher = matcherForRelic(
+        evaluation.relic,
+        locationKey,
+        references
+      );
       if (!matcher) return [];
-      return desiredStates(evaluation).map((desired) => ({
+      return states.map((desired) => ({
         matcher,
         before: hasFreshScannerEvidence
           ? {
@@ -270,6 +303,7 @@ export async function createManagerInstructionPreview(
 export async function createManagerInstructionEnvelope(
   account: AccountSnapshot,
   evaluations: readonly RelicTriageEvaluation[],
+  references: ManagerRelicReferences,
   referenceRevision: string,
   requestId: string = crypto.randomUUID()
 ): Promise<ManagerInstructionEnvelope> {
@@ -277,6 +311,7 @@ export async function createManagerInstructionEnvelope(
     await createManagerInstructionPreview(
       account,
       evaluations,
+      references,
       referenceRevision,
       requestId
     )

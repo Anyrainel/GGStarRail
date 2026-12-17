@@ -27,6 +27,7 @@ import {
   SCANNER_WARNING_UNKNOWN_LOCK_STATE,
   SCANNER_WARNING_V1_COVERAGE_UNKNOWN,
 } from "@/providers/scanner/formats/schema";
+import { loadBuildReferences } from "@/services/catalog/buildReferences";
 import { makeAccountSnapshot } from "../../../fixtures";
 import scannerAchievementV3Fixture from "../../../fixtures/goodscanner-hsr-achievement-only-v3.json";
 import scannerV1Fixture from "../../../fixtures/goodscanner-hsr-experimental-v1.json";
@@ -1416,6 +1417,7 @@ describe("interoperable HSR scanner v4 imports", () => {
           result: { decision: "keep", reasons: ["keep-score"] },
         },
       ],
+      await loadBuildReferences(),
       "8cdb905dc2f8e6fffa9be4eb07af3e34435d6091",
       "ggstarrail-reliquary-fixture"
     );

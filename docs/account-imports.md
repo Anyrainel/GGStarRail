@@ -209,7 +209,11 @@ The `sha256:` idempotency key is computed from the exact no-whitespace UTF-8
 serialization of the two-field object containing `referenceRevision` followed
 by `instructions`, in the generator's deterministic field and instruction
 order; `requestId` is excluded. The scanner rebinds each matcher to the current
-reference and observation before device actions. Both prior lock and discard
+reference and observation before device actions. For the matcher, the website
+validates the stored main stat against the generated progression and sends the
+exact value in display units, even when the import rounded it. Substat numbers
+retain their imported precision. Verified results use the same matcher without
+changing stored stat values. Both prior lock and discard
 values must be known, fresh, and equal to the observation; unknown prior state,
 equipped pieces, and duplicate or ambiguous visible matchers remain
 preview-only. Repeated matchers and locked discard instructions stay in the

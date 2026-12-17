@@ -59,13 +59,14 @@ export function generatedRelicMainStatDisplayValues(
   };
 }
 
+/** Return the exact progression value only after validating the observed value. */
 export function validateRelicMainStatDisplayValue(
   piece: RelicPieceDefinition,
   mainStat: { statId: string; value: number },
   level: number,
   properties: readonly PropertyDefinition[],
   mainAffixes: readonly MainAffixDefinition[]
-): void {
+): number {
   const expected = generatedRelicMainStatDisplayValues(
     piece,
     mainStat.statId,
@@ -80,7 +81,7 @@ export function validateRelicMainStatDisplayValue(
     approximatelyEquals(mainStat.value, expected.normalized) ||
     approximatelyEquals(mainStat.value, expected.uiRounded)
   ) {
-    return;
+    return expected.exact;
   }
   throw new Error(
     `Relic main stat value ${mainStat.value} does not match generated value ${expected.exact} or UI value ${expected.uiRounded} for definition ${piece.id} at level ${level}`

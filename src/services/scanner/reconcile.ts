@@ -5,6 +5,7 @@ import {
 import type { ScannerResult } from "../../providers/scanner/companion/client";
 import {
   type ManagerInstructionEnvelope,
+  type ManagerRelicReferences,
   matcherForRelic,
 } from "../../providers/scanner/companion/instructions";
 
@@ -13,7 +14,8 @@ import {
 export function reconcileManagerResult(
   account: AccountSnapshot,
   envelope: ManagerInstructionEnvelope,
-  result: ScannerResult
+  result: ScannerResult,
+  references: ManagerRelicReferences
 ): AccountSnapshot {
   const definitions = new Map(
     account.characters.map((character) => [
@@ -33,12 +35,18 @@ export function reconcileManagerResult(
       instruction.before[entry.change.field] !== entry.change.before
     )
       continue;
+    const target = JSON.stringify(instruction.matcher);
     const matches = account.relics.flatMap((relic, index) => {
+      if (
+        relic.definitionId !== instruction.matcher.key ||
+        relic.level !== instruction.matcher.level
+      )
+        return [];
       const location = relic.equippedCharacterKey
         ? (definitions.get(relic.equippedCharacterKey) ?? null)
         : null;
-      return JSON.stringify(matcherForRelic(relic, location)) ===
-        JSON.stringify(instruction.matcher)
+      return JSON.stringify(matcherForRelic(relic, location, references)) ===
+        target
         ? [index]
         : [];
     });

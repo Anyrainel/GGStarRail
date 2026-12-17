@@ -1,0 +1,133 @@
+{
+  "schema": "goodscanner.hsr.manager-instructions",
+  "schemaVersion": 1,
+  "requestId": "website-fractional-batch",
+  "idempotencyKey": "sha256:03c9e3bc75a12451951850ba1c6fea2255ef929ec88437b2ae09a1632da89d86",
+  "reference": {
+    "schemaVersion": 1,
+    "provider": "gilore.ggstarrail-reference",
+    "revision": "014e33e2404f8cd668bf06fc2ea6db53b6bc3992"
+  },
+  "privacy": {
+    "accountIdentifiersIncluded": false,
+    "rawPacketDataIncluded": false,
+    "serverItemIdentifiersIncluded": false
+  },
+  "instructions": [
+    {
+      "id": "hsr-manager-0001-lock",
+      "matcher": {
+        "key": "61011",
+        "gameId": 61011,
+        "setKey": "101",
+        "locationKey": null,
+        "rarity": 5,
+        "slot": "Head",
+        "level": 0,
+        "mainStat": {
+          "key": "HPDelta",
+          "value": 112.896
+        },
+        "substats": [
+          {
+            "key": "AttackDelta",
+            "value": 16.935019
+          },
+          {
+            "key": "CriticalChanceBase",
+            "value": 2.592
+          },
+          {
+            "key": "SpeedDelta",
+            "value": 2
+          }
+        ]
+      },
+      "before": {
+        "lock": null,
+        "discard": null
+      },
+      "desired": {
+        "lock": true
+      }
+    },
+    {
+      "id": "hsr-manager-0003-lock",
+      "matcher": {
+        "key": "61011",
+        "gameId": 61011,
+        "setKey": "101",
+        "locationKey": null,
+        "rarity": 5,
+        "slot": "Head",
+        "level": 12,
+        "mainStat": {
+          "key": "HPDelta",
+          "value": 587.0592
+        },
+        "substats": [
+          {
+            "key": "AttackDelta",
+            "value": 16.935019
+          },
+          {
+            "key": "CriticalChanceBase",
+            "value": 10.367999999999999
+          },
+          {
+            "key": "HPAddedRatio",
+            "value": 3.8880002300000003
+          },
+          {
+            "key": "SpeedDelta",
+            "value": 4.6
+          }
+        ]
+      },
+      "before": {
+        "lock": false,
+        "discard": false
+      },
+      "desired": {
+        "lock": true
+      }
+    },
+    {
+      "id": "hsr-manager-0006-discard",
+      "matcher": {
+        "key": "63015",
+        "gameId": 63015,
+        "setKey": "301",
+        "locationKey": null,
+        "rarity": 5,
+        "slot": "PlanarSphere",
+        "level": 15,
+        "mainStat": {
+          "key": "AttackAddedRatio",
+          "value": 43.2
+        },
+        "substats": [
+          {
+            "key": "AttackDelta",
+            "value": 16.935019
+          },
+          {
+            "key": "CriticalChanceBase",
+            "value": 2.592
+          },
+          {
+            "key": "SpeedDelta",
+            "value": 2
+          }
+        ]
+      },
+      "before": {
+        "lock": false,
+        "discard": false
+      },
+      "desired": {
+        "discard": true
+      }
+    }
+  ]
+}

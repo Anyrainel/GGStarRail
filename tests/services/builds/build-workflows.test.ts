@@ -281,7 +281,7 @@ describe("end-to-end build workspace domain", () => {
   });
 
   it("keeps manager exports advisory, idempotent, and free of account identifiers", async () => {
-    const { account, profile, build, context } = await setupBuild();
+    const { account, profile, build, context, references } = await setupBuild();
     const evaluations = evaluateAccountTriage(
       account,
       [build],
@@ -297,12 +297,14 @@ describe("end-to-end build workspace domain", () => {
     const first = await createManagerInstructionEnvelope(
       account,
       evaluations,
+      references,
       HSR_REFERENCE_REVISION,
       "ggstarrail-review-2026-09-02-001"
     );
     const second = await createManagerInstructionEnvelope(
       account,
       evaluations,
+      references,
       HSR_REFERENCE_REVISION,
       "24094626-9096-441c-abf0-96734124bfa9"
     );
@@ -327,7 +329,7 @@ describe("end-to-end build workspace domain", () => {
   });
 
   it("keeps a locked discard instruction preview-only when locked-piece protection is disabled", async () => {
-    const { account } = await setupBuild();
+    const { account, references } = await setupBuild();
     const candidate = account.relics.find(
       (relic) => !relic.equippedCharacterKey && relic.discarded !== true
     );
@@ -363,6 +365,7 @@ describe("end-to-end build workspace domain", () => {
           result,
         },
       ],
+      references,
       HSR_REFERENCE_REVISION,
       "ggstarrail-locked-discard-guard"
     );
@@ -377,6 +380,7 @@ describe("end-to-end build workspace domain", () => {
           result,
         },
       ],
+      references,
       HSR_REFERENCE_REVISION,
       "ggstarrail-locked-discard-guard-repeat"
     );
@@ -391,6 +395,7 @@ describe("end-to-end build workspace domain", () => {
           result,
         },
       ],
+      references,
       HSR_REFERENCE_REVISION,
       "ggstarrail-locked-discard-guard"
     );

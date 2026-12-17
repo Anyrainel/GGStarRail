@@ -132,6 +132,42 @@ function account(relics: Relic[], eidolon = 0): AccountSnapshot {
 }
 
 describe("Relic triage player outcomes", () => {
+  it("scores a +15 Poet Head against E0 Tribbie's bundled build", async () => {
+    const preset = await loadInGameBuildPreset();
+    const relic = head("tribbie:poet", 15, {}, "124");
+    relic.substats = [
+      { statId: STAT_IDS.def, value: 16 },
+      { statId: STAT_IDS.hpPercent, value: 10.8 },
+      { statId: STAT_IDS.atkPercent, value: 3.8 },
+      { statId: STAT_IDS.critDmg, value: 18.1 },
+    ];
+    const snapshot = account([relic], 0);
+    snapshot.characters = [
+      {
+        ...snapshot.characters[0],
+        key: "character:tribbie",
+        definitionId: "1403",
+        pathId: "Shaman",
+        combatTypeId: "Quantum",
+      },
+    ];
+    const [evaluation] = evaluateAccountTriage(
+      snapshot,
+      preset.builds,
+      preset.scoreProfiles,
+      DEFAULT_WORKSPACE.triageRules,
+      createRelicScoringContext(references)
+    );
+    expect(evaluation).toMatchObject({
+      score: 63.41,
+      grade: "S",
+      result: { decision: "keep" },
+    });
+    expect(evaluation.matchingBuildIds).toContain(
+      "build:in-game:1403:cavern:124"
+    );
+  });
+
   it("keeps an actual bundled Dan Heng 80-point double-crit Relic with only two desired stat types", async () => {
     const preset = await loadInGameBuildPreset();
     const selectedBuild = preset.builds.find(
