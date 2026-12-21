@@ -480,7 +480,13 @@ describe("Resource and Relic Triage views", () => {
   });
 
   it("previews overlapping manager blockers, including duplicate matchers, without applying an unconnected task", async () => {
-    await prepareBuildWorkspace();
+    const account = await createDemoAccount();
+    const spare = account.relics.find((relic) => !relic.equippedCharacterKey);
+    if (!spare) throw new Error("Unequipped demo Relic missing");
+    await prepareBuildWorkspace({
+      ...account,
+      relics: [...account.relics, { ...spare, key: "matching-spare" }],
+    });
     const user = userEvent.setup();
     renderView(<TriageView />);
     await user.click(
@@ -495,9 +501,9 @@ describe("Resource and Relic Triage views", () => {
     expect(metricValue(dialog, "Actionable")).toBe(0);
     expect(metricValue(dialog, "Unknown prior state")).toBe(instructionCount);
     expect(metricValue(dialog, "Equipped pieces")).toBeGreaterThan(0);
-    // Some demo spares duplicate equipped records. Retaining them must expose
-    // the matcher ambiguity alongside the missing scanner-state evidence.
-    expect(metricValue(dialog, "Ambiguous matchers")).toBeGreaterThan(0);
+    // Only the two identical spares are ambiguous. A discarded Keep is one
+    // proposal even when the next review may also recommend locking it.
+    expect(metricValue(dialog, "Ambiguous matchers")).toBe(2);
     expect(
       within(dialog).getByRole("button", { name: "Apply to game" })
     ).toBeDisabled();

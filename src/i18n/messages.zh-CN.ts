@@ -830,6 +830,8 @@ export const messagesZhCn = {
   "manager.details": "错误详情",
   "manager.result":
     "已验证 {verified} 项 · 跳过 {skipped} 项 · 待复核 {review} 项",
+  "manager.previousResult":
+    "上次任务 · 已验证 {verified} 项 · 跳过 {skipped} 项 · 待复核 {review} 项",
   "manager.reviewRequired":
     "请先在游戏中复核这些操作，再发送新请求。GGScanner 中的恢复记录已保留。",
   "manager.alreadyDesired": "已是目标状态",
@@ -844,6 +846,8 @@ export const messagesZhCn = {
   "triage.managerPreparing": "正在准备…",
   "triage.managerBoundary":
     "仅应用锁定和弃置标记。已装备、匹配不唯一或状态已改变的遗器会跳过；已锁定遗器不会标记弃置，不会自动分解。",
+  "triage.managerClearFirst":
+    "对已标记弃置、建议保留的遗器，本次仅取消弃置。锁定需再次打开「应用到游戏」并确认。",
   "triage.managerError": "无法生成管理器预览。",
   "triage.managerInstructions": "指令数",
   "triage.managerPreviewOnly": "仅预览",

@@ -884,6 +884,8 @@ export const messagesEn = {
   "manager.details": "Error details",
   "manager.result":
     "{verified} verified · {skipped} skipped · {review} need review",
+  "manager.previousResult":
+    "Previous task · {verified} verified · {skipped} skipped · {review} need review",
   "manager.reviewRequired":
     "Check these operations in the game before sending another request. The recovery record remains in GGScanner.",
   "manager.alreadyDesired": "Already in the desired state",
@@ -898,6 +900,8 @@ export const messagesEn = {
   "triage.managerPreparing": "Preparing…",
   "triage.managerBoundary":
     "Applies lock and discard marks only. Equipped, ambiguous, or changed pieces are skipped. Locked pieces are never marked for discard; nothing is salvaged automatically.",
+  "triage.managerClearFirst":
+    "For Keep recommendations with a discard mark, this run only clears the mark. Reopen “Apply to game” to review and confirm locking.",
   "triage.managerError": "The manager preview could not be created.",
   "triage.managerInstructions": "Instructions",
   "triage.managerPreviewOnly": "Preview only",

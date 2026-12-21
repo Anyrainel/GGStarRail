@@ -57,7 +57,9 @@ export function ScannerManagerConnection({
   const [port, setPort] = useState("8765");
   const [client, setClient] = useState<ScannerManagerClient | null>(null);
   const [status, setStatus] = useState<ScannerStatus | null>(null);
-  const [result, setResult] = useState<ScannerResult | null>(null);
+  const [result, setResult] = useState<
+    (ScannerResult & { previous: boolean }) | null
+  >(null);
   const [error, setError] = useState<ScannerManagerError | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const resultJob = useRef<string | null>(null);
@@ -99,7 +101,10 @@ export function ScannerManagerConnection({
           resultJob.current = next.jobId;
           const completed = await client.result(next.jobId, abort.signal);
           if (abort.signal.aborted) return;
-          setResult(completed);
+          setResult({
+            ...completed,
+            previous: submitted.current?.jobId !== completed.jobId,
+          });
           if (
             submitted.current?.jobId === completed.jobId &&
             submitted.current.onResult
@@ -303,11 +308,14 @@ export function ScannerManagerConnection({
                   ? "info"
                   : "success"
             }
-            message={t("manager.result", {
-              verified: result.verified,
-              skipped: result.skipped,
-              review: result.needsReview,
-            })}
+            message={t(
+              result.previous ? "manager.previousResult" : "manager.result",
+              {
+                verified: result.verified,
+                skipped: result.skipped,
+                review: result.needsReview,
+              }
+            )}
           />
           {result.needsReview > 0 && (
             <p className="text-sm font-semibold text-destructive">

@@ -91,6 +91,7 @@ describe("scanner manager connection", () => {
       jobId: "job-1",
       verified: 1,
     });
+    expect(screen.queryByText(/Previous task|上次任务/)).toBeNull();
   });
   it("rejects the other game's manager before submitting anything", async () => {
     const fetch = vi
@@ -279,6 +280,9 @@ describe("scanner manager connection", () => {
     fireEvent.click(screen.getByRole("button", { name: /^(Connect|连接)$/ }));
     await waitFor(() =>
       expect(screen.getByRole("alert")).toHaveTextContent(/1 verified|已验证 1/)
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /Previous task|上次任务/
     );
     expect(screen.getByRole("progressbar")).toHaveAttribute("value", "1");
     expect(screen.getByText(/No matching Relic|未找到匹配遗器/)).toBeVisible();

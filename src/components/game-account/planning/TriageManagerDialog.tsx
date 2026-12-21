@@ -41,6 +41,7 @@ export function TriageManagerDialog({
   );
   const [preparing, setPreparing] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [clearFirst, setClearFirst] = useState(false);
   const [running, setRunning] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -51,11 +52,14 @@ export function TriageManagerDialog({
     if (!open) return;
     let cancelled = false;
     setPreview(null);
+    setClearFirst(false);
     setFailed(false);
     setPreparing(true);
     createPreview()
       .then((next) => {
-        if (!cancelled) setPreview(next);
+        if (cancelled) return;
+        setPreview(next);
+        setClearFirst(next.clearsDiscardBeforeLock);
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
@@ -133,6 +137,11 @@ export function TriageManagerDialog({
             />
             <p className="leading-5">{t("triage.managerBoundary")}</p>
           </div>
+          {clearFirst && (
+            <p className="text-sm font-medium">
+              {t("triage.managerClearFirst")}
+            </p>
+          )}
           {preparing ? (
             <p
               role="status"

@@ -46,7 +46,9 @@ describe("manager batch compatibility", () => {
           mainstat: "ATK",
           level: 15,
         },
+        // Two distinct copies share a matcher. Both must stay off the wire.
         { ...head, level: 15, discard: true },
+        { ...head, level: 15 },
         {
           ...head,
           level: 12,
@@ -93,10 +95,12 @@ describe("manager batch compatibility", () => {
     });
     expect(preview.omittedInstructionIds).toEqual([
       "hsr-manager-0002-discard",
-      "hsr-manager-0004-discard",
-      "hsr-manager-0005-lock",
+      "hsr-manager-0004-lock",
+      "hsr-manager-0005-discard",
     ]);
-    expect(account.relics[2].mainStat.value).toBe(587.059);
+    expect(
+      account.relics.find((item) => item.level === 12)?.mainStat.value
+    ).toBe(587.059);
     expect(preview.envelope.instructions[1].matcher.mainStat.value).toBe(
       587.0592
     );

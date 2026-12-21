@@ -1,14 +1,114 @@
 import { describe, expect, it } from "vitest";
 import type { ScannerResult } from "@/providers/scanner/companion/client";
 import {
+  createManagerInstructionPreview,
   type ManagerInstructionEnvelope,
   matcherForRelic,
 } from "@/providers/scanner/companion/instructions";
 import { loadBuildReferences } from "@/services/catalog/buildReferences";
 import { reconcileManagerResult } from "@/services/scanner/reconcile";
+import { makeAccountSnapshot, makeRelic } from "../../fixtures";
 import { createDemoAccount } from "../../fixtures/demoAccount";
 
 describe("verified manager state reconciliation", () => {
+  it("clears discard on a unique Keep before requesting a lock in a fresh review", async () => {
+    const references = await loadBuildReferences();
+    const relic = makeRelic({
+      definitionId: "61011",
+      setId: "101",
+      mainStat: { statId: "HPDelta", value: 705.6 },
+      substats: [{ statId: "SpeedDelta", value: 5 }],
+      discarded: true,
+    });
+    const account = {
+      ...makeAccountSnapshot(),
+      characters: [],
+      lightCones: [],
+      relics: [relic],
+    };
+    const preview = (relics: typeof account.relics) =>
+      createManagerInstructionPreview(
+        { ...account, relics },
+        [
+          {
+            relic: relics[0]!,
+            score: 90,
+            grade: "S",
+            matchingBuildIds: [],
+            result: { decision: "keep", reasons: [] },
+          },
+        ],
+        references,
+        "fixture"
+      );
+    const first = await preview(account.relics);
+    expect(first.actionability.actionableCount).toBe(1);
+    expect(first.clearsDiscardBeforeLock).toBe(true);
+    expect(first.envelope.instructions.map(({ desired }) => desired)).toEqual([
+      { discard: false },
+    ]);
+    const result: ScannerResult = {
+      kind: "manage",
+      jobId: "clear-discard",
+      verified: 1,
+      skipped: 0,
+      needsReview: 0,
+      total: 1,
+      instructions: [],
+      entries: [
+        {
+          instructionId: first.envelope.instructions[0]!.id,
+          status: "verified",
+          change: { field: "discard", before: true, desired: false },
+        },
+      ],
+    };
+    const pending = reconcileManagerResult(
+      account,
+      first.envelope,
+      {
+        ...result,
+        verified: 0,
+        needsReview: 1,
+        entries: [{ ...result.entries[0]!, status: "needsReview" }],
+      },
+      references
+    );
+    expect(pending.relics).toEqual([relic]);
+    expect((await preview(pending.relics)).envelope.instructions).toEqual(
+      first.envelope.instructions
+    );
+
+    const cleared = reconcileManagerResult(
+      account,
+      first.envelope,
+      result,
+      references
+    );
+    expect(cleared.relics).toEqual([{ ...relic, discarded: false }]);
+    const next = await preview(cleared.relics);
+    expect(next.clearsDiscardBeforeLock).toBe(false);
+    expect(next.envelope.instructions).toMatchObject([
+      {
+        before: { lock: false, discard: false },
+        desired: { lock: true },
+      },
+    ]);
+    // An identical piece that needs no change still makes the target ambiguous.
+    const duplicate = await preview([
+      relic,
+      {
+        ...relic,
+        key: "already-kept",
+        locked: true,
+        discarded: false,
+      },
+    ]);
+    expect(duplicate.actionability.reasonCounts["ambiguous-matcher"]).toBe(1);
+    expect(duplicate.clearsDiscardBeforeLock).toBe(false);
+    expect(duplicate.envelope.instructions).toEqual([]);
+  });
+
   it("patches only uniquely matched verified changes and preserves all inventory and identity", async () => {
     const base = await createDemoAccount();
     const references = await loadBuildReferences();

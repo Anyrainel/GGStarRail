@@ -112,6 +112,7 @@ export interface ManagerInstructionPreview {
   envelope: ManagerInstructionEnvelope;
   actionability: ManagerActionabilitySummary;
   omittedInstructionIds: string[];
+  clearsDiscardBeforeLock: boolean;
 }
 
 const MANAGER_SLOT: Record<
@@ -180,25 +181,25 @@ export function matcherForRelic(
   };
 }
 
-function desiredStates(
-  evaluation: RelicTriageEvaluation
-): { lock?: boolean; discard?: boolean }[] {
-  const { relic, result } = evaluation;
-  if (relic.rarity < 5) return [];
-  if (result.decision === "keep") {
-    return [
-      ...(relic.locked !== true ? [{ lock: true }] : []),
-      ...(relic.discarded === true ? [{ discard: false }] : []),
-    ];
+function nextChange(
+  relic: Relic,
+  decision: RelicTriageEvaluation["result"]["decision"]
+): { lock: true } | { discard: boolean } | null {
+  if (relic.rarity < 5) return null;
+  if (decision === "keep") {
+    // GGScanner accepts one change per matcher. A fresh review can propose
+    // locking only after the discard mark has been cleared and verified.
+    if (relic.discarded === true) return { discard: false };
+    return relic.locked !== true ? { lock: true } : null;
   }
   if (
-    result.decision === "salvage-review" &&
+    decision === "salvage-review" &&
     !relic.equippedCharacterKey &&
     relic.discarded !== true
   ) {
-    return [{ discard: true }];
+    return { discard: true };
   }
-  return [];
+  return null;
 }
 
 function isLockedDiscardInstruction(
@@ -225,31 +226,40 @@ export async function createManagerInstructionPreview(
       character.definitionId,
     ])
   );
-  const plans = evaluations
-    .flatMap((evaluation) => {
-      const states = desiredStates(evaluation);
-      if (!states.length) return [];
-      const locationKey = evaluation.relic.equippedCharacterKey
-        ? (characterDefinitionByKey.get(
-            evaluation.relic.equippedCharacterKey
-          ) ?? null)
+  const decisions = new Map(
+    evaluations.map(({ relic, result }) => [relic.key, result.decision])
+  );
+  const candidates = new Set<string>();
+  const changes = account.relics.map((relic) => {
+    const decision = decisions.get(relic.key);
+    const desired = decision && nextChange(relic, decision);
+    if (desired) candidates.add(`${relic.definitionId}:${relic.level}`);
+    return { relic, desired };
+  });
+  // A matching copy may already be protected and have no instruction of
+  // its own. Count those copies too, just as result reconciliation does.
+  const otherMatchers = new Set<string>();
+  const plans = changes
+    .flatMap(({ relic, desired }) => {
+      if (!candidates.has(`${relic.definitionId}:${relic.level}`)) return [];
+      const locationKey = relic.equippedCharacterKey
+        ? (characterDefinitionByKey.get(relic.equippedCharacterKey) ?? null)
         : null;
-      const matcher = matcherForRelic(
-        evaluation.relic,
-        locationKey,
-        references
-      );
+      const matcher = matcherForRelic(relic, locationKey, references);
       if (!matcher) return [];
-      return states.map((desired) => ({
-        matcher,
-        before: hasFreshScannerEvidence
-          ? {
-              lock: evaluation.relic.locked,
-              discard: evaluation.relic.discarded,
-            }
-          : { lock: null, discard: null },
-        desired,
-      }));
+      if (!desired) {
+        otherMatchers.add(JSON.stringify(matcher));
+        return [];
+      }
+      return [
+        {
+          matcher,
+          before: hasFreshScannerEvidence
+            ? { lock: relic.locked, discard: relic.discarded }
+            : { lock: null, discard: null },
+          desired,
+        },
+      ];
     })
     .sort((left, right) =>
       JSON.stringify(left).localeCompare(JSON.stringify(right))
@@ -258,7 +268,10 @@ export async function createManagerInstructionPreview(
     id: `hsr-manager-${String(index + 1).padStart(4, "0")}-${"lock" in plan.desired ? "lock" : "discard"}`,
     ...plan,
   }));
-  const actionability = summarizeInstructionActionability(proposedInstructions);
+  const actionability = summarizeInstructionActionability(
+    proposedInstructions,
+    otherMatchers
+  );
   // The companion rejects duplicate matchers for the entire envelope. Keep
   // these in the review counts, but omit every ambiguous instruction on wire.
   const ambiguousIds = new Set(
@@ -297,7 +310,19 @@ export async function createManagerInstructionPreview(
     instructions,
   });
   assertNoSensitiveFields(envelope);
-  return { envelope, actionability, omittedInstructionIds };
+  const clearsDiscardBeforeLock = proposedInstructions.some(
+    ({ before, desired }, index) =>
+      actionability.instructions[index]!.actionable &&
+      before.lock === false &&
+      "discard" in desired &&
+      desired.discard === false
+  );
+  return {
+    envelope,
+    actionability,
+    omittedInstructionIds,
+    clearsDiscardBeforeLock,
+  };
 }
 
 export async function createManagerInstructionEnvelope(
@@ -332,7 +357,8 @@ export function serializeManagerInstructionEnvelope(
 }
 
 function summarizeInstructionActionability(
-  candidateInstructions: readonly z.infer<typeof ManagerInstructionSchema>[]
+  candidateInstructions: readonly z.infer<typeof ManagerInstructionSchema>[],
+  otherMatchers: ReadonlySet<string> = new Set()
 ): ManagerActionabilitySummary {
   const instructionsForReview = z
     .array(ManagerInstructionSchema)
@@ -358,7 +384,11 @@ function summarizeInstructionActionability(
     ) {
       reasons.push("locked");
     }
-    if ((matcherCounts.get(JSON.stringify(instruction.matcher)) ?? 0) > 1) {
+    const matcherKey = JSON.stringify(instruction.matcher);
+    if (
+      otherMatchers.has(matcherKey) ||
+      (matcherCounts.get(matcherKey) ?? 0) > 1
+    ) {
       reasons.push("ambiguous-matcher");
     }
     return {
