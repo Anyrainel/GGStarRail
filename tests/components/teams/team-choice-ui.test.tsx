@@ -626,23 +626,35 @@ describe("Choice row hover card", () => {
     await waitFor(() => expect(screen.queryByText("Row detail")).toBeNull());
   });
 
-  it("keeps the pinned card's action keyboard accessible", async () => {
-    const user = userEvent.setup();
-    const apply = vi.fn();
-    render(
-      <ChoiceHoverCard
-        content={
-          <button type="button" onClick={apply}>
-            Use candidate
-          </button>
-        }
-      >
-        <button type="button">Row</button>
-      </ChoiceHoverCard>
-    );
-    await user.click(screen.getByRole("button", { name: "Row" }));
-    expect(screen.getByRole("button", { name: "Use candidate" })).toHaveFocus();
-    await user.keyboard("{Enter}");
-    expect(apply).toHaveBeenCalledOnce();
-  });
+  it.each([false, true])(
+    "keeps the pinned card's action keyboard accessible (preview first: %s)",
+    async (preview) => {
+      const user = userEvent.setup();
+      const apply = vi.fn();
+      render(
+        <ChoiceHoverCard
+          content={
+            <button type="button" onClick={apply}>
+              Use candidate
+            </button>
+          }
+        >
+          <button type="button">Row</button>
+        </ChoiceHoverCard>
+      );
+      const row = screen.getByRole("button", { name: "Row" });
+      if (preview) {
+        await user.hover(row);
+        expect(
+          await screen.findByRole("button", { name: "Use candidate" })
+        ).not.toHaveFocus();
+      }
+      await user.click(row);
+      expect(
+        screen.getByRole("button", { name: "Use candidate" })
+      ).toHaveFocus();
+      await user.keyboard("{Enter}");
+      expect(apply).toHaveBeenCalledOnce();
+    }
+  );
 });

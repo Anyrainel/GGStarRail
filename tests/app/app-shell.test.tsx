@@ -245,19 +245,21 @@ describe("GGArtifact family shell", () => {
       screen.getByRole("heading", { name: /UID profile showcase/ })
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /credential import/ }));
+    const importDialog = () =>
+      within(screen.getByRole("dialog", { name: "Import game account data" }));
+    await user.click(
+      importDialog().getByRole("button", { name: /credential import/ })
+    );
     const cookie = screen.getByLabelText("Cookie header");
     await user.type(cookie, "ltoken_v2=transient-only");
-    await user.click(
-      within(
-        screen.getByRole("dialog", { name: "Import game account data" })
-      ).getByRole("button", { name: "Close" })
-    );
+    await user.click(importDialog().getByRole("button", { name: "Close" }));
     await user.click(appBarImport);
     expect(
-      screen.getByRole("button", { name: /JSON file import/ })
+      importDialog().getByRole("button", { name: /JSON file import/ })
     ).toHaveAttribute("aria-expanded", "true");
-    await user.click(screen.getByRole("button", { name: /credential import/ }));
+    await user.click(
+      importDialog().getByRole("button", { name: /credential import/ })
+    );
     expect(screen.getByLabelText("Cookie header")).toHaveValue("");
   });
 

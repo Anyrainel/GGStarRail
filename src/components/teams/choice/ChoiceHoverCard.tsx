@@ -18,6 +18,7 @@ export function ChoiceHoverCard({
   content: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
   const pinned = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -77,6 +78,11 @@ export function ChoiceHoverCard({
           event.preventDefault();
           clearTimer();
           pinned.current = true;
+          // A preview is already mounted, so Radix won't run open autofocus again.
+          if (open)
+            panel.current
+              ?.querySelector<HTMLElement>("button:enabled")
+              ?.focus();
           setOpen(true);
         }}
       >
@@ -84,6 +90,7 @@ export function ChoiceHoverCard({
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
+          ref={panel}
           side="right"
           align="start"
           sideOffset={8}
