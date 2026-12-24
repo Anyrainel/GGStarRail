@@ -86,6 +86,80 @@ describe("Astra's 4.7.55 preview", () => {
     );
   }
 
+  it.each([0, 1])(
+    "applies Zone True DMG only with E1 unlocked (E%s)",
+    (eidolon) => {
+      const team = assembleAstra(eidolon);
+      cast(team, "enhancedBasic");
+      cast(team, "ultimate");
+      cast(team, "basic");
+      const damage = model(team);
+      const panels = unitPanels(team.units());
+      const amount = (id: string) =>
+        damage.groups
+          .filter((group) => group.sample.abilityId === id)
+          .reduce((sum, group) => sum + damage.evaluateGroup(group, panels), 0);
+      expect(amount("basic")).toBeGreaterThan(0);
+      expect(amount("zoneAdditional")).toBeGreaterThan(0);
+      expect(amount("e1TrueDamage")).toBeCloseTo(
+        eidolon === 1 ? amount("basic") * 0.24 : 0,
+        6
+      );
+    }
+  );
+
+  it.each([1, 0.5])(
+    "counts a mixed attack with Basic ATK DMG once for E1 at weight %s",
+    (weight) => {
+      const team = assembleAstra(1);
+      cast(team, "ultimate");
+      const attacker = team.members[1]!.unit;
+      team.battle.execute(
+        attacker,
+        {
+          id: "mixed",
+          kind: "followUp",
+          hits: [
+            { shape: "single", main: 1 },
+            { shape: "single", main: 2, tags: ["basic"] },
+            { shape: "single", main: 3, tags: ["basic"] },
+          ],
+        },
+        team.battle.mainTarget,
+        "queued",
+        weight
+      );
+      cast(team, "ultimate");
+      const damage = model(team);
+      const panels = unitPanels(team.units());
+      const total = damage.groups
+        .filter((group) => group.sample.abilityId === "mixed")
+        .reduce((sum, group) => sum + damage.evaluateGroup(group, panels), 0);
+      const rider = damage.groups.filter(
+        (group) => group.sample.abilityId === "e1TrueDamage"
+      );
+      expect(rider).toHaveLength(1);
+      expect(total).toBeGreaterThan(0);
+      expect(damage.evaluateGroup(rider[0]!, panels)).toBeCloseTo(
+        total * 0.24,
+        6
+      );
+      expect(
+        team.battle.hits.some((hit) => hit.abilityId === "zoneAdditional")
+      ).toBe(false);
+    }
+  );
+
+  it.each(["zeroLinkCadenza", "zeroLinkMinuet"])(
+    "recovers one SP on %s",
+    (id) => {
+      const team = assembleAstra(0);
+      const before = team.battle.skillPoints;
+      cast(team, id);
+      expect(team.battle.skillPoints - before).toBe(1);
+    }
+  );
+
   it.each([0, 2])(
     "keeps Syncopation's DMG Boost on Basic ATK at E%s",
     (eidolon) => {

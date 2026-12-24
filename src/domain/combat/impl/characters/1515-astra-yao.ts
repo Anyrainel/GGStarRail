@@ -4,6 +4,7 @@ import type { StatusDef } from "../../kit/model";
 
 const ULTIMATES = "astra-yao-ultimates";
 const E1_TALLY_START = "astra-yao-e1-tally-start";
+const E1_BASIC_HIT = "astra-yao-e1-basic-hit";
 
 /** Astra Yao — Harmony, Quantum. */
 export default defineCharacter("1515", (k) => {
@@ -167,15 +168,12 @@ export default defineCharacter("1515", (k) => {
     30 + (k.a(2) ? (k.e(1) ? k.rankParam(1, 2) : k.traceParam(2, 1)) : 0);
   const cadenzaMultiplier =
     k.param("08", 1) * (k.e(4) ? 1 + k.rankParam(4, 2) : 1);
-  for (const [id, skillPoints] of [
-    ["enhancedBasic", 1],
-    ["zeroLinkCadenza", 0],
-  ] as const) {
+  // Both Cadenza variants and Minuet restore the default Basic ATK point.
+  for (const id of ["enhancedBasic", "zeroLinkCadenza"]) {
     k.ability({
       id,
       kind: "basic",
       energy: cadenzaEnergy,
-      skillPoints,
       hits: [
         { shape: "aoe", each: cadenzaMultiplier, toughness: { each: 20 } },
       ],
@@ -185,7 +183,6 @@ export default defineCharacter("1515", (k) => {
     id: "zeroLinkMinuet",
     kind: "basic",
     energy: 10,
-    skillPoints: 0,
     hits: [
       {
         shape: "blast",
@@ -233,36 +230,31 @@ export default defineCharacter("1515", (k) => {
       }
     },
   });
-  k.on(
-    "actionStart",
-    "e1",
-    {
-      subject: "ally",
-      abilityKinds: ["basic"],
-      attack: true,
-      when: (event, self) => event.unit.kind === "character" && self.has(zone),
-    },
-    (ctx) => ctx.setCounter(ctx.self, E1_TALLY_START, ctx.beginDamageTally())
-  );
-  k.on(
-    "actionEnd",
-    "e1",
-    {
-      subject: "ally",
-      abilityKinds: ["basic"],
-      attack: true,
-      when: (event, self) => event.unit.kind === "character" && self.has(zone),
-    },
-    (ctx) => {
+  if (k.e(1)) {
+    // E1 checks damage type, unlike the Zone's own Basic ATK action trigger.
+    const attacks = { subject: "ally" as const, attack: true };
+    k.on("actionStart", "e1", attacks, (ctx) => {
+      ctx.setCounter(ctx.self, E1_BASIC_HIT, 0);
+      ctx.setCounter(ctx.self, E1_TALLY_START, ctx.beginDamageTally());
+    });
+    k.on("hit", "e1", { subject: "ally", tags: ["basic"] }, (ctx, event) => {
+      if (event.unit.kind === "character" && ctx.self.has(zone))
+        ctx.setCounter(ctx.self, E1_BASIC_HIT, 1);
+    });
+    k.on("actionEnd", "e1", attacks, (ctx, event) => {
+      if (event.unit.kind !== "character" || !ctx.self.counter(E1_BASIC_HIT))
+        return;
+      // The tally's source hits already include the attack's probability.
+      // Cancel the duplicate weight added by the actionEnd release.
       ctx.releaseDamageTally(
         ctx.self.counter(E1_TALLY_START),
-        k.rankParam(1, 1),
+        k.rankParam(1, 1) / ctx.weight,
         {
           abilityId: "e1TrueDamage",
         }
       );
-    }
-  );
+    });
+  }
   k.on(
     "actionEnd",
     "ultimate",

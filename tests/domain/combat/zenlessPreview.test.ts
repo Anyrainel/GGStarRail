@@ -62,8 +62,56 @@ function attacker(id: string, startsFull = false): CharacterKitDefinition {
 }
 
 describe("Nanoka Zenless combat previews", () => {
+  it.each([1, 5])(
+    "applies signature Light Cone properties exactly once at S%s",
+    (superimposition) => {
+      const run = (equipped: boolean) =>
+        simulateTeam(
+          {
+            members: [ellen, astra].map(({ id }) =>
+              member(id, {
+                lightCone: equipped
+                  ? {
+                      id: id === ellen.id ? rain.id : shine.id,
+                      level: 80,
+                      superimposition,
+                    }
+                  : null,
+              })
+            ),
+            scenario: { ...SCENARIO_PRESETS.singleBoss, cycles: 1 },
+          },
+          data,
+          createKitRegistry({
+            characters: [ellen, astra],
+            lightCones: [rain, shine],
+            relicSets: [],
+          })
+        ).team.members;
+      const base = run(false);
+      const equipped = run(true);
+      const delta = (
+        slot: number,
+        stat: "critDmg" | "energyRegen" | "atkPct"
+      ) =>
+        readStat(equipped[slot]!.unit.panel, stat) -
+        readStat(base[slot]!.unit.panel, stat);
+      expect(delta(0, "critDmg")).toBeCloseTo(
+        superimposition === 1 ? 0.24 : 0.4,
+        8
+      );
+      expect(delta(0, "energyRegen")).toBeCloseTo(
+        superimposition === 1 ? 0.12 : 0.2,
+        8
+      );
+      expect(delta(1, "atkPct")).toBeCloseTo(
+        superimposition === 1 ? 0.36 : 0.72,
+        8
+      );
+    }
+  );
   it.each([0, 6])(
-    "runs each Zero Link sequence once at E%s without SP costs",
+    "runs each Zero Link sequence once at E%s with only Astra recovering SP",
     (eidolon) => {
       const result = simulateTeam(
         {
@@ -122,7 +170,11 @@ describe("Nanoka Zenless combat previews", () => {
         if (action.abilityId.startsWith("zeroLink")) {
           expect(action.mode).toBe("queued");
           expect(action.skillPointsAfter).toBeCloseTo(
-            actions[index - 1].skillPointsAfter,
+            Math.min(
+              5,
+              actions[index - 1].skillPointsAfter +
+                (action.unitId === "ally:1" ? 1 : 0)
+            ),
             8
           );
         }
