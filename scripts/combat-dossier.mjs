@@ -10,13 +10,7 @@
 //
 // Toughness, Energy, and Skill Point facts use the generated catalog's
 // TurnBasedGameData revision, cached under .cache/.
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
@@ -136,7 +130,6 @@ async function combatFacts() {
   if (typeof revision !== "string" || !/^[0-9a-f]{40}$/.test(revision))
     throw new Error("Generated catalog source revision must be a Git SHA");
   const cacheDir = path.join(root, ".cache/combat-facts", revision);
-  mkdirSync(cacheDir, { recursive: true });
   const facts = new Map();
   // LD: skills of collaboration Characters (e.g. Saber, Archer).
   for (const table of [
@@ -146,15 +139,9 @@ async function combatFacts() {
   ]) {
     const file = path.join(cacheDir, `${table}.json`);
     if (!existsSync(file)) {
-      const url = `https://raw.githubusercontent.com/DimbreathBot/TurnBasedGameData/${revision}/ExcelOutput/${table}.json`;
-      try {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(String(response.status));
-        writeFileSync(file, await response.text());
-      } catch (error) {
-        console.error(`(combat facts unavailable: ${table} ${error.message})`);
-        continue;
-      }
+      throw new Error(
+        `Missing combat facts for ${revision}/${table}. Run npm run data:refresh with the matching HoyoData checkout.`
+      );
     }
     for (const row of readJson(file)) {
       if (row.Level !== 1) continue;

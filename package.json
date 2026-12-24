@@ -10,6 +10,7 @@
     "demo:start": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-demo.ps1",
     "dev:wrangler": "npm run dev:worker",
     "dev:worker": "wrangler dev --config wrangler.jsonc",
+    "data:refresh": "node scripts/refresh-game-data.mjs",
     "data:sync": "node scripts/sync-hsr-reference.mjs",
     "data:verify": "node scripts/sync-hsr-reference.mjs --verify-only",
     "data:check": "node scripts/sync-hsr-reference.mjs --check-generated",

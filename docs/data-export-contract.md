@@ -35,17 +35,14 @@ checks joins, trace cycles, level sequences, affix formulas, and the absence of
 removed public metadata. The independently pinned v1 fallback cache continues
 to use its own legacy verifier.
 
-The producer can invoke these helpers with explicit paths; neither discovers a
-producer repository or interprets its directory layout:
+Run `npm run data:refresh` to update this checkout from the adjacent private
+HoyoData checkout. Supply `-- --hoyodata-root DIR` for a different location.
+Use `-- --dry-run` to inspect the plan or `-- --cached-sources` to replay local
+inputs. HoyoData collects HoYoWiki release evidence, Nanoka previews and
+artwork, then validates the staged catalog using this site's scripts. The
+dossier consumes skill facts keyed to the current catalog revision.
+Missing or stale facts require a matching producer refresh.
 
-- `node scripts/source-evidence.mjs --reference-root DIR --evidence FILE --nanoka-root DIR`
-  refreshes official release evidence and Nanoka snapshots.
-- `node scripts/publish-source-assets.mjs --reference-root DIR --evidence FILE --nanoka-root DIR [--cached]`
-  publishes verified source artwork. `--cached` refuses missing Currency War artwork.
-
-The standalone crawlers use ignored `.cache/data-sources/` scratch by default.
-HoYoWiki requires `--reference-root`; Nanoka consumes the local evidence file.
-Their `--no-images` option is for source inspection, not a complete publication.
 Legacy bundle sync tools require `--source DIR` explicitly. Their fixed
 revision/count checks remain mandatory. `npm run data:package` packages verified
 local inputs; publish the release before pushing its updated lockfile.

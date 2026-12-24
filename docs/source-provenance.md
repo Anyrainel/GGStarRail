@@ -188,7 +188,7 @@ primary values. The website obtains catalog artwork separately from Nanoka's
 `assets/hsr/gridfight/` image endpoints using each normalized record's datamine
 icon path.
 
-`node scripts/currency-war-assets.mjs` validates the four normalized member
+HoyoData validates the four normalized member
 checksums and source revisions, maps supported icon namespaces, and adds the
 content-hashed WebPs to `data/source-assets/`. Each manifest entry preserves the
 source URL, source image checksum, WebP checksum, and encoded byte count. The
@@ -207,10 +207,8 @@ Nanoka's gallery assets. HoYoWiki remains a release/text evidence source; its
 uploaded images do not override available Nanoka artwork. The artwork selection does not
 change normalized game values, release status, names or account data.
 
-`node scripts/nanoka-assets.mjs` reads the checksummed current catalog and acquires
-all referenced released and preview items. The producer-facing
-`publish-source-assets.mjs --reference-root ...` path uses the same acquisition
-logic. Source URLs are rooted at `https://static.nanoka.cc/assets/hsr/`:
+HoyoData reads the checksummed current catalog and acquires
+all referenced released and preview items. Source URLs are rooted at `https://static.nanoka.cc/assets/hsr/`:
 
 | Kind / variant | Nanoka gallery path |
 | --- | --- |

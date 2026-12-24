@@ -99,7 +99,7 @@ async function dossierFixture(t, skillOverrides = {}) {
       await save(filename, part === "stats" ? { value: [] } : {});
     }
   };
-  return { save, run, previewOnly };
+  return { directory, save, run, previewOnly };
 }
 
 test("dossier uses current catalog facts and the variant's declared level cap", async (t) => {
@@ -143,4 +143,19 @@ test("preview dossier uses supplied combat facts and preserves unknown caps", as
   assert.match(result.stdout, /energy=11 SP-cost=0 SP-gain=1/);
   assert.match(result.stdout, /toughness main=10/);
   assert.match(result.stdout, /source row, cap unknown/);
+});
+
+test("missing current facts cannot fall back to another revision or a network download", async (t) => {
+  const { directory, run } = await dossierFixture(t);
+  await rm(
+    path.join(
+      directory,
+      ".cache/combat-facts",
+      currentRevision,
+      "AvatarSkillConfig.json"
+    )
+  );
+  const result = run();
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Missing combat facts.*data:refresh/);
 });

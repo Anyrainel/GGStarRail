@@ -7,17 +7,12 @@ import { validateHoyowikiAvatarFallback } from "./hoyowiki-avatar-fallback.mjs";
 import {
   catalogArtworkKinds,
   nanokaArtworkRequests,
-  publishNanokaArtwork,
 } from "./nanoka-assets.mjs";
 
 const directory = path.join(root, "data/source-assets");
 const manifestPath = path.join(directory, "manifest.json");
 // Applies only to the legacy producer snapshot before Nanoka artwork replaces it.
 export const LIGHT_CONE_WEBP_OPTIONS = { width: 384, quality: 75 };
-
-export async function publishSourceAssets(catalogRoot, cached = false) {
-  return publishNanokaArtwork({ catalogRoot, cached });
-}
 
 export function sourceAssetVariant(entry) {
   if (entry.kind === "character") {
