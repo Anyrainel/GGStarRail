@@ -186,16 +186,19 @@ export function TriageRelicCard({
             />
           </div>
           <div className="min-w-0 flex-1 space-y-2 text-xs">
-            {result.decision !== "protected" && (
-              <p className="flex items-center gap-2">
-                <span className="text-muted-foreground">
-                  {t("triage.score")}
-                </span>
-                <span className="font-mono text-sm tabular-nums">
-                  {evaluation.score.toFixed(1)}
-                </span>
-              </p>
-            )}
+            {result.decision !== "protected" &&
+              (evaluation.grade === null ? (
+                <p className="text-muted-foreground">{t("triage.ungraded")}</p>
+              ) : (
+                <p className="flex items-center gap-2">
+                  <span className="text-muted-foreground">
+                    {t("triage.score")}
+                  </span>
+                  <span className="font-mono text-sm tabular-nums">
+                    {evaluation.score.toFixed(1)}
+                  </span>
+                </p>
+              ))}
             {evaluation.embryo?.probability != null && (
               <p className="text-muted-foreground">
                 {t("triage.embryoProbability", {

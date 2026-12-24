@@ -222,13 +222,21 @@ export function TriageView() {
     const sign = sort.direction === "asc" ? 1 : -1;
     return filtered
       .filter((evaluation) => evaluation.result.decision === activeDecision)
-      .sort(
-        (left, right) =>
+      .sort((left, right) => {
+        // An unmatched Relic has no score, even though its numeric fallback is zero.
+        if (
+          sort.key === "score" &&
+          (left.grade === null) !== (right.grade === null)
+        ) {
+          return left.grade === null ? 1 : -1;
+        }
+        return (
           sign * primary[sort.key](left, right) ||
           right.score - left.score ||
           bySet(left, right) ||
           left.relic.key.localeCompare(right.relic.key)
-      );
+        );
+      });
   }, [activeDecision, filtered, locale, setNameById, sort]);
   const rowCount = Math.ceil(items.length / columns);
   const rowKey = (row: number) => `${activeDecision}:${row}`;

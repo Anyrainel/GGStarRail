@@ -362,6 +362,45 @@ describe("Resource and Relic Triage views", () => {
     expect(screen.queryByText(/Showing the first/)).not.toBeInTheDocument();
   }, 30_000);
 
+  it("distinguishes unmatched Relics from actual zero scores in both score orders", async () => {
+    await prepareBuildWorkspace();
+    const workspace = useWorkspaceStore.getState();
+    workspace.replaceBuildWorkspace({
+      builds: workspace.builds,
+      scoreProfiles: workspace.scoreProfiles.map((profile) => ({
+        ...profile,
+        statWeights: {},
+        includeMainStat: false,
+      })),
+      triageRules: workspace.triageRules,
+    });
+    const user = userEvent.setup();
+    renderView(<TriageView />);
+    await user.click(await screen.findByRole("button", { name: "Expand all" }));
+
+    function checkScores() {
+      const matched = screen.getAllByText("Matches 1 build");
+      const unmatched = screen.getAllByText("Matches 0 builds");
+      for (const label of unmatched) {
+        const card = within(label.closest("article")!);
+        expect(card.queryByText("0.0")).not.toBeInTheDocument();
+        expect(card.getByText("Ungraded")).toBeVisible();
+      }
+      for (const label of matched) {
+        expect(
+          within(label.closest("article")!).getByText("0.0")
+        ).toBeVisible();
+      }
+      expect(screen.getAllByText(/^Matches \d+ builds?$/)).toEqual([
+        ...matched,
+        ...unmatched,
+      ]);
+    }
+    checkScores();
+    await user.click(screen.getByRole("button", { name: "Score" }));
+    checkScores();
+  });
+
   it("renders four-star Relics in the protected tab and total count independently of quality filters", async () => {
     const [baseAccount, references] = await Promise.all([
       createDemoAccount(new Date("2026-09-02T00:00:00.000Z")),
