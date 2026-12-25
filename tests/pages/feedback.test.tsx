@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@/i18n/I18nContext";
 import FeedbackPage from "@/pages/FeedbackPage";
 import SupportPage from "@/pages/SupportPage";
+import { fetchPosts } from "@/providers/community/client";
 import {
   FEEDBACK_ENDPOINT,
   FeedbackError,
@@ -114,6 +115,28 @@ describe("shared feedback client", () => {
 });
 
 describe("Star Rail feedback and support pages", () => {
+  it("keeps the team reply under the matching feedback only", async () => {
+    vi.mocked(fetchPosts).mockResolvedValueOnce({
+      items: [
+        { id: "first", createdAt: 1000, suggestion: "Save filters" },
+        {
+          id: "second",
+          createdAt: 2000,
+          bugReport: "Missing items",
+          reply: { body: "Fixed <b>items</b>", createdAt: 3000 },
+        },
+      ],
+      nextCursor: null,
+    });
+    renderPage(<FeedbackPage />);
+    const reply = await screen.findByText("Fixed <b>items</b>");
+    expect(reply.closest("article")).toHaveTextContent("Missing items");
+    expect(screen.getByText("Team reply")).toBeVisible();
+    expect(
+      screen.getByText("Save filters").closest("article")
+    ).not.toHaveTextContent("Team reply");
+  });
+
   beforeEach(() => {
     auth.isAuthenticated = true;
     auth.signIn.mockClear();

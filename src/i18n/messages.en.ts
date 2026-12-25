@@ -133,6 +133,7 @@ export const messagesEn = {
   "feedback.suggestionPlaceholder":
     "What would make GGArtifact better? Or what would you like to share about your experience?",
   "feedback.bugReport": "Bug report",
+  "feedback.teamReply": "Team reply",
   "feedback.bugPlaceholder": "What went wrong? Include steps if you can.",
   "feedback.contact": "Contact method (optional)",
   "feedback.contactPlaceholder": "Prefer Discord or QQ",
