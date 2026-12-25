@@ -1,109 +1,62 @@
-# GGStarRail
-
-**English** | [简体中文](README.zh-CN.md)
-
 <div align="center">
 
-### Manage Relics, plan character builds, and track your Honkai: Star Rail account progress.
+<img src="public/apple-touch-icon.png" width="84" alt="">
 
-[Open GGStarRail](https://hsr.ggartifact.com)
+# GGStarRail
+
+English · [简体中文](README.zh-CN.md)
+
+**Which Relics are worth keeping for your next team?**
+
+[Open GGStarRail](https://hsr.ggartifact.com) · [Plan a build](https://hsr.ggartifact.com/builds/configure) · [Try a team](https://hsr.ggartifact.com/team-damage/analysis)
 
 </div>
 
----
+Those SPD boots you just replaced might let your support act first. GGStarRail helps you find a home for gear you already own in **Honkai: Star Rail**, then see how a swap plays out across a battle.
 
-## What You Can Do
+## Start with one Character
 
-- **Organize your Relics**: find pieces to keep, review, or consider salvaging based on your inventory and build targets.
-- **Assess build progress**: score individual Relics and equipped builds, then check missing pieces, set bonuses, and main stats.
-- **Plan better builds**: choose Cavern Relic and Planar Ornament sets, set stat preferences, and find matching equipment in your inventory.
-- **Plan resource spending**: review candidates for leveling, synthesis, and Variable Dice.
-- **Set personal priorities**: organize Characters, Light Cones, and Relic sets in your own tier lists.
-- **Look up game data fast**: browse Characters, Light Cones, Relic sets, and achievements in English or Simplified Chinese.
+1. Open **Accounts**. Try a public UID for showcase Characters and equipped gear. To include the rest of your inventory, import a [GGScanner export](https://hsr.ggartifact.com/download-scanner) or a [supported JSON file](docs/account-imports.md). Review the preview before applying it.
+2. Choose [Cavern Relics and Planar Ornaments](https://hsr.ggartifact.com/builds/configure). Set the main stats and substats you care about. Your choices determine how pieces score.
+3. Check [Build Evaluation](https://hsr.ggartifact.com/account-data/evaluation) for missing set bonuses or a weak slot. Try swapping a piece before spending Trailblaze Power on another run.
 
-## Start Here
+## What would you like to try next?
 
-- **Import account data** in Account Data using a supported scanner JSON file or a public UID showcase.
-- **Configure character builds** in Builds with your preferred sets, main stats, and scoring weights.
-- **Review your equipment** in Account Data to see equipped builds and browse your inventory.
-- **Find pieces worth keeping or improving** in Relic Triage and Resources.
+| A question aboard the Express | Where to go |
+| --- | --- |
+| My inventory is full. What can I let go of? | [Relic Triage](https://hsr.ggartifact.com/account-data/triage) groups pieces for review. Double-check lock and discard marks before sending instructions to GGScanner. |
+| Is this Link Rope worth rerolling? | [Resources](https://hsr.ggartifact.com/account-data/resources) highlights leveling, synthesis and Variable Dice candidates. An optimistic roll is never guaranteed. |
+| Will my team run out of Skill Points? | [Team Analysis](https://hsr.ggartifact.com/team-damage/analysis) shows actions, Energy and Skill Points on a timeline. Optimize Relics or compare Light Cones and Eidolons for the battle you set up. Results depend on the rotation, enemy and supported effects. |
+| I’m missing a few achievements. | [Track progress](https://hsr.ggartifact.com/archive/achievements) by hand, even before importing. You can also explore [Currency War](https://hsr.ggartifact.com/archive/currency-war) and [Character Traces](https://hsr.ggartifact.com/archive/characters). |
 
-## Tools
+**Your account data** · Public profiles can’t show unequipped Relics. HoYoLAB and Miyoushe cover the roster and equipped gear and require a cookie for that request. Keep a backup before clearing browser data.
 
-### Account Data
+## Helping out
 
-Use your imported account to review equipment and decide what to improve next.
+[Found something odd?](https://github.com/Anyrainel/GGStarRail/issues) Tell us what you tried, what you expected and what happened. Include your platform and version if you know them. Crop UIDs and names out of screenshots. Keep account files, cookies, keys and raw logs private.
 
-- Browse owned Characters, progression, Eidolons, Traces, and equipped gear.
-- Filter Light Cones, Cavern Relics, and Planar Ornaments by their stats and status.
-- Review Relic scores and how well equipped pieces match your build targets.
-- Find promising Relics to level, build slots to target with synthesis, and pieces to review for Variable Dice.
-- Sort Relics into keep, review, and salvage-review groups, with protection for equipped, locked, or uncertain pieces.
-- Preview and export lock and discard-mark instructions for the GGScanner manager.
+**Working on a fix?** You can paste this into a coding agent. Please read the changes yourself before submitting.
 
-### Builds
+> Read [AGENTS.md](AGENTS.md) first. Check current main, local changes, related issues and open PRs. Preserve work in progress. A PR can fix several problems. For each one, show who is affected, how you verified it and what changes for them. Keep unrelated cleanup separate.
+>
+> Add a small regression test or synthetic example. If you can’t reproduce the original report, explain the evidence and compare startup, the affected task and a nearby everyday task before and after on your system. Record your environment, results and anything you couldn’t check.
+>
+> Test existing saves and imports with synthetic data. Check changed screens in English and Simplified Chinese. Run `npm run check`. Summarize evidence, overlap and remaining risks in a PR draft for human review. Leave releases to the maintainer.
 
-Define the equipment you want for each Character and find pieces that fit.
+<details>
+<summary>Run locally · Node.js 24</summary>
 
-- Configure a 4-piece Cavern set and 2-piece Planar set, or use a 2+2 Cavern combination.
-- Choose main stats for Body, Feet, Planar Sphere, and Link Rope.
-- Customize substat weights and grade thresholds for Relic scoring.
-- Generate filters for all six slots from your build targets.
-- Compare matching equipment from your imported inventory using your scoring preferences.
-
-### Tier List
-
-Maintain personal priority lists for your account planning.
-
-- Arrange Characters by Combat Type.
-- Organize Light Cones by Path.
-- Rank Cavern Relic and Planar Ornament sets by role and personal preference.
-
-### Archive
-
-Browse game data without opening another reference site.
-
-- Character skills, stats, Eidolons, Traces, and progression materials.
-- Light Cone effects, Superimposition ranks, stats, and progression materials.
-- Cavern Relic and Planar Ornament pieces and set effects.
-- Achievements with search, category filters, and imported or locally tracked completion progress.
-
-## Import And Data Notes
-
-- Supported files include GGStarRail, GGScanner HSR, Reliquary, HSR-Scanner, Kel, and Fribbels v4 JSON. Review an import before applying it.
-- Full inventory workflows require a scanner or capture export that includes your unequipped items.
-- Enka / MiHoMo UID import only includes public showcase Characters and their equipment. Partial imports preserve richer inventory data already imported for the same account.
-- HoYoLAB / Miyoushe import is also available for roster and equipped-gear data. It requires a user-provided cookie; authenticated imports have not yet been verified end to end. Any account verification must be completed in the official app or site.
-- App data is saved in your browser. Cloud backup is not currently available. Import cookies are used only for the request and are not saved.
-- Relic scores reflect your chosen stat weights. GGStarRail does not currently calculate team damage or optimize team damage assignments.
-- Triage provides suggestions and scanner instructions; the website itself does not change your in-game items.
-
-## Local Development
-
-```bash
+~~~sh
 npm ci
 npm run data:restore
 npm run assets:webp
 npm run dev
-```
+~~~
 
-`data:restore` downloads and verifies the data and assets pinned to this checkout. A fresh clone does not need a local reference producer repository.
+The setup verifies the pinned data bundle and prepares images. See [account imports](docs/account-imports.md), [data sources](docs/source-provenance.md) and [deployment](docs/deployment.md).
 
-Useful commands:
-
-- `npm run check` runs the full validation suite, including tests and a production build.
-- `npm run dev:worker` starts the local account-import Worker.
-- `npm run demo:start` starts or reuses a detached demo on port 41737 (Windows/PowerShell).
-
-See [Hosting and data updates](docs/deployment.md) for deployment and data maintenance, [Source provenance](docs/source-provenance.md) for data sources, and [Account imports](docs/account-imports.md) and [Security](docs/security.md) for import details.
-
-## Built With
-
-- React 19, TypeScript, Vite 7
-- Tailwind CSS, Radix primitives, Lucide icons
-- Zustand
-- Cloudflare Workers
+</details>
 
 ---
 
-Fan-made tool. Not affiliated with HoYoverse.
+Made by fans. Unaffiliated with HoYoverse.

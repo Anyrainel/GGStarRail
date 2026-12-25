@@ -123,6 +123,7 @@ export const messagesZhCn = {
   "feedback.suggestionPlaceholder":
     "你希望 GGArtifact 怎样改进？或者有什么使用体验想要分享？",
   "feedback.bugReport": "问题反馈",
+  "feedback.teamReply": "站方回复",
   "feedback.bugPlaceholder": "哪里出了问题？如果方便，可以写下复现步骤。",
   "feedback.contact": "联系方式（选填）",
   "feedback.contactPlaceholder": "优先填写 Discord 或 QQ",

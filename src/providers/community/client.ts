@@ -1,6 +1,7 @@
 import { FEEDBACK_ENDPOINT } from "@/providers/community/feedback";
 
 export interface CommunityPost {
+  reply?: { body: string; createdAt: number } | null;
   id: string;
   createdAt: number;
   body?: string;

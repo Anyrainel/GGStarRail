@@ -93,6 +93,24 @@ function PostList({ characterId }: { characterId?: string }) {
                 <p className="whitespace-pre-wrap">{post.bugReport}</p>
               </div>
             )}
+            {!characterId && post.reply && (
+              <section className="mt-3 space-y-1 rounded-md border-l-2 border-primary bg-muted/50 px-3 py-2">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h2 className="text-sm font-semibold text-primary">
+                    {t("feedback.teamReply")}
+                  </h2>
+                  <time
+                    className="text-xs text-muted-foreground"
+                    dateTime={new Date(post.reply.createdAt).toISOString()}
+                  >
+                    {new Date(post.reply.createdAt).toLocaleString(locale)}
+                  </time>
+                </div>
+                <p className="whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">
+                  {post.reply.body}
+                </p>
+              </section>
+            )}
           </article>
         ))
       )}
