@@ -1,109 +1,62 @@
-# GGStarRail
-
-[English](README.md) | **简体中文**
-
 <div align="center">
 
-### 用你的《崩坏：星穹铁道》账号数据整理遗器、规划角色配装、追踪养成进度。
+<img src="public/apple-touch-icon.png" width="84" alt="">
 
-[打开 GGStarRail](https://hsr.ggartifact.com)
+# GGStarRail
+
+简体中文 · [English](README.md)
+
+**这双速度鞋，队里还有谁能穿？**
+
+[打开 GGStarRail](https://hsr.ggartifact.com) · [配一套遗器](https://hsr.ggartifact.com/builds/configure) · [试试队伍](https://hsr.ggartifact.com/team-damage/analysis)
 
 </div>
 
----
+给主力换下来的鞋，可能正好能让辅助抢先出手。GGStarRail 帮你从《崩坏：星穹铁道》的背包里找合适的遗器，再看看换装后整队的行动顺序和伤害会怎么变。
 
-## 它能做什么
+## 从一位角色开始
 
-- **整理遗器**：根据仓库和配装目标，找出值得保留、需要复核或可考虑分解的遗器。
-- **评估角色练度**：为单件遗器和当前配装评分，检查缺失部位、套装效果和主词条是否达标。
-- **规划角色配装**：选择隧洞遗器与位面饰品套装、设置词条偏好，并从仓库中寻找合适的装备。
-- **规划资源投入**：查看遗器强化、合成和变量骰子的候选建议。
-- **设置个人优先级**：用自己的榜单整理角色、光锥和遗器套装。
-- **快速查资料**：用中文或英文浏览角色、光锥、遗器套装和成就资料。
+1. 打开账号面板。想先试试，用 UID 就能查看公开展示的角色和身上装备。要把背包里的散件也算进去，请导入 [GGScanner 导出文件](https://hsr.ggartifact.com/download-scanner)或[其他支持的 JSON 文件](docs/account-imports.md)，核对预览后再确认。
+2. [选好隧洞遗器和位面饰品](https://hsr.ggartifact.com/builds/configure)，再选主词条，调一调副词条权重。评分会跟着你的需求走。
+3. 到[配装评估](https://hsr.ggartifact.com/account-data/evaluation)看看还差哪个部位、套装效果有没有凑齐。花开拓力再刷一轮之前，不妨先试试手里的散件。
 
-## 从这里开始
+## 今天想解决哪件事？
 
-- **导入账号数据**：在账号数据页导入支持的扫描器 JSON 文件，或通过 UID 导入公开展柜。
-- **配置角色配装**：在配装页设置目标套装、主词条和评分权重。
-- **查看当前装备**：在账号数据页查看角色配装并浏览仓库。
-- **寻找值得保留或投入的遗器**：在遗器整理和资源页查看建议。
+| 你的问题 | 可以试试 |
+| --- | --- |
+| 背包又满了，哪些该留？ | 在[遗器整理](https://hsr.ggartifact.com/account-data/triage)里分组查看。把指令交给 GGScanner 前，先逐件核对加锁和弃置标记。 |
+| 这根连结绳值得用骰子吗？ | [资源规划](https://hsr.ggartifact.com/account-data/resources)会找出适合强化、合成或用变量骰子重掷的候选。能提升多少，还得看实际结果。 |
+| 这队战技点够用吗？ | 到[队伍分析](https://hsr.ggartifact.com/team-damage/analysis)看行动顺序、能量和战技点，优化遗器，或比较换光锥、补星魂的收益。结果取决于敌人、行动安排和已支持的效果。 |
+| 只差几个成就，想查漏补缺。 | 无需导入也能[手动记录成就](https://hsr.ggartifact.com/archive/achievements)，还可以查[货币战争](https://hsr.ggartifact.com/archive/currency-war)和[角色行迹](https://hsr.ggartifact.com/archive/characters)。 |
 
-## 工具
+**关于账号资料**　公开展示里看不到没穿戴的遗器。米游社和 HoYoLAB 可以导入角色列表和身上装备，Cookie 仅供本次请求使用。清除浏览器数据前，记得先备份。
 
-### 账号数据
+## 一起改进
 
-用导入的账号数据查看装备，决定下一步优先提升什么。
+[告诉我们你遇到了什么](https://github.com/Anyrainel/GGStarRail/issues)。说说你做了什么、原本期待什么、实际看到了什么。方便的话，请附上平台和版本。截图请遮住 UID 和昵称，别上传账号文件、Cookie、密钥或原始日志。
 
-- 查看已拥有角色、养成进度、星魂、行迹和当前装备。
-- 按属性和状态筛选光锥、隧洞遗器和位面饰品。
-- 查看遗器评分，以及当前装备与配装目标的匹配情况。
-- 寻找值得强化的遗器、适合定向合成的配装缺口，以及可考虑使用变量骰子的遗器。
-- 将遗器分为保留、复核和分解复核，并保护已装备、已锁定或状态不明的部件。
-- 预览并导出供 GGScanner 管理器使用的锁定与弃置标记指令。
+**想动手修一修？** 下面这段也可以直接交给编程助手。提交前，请自己看一遍改动。
 
-### 配装
+> 先读 [AGENTS.md](AGENTS.md)，核对最新主分支、本地改动、相关 Issue 和已有 PR，保留进行中的工作。一个 PR 可以解决多个问题。请逐项说明谁会受影响、有什么依据、修好后有什么变化。无关的整理留到下次。
+>
+> 补一个小型回归测试或虚构示例。若本机无法复现，请说明判断依据，并在同一环境下对比修改前后的启动、相关操作和一项相邻的常用功能。写清测试环境、结果和没能验证的部分。
+>
+> 用模拟数据检查旧存档和导入文件，在中英文界面核对改动。运行 `npm run check`。把验证结果、剩余风险和可能重叠的工作写进 PR 草稿，交给人复核。发布由维护者负责。
 
-为每个角色设置目标装备，并寻找符合要求的部件。
+<details>
+<summary>在本机运行 · Node.js 24</summary>
 
-- 配置隧洞遗器四件套与位面饰品两件套，也可使用隧洞遗器 2+2 组合。
-- 设置躯干、脚部、位面球和连结绳的主词条偏好。
-- 自定义遗器评分的副词条权重和评级门槛。
-- 根据配装目标生成六个部位的筛选条件。
-- 按自己的评分偏好，比较已导入仓库中符合条件的装备。
-
-### 榜单
-
-维护个人优先级列表，辅助账号规划。
-
-- 按属性排列角色。
-- 按命途整理光锥。
-- 按定位和个人偏好排列隧洞遗器与位面饰品套装。
-
-### 图鉴
-
-不用切到其他资料站，也能浏览游戏资料。
-
-- 角色技能、属性、星魂、行迹和养成材料。
-- 光锥效果、叠影等级、属性和养成材料。
-- 隧洞遗器与位面饰品的部件和套装效果。
-- 成就搜索、分类筛选，以及导入或手动记录的完成进度。
-
-## 导入与数据说明
-
-- 支持 GGStarRail、GGScanner HSR、Reliquary、HSR-Scanner、Kel 和 Fribbels v4 JSON 文件，导入前可先审阅内容。
-- 完整仓库流程需要包含未装备物品的扫描或抓包导出文件。
-- Enka / MiHoMo UID 导入只包含公开展柜角色及其装备。为同一账号补充导入这些数据时，会保留此前已导入的更完整仓库数据。
-- 也提供 HoYoLAB / 米游社导入入口，用于获取角色列表及已装备物品。此方式需要自行提供 Cookie，目前尚未完成真实账号导入的全流程验证。如遇账号验证，需要在官方应用或网站中完成。
-- 应用数据保存在当前浏览器中，暂不支持云备份。导入用的 Cookie 仅用于当次请求，不会保存。
-- 遗器评分取决于你设置的词条权重。目前不提供队伍伤害计算或以队伍伤害为目标的配装优化。
-- 遗器整理提供建议和扫描器指令；网站本身不会修改游戏内物品。
-
-## 本地开发
-
-```bash
+~~~sh
 npm ci
 npm run data:restore
 npm run assets:webp
 npm run dev
-```
+~~~
 
-`data:restore` 会下载并校验当前提交指定的数据与图片资源，全新检出无需本地数据生成仓库。
+首次运行时，上面的命令会校验资料包并准备图片。详见[导入说明](docs/account-imports.md)、[资料来源](docs/source-provenance.md)和[部署指南](docs/deployment.md)。
 
-常用命令：
-
-- `npm run check` 运行完整校验，包括测试和生产构建。
-- `npm run dev:worker` 启动本地账号导入 Worker。
-- `npm run demo:start` 在端口 41737 启动或复用独立于终端的演示站（Windows/PowerShell）。
-
-部署与数据维护见[托管与数据更新](docs/deployment.md)，数据来源见[来源说明](docs/source-provenance.md)，导入细节见[账号导入](docs/account-imports.md)和[安全说明](docs/security.md)。
-
-## 技术栈
-
-- React 19、TypeScript、Vite 7
-- Tailwind CSS、Radix primitives、Lucide icons
-- Zustand
-- Cloudflare Workers
+</details>
 
 ---
 
-粉丝自制工具，与 HoYoverse 无关联。
+玩家自制工具，与 HoYoverse 无隶属关系。
