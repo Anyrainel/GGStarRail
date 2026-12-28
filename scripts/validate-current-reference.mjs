@@ -91,7 +91,8 @@ export function validateCurrentReference(
   if (Object.values(externalPreviewIds).some((ids) => ids.length)) {
     assert.match(
       manifest.nanoka_evidence?.version ?? "",
-      /^\d+(?:\.\d+){1,3}$/
+      /^\d+(?:\.\d+){1,3}(?:\+\d+)?$/,
+      "Invalid Nanoka version"
     );
     assert.match(manifest.nanoka_evidence?.sha256 ?? "", /^[a-f0-9]{64}$/);
   }

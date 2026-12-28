@@ -43,6 +43,20 @@ test("current published catalog and capture values agree", () => {
   assert.ok(capture.snapshot.characters.some((row) => row.gameId === 1508));
 });
 
+test("Nanoka evidence allows only numeric build suffixes", () => {
+  function validateVersion(version) {
+    const changedManifest = structuredClone(manifest);
+    changedManifest.nanoka_evidence.version = version;
+    validateCurrentReference(documents, capture, changedManifest, {
+      separateAchievements: true,
+    });
+  }
+  validateVersion("1.2.3+456");
+  for (const invalid of ["1.2+", "1.2+x", "1.2+3+4", "1.2+3/.."]) {
+    assert.throws(() => validateVersion(invalid), /Nanoka version/);
+  }
+});
+
 test("canonical source previews require exact external membership", () => {
   const changedManifest = structuredClone(manifest);
   changedManifest.external_preview_ids.characters = [];
