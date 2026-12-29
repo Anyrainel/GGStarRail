@@ -79,6 +79,22 @@ afterEach(() => {
 });
 
 describe("hands-off continuous scanner capture", () => {
+  it.each([undefined, "默认账号", "Default"])(
+    "shows a UID once for a missing or reserved nickname (%s)",
+    (nickname) => {
+      useWorkspaceStore
+        .getState()
+        .replaceAccount({ ...account("600000001"), nickname });
+      render(
+        <Providers>
+          <AccountManagerDialog open onOpenChange={vi.fn()} />
+        </Providers>
+      );
+      expect(screen.getAllByText("600000001")).toHaveLength(1);
+      expect(screen.queryByText("Default")).not.toBeInTheDocument();
+      expect(screen.queryByText("默认账号")).not.toBeInTheDocument();
+    }
+  );
   it("starts directly from the single Accounts switch using the visible edited port", async () => {
     vi.useFakeTimers();
     mockAccount(account());
@@ -105,7 +121,7 @@ describe("hands-off continuous scanner capture", () => {
     ).not.toBeInTheDocument();
     expect(
       screen.getByText(
-        "Automatically receive GGScanner captures: matching UID → its account; no UID → Default."
+        "Sync to the matching UID. New UIDs first link an unbound Default profile. Scans without a UID update Default."
       )
     ).toBeVisible();
     await tick(9000);

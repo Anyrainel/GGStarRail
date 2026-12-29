@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { STORAGE_KEYS } from "@/config/identity";
-import { DEFAULT_ACCOUNT_PROFILE_ID } from "@/domain/game-account/accountProfiles";
+import {
+  accountLabel,
+  DEFAULT_ACCOUNT_PROFILE_ID,
+} from "@/domain/game-account/accountProfiles";
 import type { AccountSnapshot } from "@/domain/game-account/schemas";
 import {
   createBackupEnvelope,
@@ -170,7 +173,7 @@ describe("account profile routing", () => {
     expect(useWorkspaceStore.getState().account?.nickname).toBe("Updated");
   });
 
-  it("creates an identified capture profile without attributing anonymous Default data to it", () => {
+  it("binds Default in place and preserves its settings identity and missing sections", () => {
     const legacy = account();
     legacy.achievementCompletion = { completedIds: [101] };
     legacy.questProgress = {
@@ -188,13 +191,45 @@ describe("account profile routing", () => {
     expect(useWorkspaceStore.getState().accountProfiles[id]?.uid).toBe(
       incoming.uid
     );
-    expect(
-      useWorkspaceStore.getState().accountProfiles[DEFAULT_ACCOUNT_PROFILE_ID]
-    ).toEqual(legacy);
-    expect(useWorkspaceStore.getState().activeAccountProfileId).toBe(
-      DEFAULT_ACCOUNT_PROFILE_ID
-    );
+    expect(Object.keys(useWorkspaceStore.getState().accountProfiles)).toEqual([
+      id,
+    ]);
+    expect(useWorkspaceStore.getState().account).toMatchObject({
+      profileId: legacy.profileId,
+      achievementCompletion: legacy.achievementCompletion,
+      questProgress: legacy.questProgress,
+    });
+    expect(useWorkspaceStore.getState().activeAccountProfileId).toBe(id);
   });
+
+  it.each(["manual", "capture"])(
+    "binds inactive Default via %s without losing a known account",
+    (source) => {
+      const store = useWorkspaceStore.getState();
+      const first = store.syncCapturedAccount(account("600000001", "First"));
+      store.syncCapturedAccount(account(undefined, "默认档案"));
+      const incoming = { ...account("700000002"), nickname: undefined };
+      if (source === "manual") store.applyAccountImport(incoming, "replace");
+      else store.syncCapturedAccount(incoming);
+      const state = useWorkspaceStore.getState();
+      expect(state.activeAccountProfileId).toBe(
+        source === "capture" ? first : "uid:700000002"
+      );
+      expect(state.accountProfiles[first]?.nickname).toBe("First");
+      expect(state.accountProfiles.default).toBeUndefined();
+      expect(
+        accountLabel(state.accountProfiles["uid:700000002"]!, "Default")
+      ).toBe("700000002");
+      store.syncCapturedAccount(account("700000002", "Player"));
+      store.syncCapturedAccount(account("700000002", "Default"));
+      expect(
+        useWorkspaceStore.getState().accountProfiles["uid:700000002"]?.nickname
+      ).toBe("Player");
+      expect(
+        Object.keys(useWorkspaceStore.getState().accountProfiles)
+      ).toHaveLength(2);
+    }
+  );
 
   it("preserves Default when the captured UID already has a destination", () => {
     const store = useWorkspaceStore.getState();
@@ -230,8 +265,8 @@ describe("account profile routing", () => {
       "replace"
     );
     const state = useWorkspaceStore.getState();
-    expect(state.activeAccountProfileId).toBe("default");
-    expect(Object.keys(state.accountProfiles)).toEqual(["default"]);
+    expect(state.activeAccountProfileId).toBe("uid:600000001");
+    expect(Object.keys(state.accountProfiles)).toEqual(["uid:600000001"]);
     expect(state.account).toMatchObject({
       uid: "600000001",
       nickname: "Identified",
@@ -242,9 +277,9 @@ describe("account profile routing", () => {
     expect(useWorkspaceStore.getState().activeAccountProfileId).not.toBe(
       "default"
     );
-    expect(useWorkspaceStore.getState().accountProfiles.default?.uid).toBe(
-      "600000001"
-    );
+    expect(
+      useWorkspaceStore.getState().accountProfiles["uid:600000001"]?.uid
+    ).toBe("600000001");
   });
 
   it("creates anonymous Default while viewing a known UID and updates only Default on later captures", () => {

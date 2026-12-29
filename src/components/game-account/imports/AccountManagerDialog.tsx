@@ -10,6 +10,7 @@ import {
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
 } from "@/components/ui/responsive-dialog";
+import { accountLabel } from "@/domain/game-account/accountProfiles";
 import { useI18n } from "@/i18n/I18nContext";
 import { cn } from "@/lib/utils";
 import { useWorkspaceStore } from "@/stores/useWorkspaceStore";
@@ -43,43 +44,47 @@ export function AccountManagerDialog({
             </ResponsiveDialogTitle>
           </ResponsiveDialogHeader>
           <div className="mt-4 space-y-2">
-            {Object.entries(profiles).map(([id, account]) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={active === id}
-                className={cn(
-                  "flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  active === id
-                    ? "border-primary bg-primary/5"
-                    : "border-border hover:bg-muted"
-                )}
-                onClick={() => {
-                  selectProfile(id);
-                  onOpenChange(false);
-                }}
-              >
-                <span className="shrink-0 rounded-full bg-primary/20 p-2 text-primary">
-                  <User className="h-5 w-5" aria-hidden />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-medium">
-                    {account.nickname || t("continuous.defaultProfile")}
-                  </span>
-                  {account.uid && (
-                    <span className="text-xs text-muted-foreground">
-                      {account.uid}
-                    </span>
+            {Object.entries(profiles).map(([id, account]) => {
+              const label = accountLabel(
+                account,
+                t("continuous.defaultProfile")
+              );
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={active === id}
+                  className={cn(
+                    "flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    active === id
+                      ? "border-primary bg-primary/5"
+                      : "border-border hover:bg-muted"
                   )}
-                </span>
-                {active === id && (
-                  <Badge className="bg-primary/20 text-primary">
-                    <Check className="h-3 w-3" aria-hidden />
-                    {t("accountProfiles.active")}
-                  </Badge>
-                )}
-              </button>
-            ))}
+                  onClick={() => {
+                    selectProfile(id);
+                    onOpenChange(false);
+                  }}
+                >
+                  <span className="shrink-0 rounded-full bg-primary/20 p-2 text-primary">
+                    <User className="h-5 w-5" aria-hidden />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-medium">{label}</span>
+                    {account.uid && label !== account.uid && (
+                      <span className="text-xs text-muted-foreground">
+                        {account.uid}
+                      </span>
+                    )}
+                  </span>
+                  {active === id && (
+                    <Badge className="bg-primary/20 text-primary">
+                      <Check className="h-3 w-3" aria-hidden />
+                      {t("accountProfiles.active")}
+                    </Badge>
+                  )}
+                </button>
+              );
+            })}
             <div className="space-y-2 pt-2">
               <Button
                 type="button"

@@ -72,7 +72,7 @@ test("one Accounts switch starts background sync and remains the only stop contr
   ).toHaveValue("8765");
   await expect(
     manager.getByText(
-      "Automatically receive GGScanner captures: matching UID → its account; no UID → Default."
+      "Sync to the matching UID. New UIDs first link an unbound Default profile. Scans without a UID update Default."
     )
   ).toBeVisible();
   await expect(manager.getByRole("button", { name: "Start sync" })).toHaveCount(
