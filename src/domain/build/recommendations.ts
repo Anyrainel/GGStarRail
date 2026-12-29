@@ -2,10 +2,14 @@ import {
   type AccountSnapshot,
   AccountSnapshotSchema,
   type RelicSlot,
-  relicCategory,
 } from "@/domain/game-account/schemas";
 import { buildMainStats } from "./configuration";
-import { BUILD_SLOT_ORDER, type ScoredRelic } from "./evaluation";
+import {
+  BUILD_SLOT_ORDER,
+  buildSlots,
+  enumerateBuildSetAssignments,
+  type ScoredRelic,
+} from "./evaluation";
 import { isBuildRelicEligible } from "./filters";
 import type { BuildConfiguration, ScoreProfile } from "./schemas";
 import { type RelicScoringContext, scoreRelic } from "./scoring";
@@ -40,33 +44,6 @@ export function availableRecommendationBuilds(
           character.eidolon >= (build.minimumEidolon ?? 0)
       )
     : [];
-}
-
-function assignments(build: BuildConfiguration): Map<RelicSlot, string>[] {
-  const slots = BUILD_SLOT_ORDER.filter(
-    (slot) => relicCategory(slot) === build.category
-  );
-  if (build.category === "planar")
-    return [new Map(slots.map((slot) => [slot, build.planarSetId]))];
-  if (build.cavern.mode === "four-piece") {
-    const setId = build.cavern.setId;
-    return [new Map(slots.map((slot) => [slot, setId]))];
-  }
-  const setIds = build.cavern.setIds;
-  return slots.flatMap((_, first) =>
-    slots.flatMap((__, second) =>
-      second > first
-        ? [
-            new Map(
-              slots.map((slot, index) => [
-                slot,
-                setIds[index === first || index === second ? 0 : 1],
-              ])
-            ),
-          ]
-        : []
-    )
-  );
 }
 
 function sum(selected: Partial<Record<RelicSlot, ScoredRelic>>): number {
@@ -106,9 +83,7 @@ export function recommendCharacterEquipment(
     const profile = profiles.find((entry) => entry.id === build.scoreProfileId);
     if (!profile)
       throw new Error(`Missing Score Profile ${build.scoreProfileId}`);
-    const slots = BUILD_SLOT_ORDER.filter(
-      (slot) => relicCategory(slot) === build.category
-    );
+    const slots = buildSlots(build);
     for (const relic of account.relics.filter(
       (entry) =>
         isBuildRelicEligible(entry) &&
@@ -119,7 +94,7 @@ export function recommendCharacterEquipment(
         relic,
         score: scoreRelic(relic, profile, context, build),
       };
-    const plans = assignments(build);
+    const plans = enumerateBuildSetAssignments(build);
     currentSetComplete &&= plans.some((plan) =>
       slots.every((slot) => {
         const entry = current[slot];

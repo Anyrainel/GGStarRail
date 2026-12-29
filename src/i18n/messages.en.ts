@@ -917,7 +917,6 @@ export const messagesEn = {
     "No lock or discard-mark changes are proposed by the current triage results.",
   "triage.managerFreshEvidence":
     "Every instruction includes observed prior state from a complete scanner import. GOODScanner still rechecks the exact visible match before applying it.",
-  "triage.managerBlockedLockedDiscard": "Blocked locked discards",
   "triage.filterLabel": "Triage decisions",
   "triage.keep": "Keep",
   "triage.review": "Review",

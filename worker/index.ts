@@ -1,12 +1,15 @@
 /// <reference path="../worker-configuration.d.ts" />
+
 import {
   approvedRequestOrigin,
   handleImportProxy,
   type ImportProxyEnv,
 } from "./importProxy";
+import { handleSiteApi } from "./siteApi";
 
 interface Env extends ImportProxyEnv {
   APP_ID: string;
+  SITE_API?: Pick<Fetcher, "fetch">;
   ASSETS?: CloudflareEnv["ASSETS"];
 }
 
@@ -77,6 +80,8 @@ export default {
     }
     const allowedOrigin = requestOrigin;
 
+    const site = await handleSiteApi(request, url, env.SITE_API);
+    if (site) return site;
     const importResponse = await handleImportProxy(request, url, env);
     if (importResponse) return importResponse;
 

@@ -19,6 +19,7 @@
     ]
   },
   "routes": [{ "pattern": "hsr.ggartifact.com", "custom_domain": true }],
+  "services": [{ "binding": "SITE_API", "service": "ggartifact" }],
   "vars": {
     "APP_ID": "ggstarrail",
     "ALLOWED_ORIGIN": "https://hsr.ggartifact.com,http://localhost:5173,http://127.0.0.1:41737",

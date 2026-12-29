@@ -97,10 +97,6 @@ export function TriageManagerDialog({
           "triage.managerReasonAmbiguous",
           actionability.reasonCounts["ambiguous-matcher"],
         ],
-        [
-          "triage.managerBlockedLockedDiscard",
-          actionability.reasonCounts.locked,
-        ],
       ]
     : [];
 

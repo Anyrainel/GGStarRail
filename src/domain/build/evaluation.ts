@@ -559,3 +559,28 @@ export function summarizeAccountTriage(
   }
   return summary;
 }
+
+export function enumerateBuildSetAssignments(
+  build: BuildConfiguration
+): ReadonlyMap<RelicSlot, string>[] {
+  const slots = buildSlots(build);
+  if (build.category === "planar")
+    return [new Map(slots.map((slot) => [slot, build.planarSetId]))];
+  const plan = build.cavern;
+  if (plan.mode === "four-piece")
+    return [new Map(slots.map((slot) => [slot, plan.setId]))];
+  const result: ReadonlyMap<RelicSlot, string>[] = [];
+  for (let first = 0; first < slots.length; first += 1) {
+    for (let second = first + 1; second < slots.length; second += 1) {
+      result.push(
+        new Map(
+          slots.map((slot, index) => [
+            slot,
+            plan.setIds[index === first || index === second ? 0 : 1],
+          ])
+        )
+      );
+    }
+  }
+  return result;
+}

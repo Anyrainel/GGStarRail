@@ -35,20 +35,22 @@ export async function fetchPosts(
   characterId: string | undefined,
   cursor: string | null,
   signal: AbortSignal,
-  getToken?: () => Promise<string>
+  ensureSession?: () => Promise<string>
 ): Promise<PostPage> {
   const url = communityUrl(characterId);
   if (cursor) url.searchParams.set("cursor", cursor);
   const headers: Record<string, string> = {};
-  if (!characterId && getToken) {
-    const token = await getToken();
-    if (!token) throw new CommentError(401);
-    headers.Authorization = `Bearer ${token}`;
+  if (!characterId && ensureSession) {
+    const expectedUser = await ensureSession();
+    if (!expectedUser) throw new CommentError(401);
+    headers["X-Expected-User"] = expectedUser;
   }
   const response = await fetch(url.href, {
-    credentials: "omit",
+    credentials: ensureSession && !characterId ? "same-origin" : "omit",
+    redirect: "error",
+    cache: "no-store",
     signal,
-    ...(getToken && !characterId ? { headers } : {}),
+    ...(ensureSession && !characterId ? { headers } : {}),
   });
   if (!response.ok) throw new CommentError(response.status);
   return response.json();
@@ -57,18 +59,20 @@ export async function updateFeedbackPost(
   id: string,
   action: "visibility" | "vote",
   enabled: boolean,
-  getToken: () => Promise<string>
+  ensureSession: () => Promise<string>
 ): Promise<CommunityPost> {
-  const token = await getToken();
-  if (!token) throw new CommentError(401);
+  const expectedUser = await ensureSession();
+  if (!expectedUser) throw new CommentError(401);
   const url = new URL(FEEDBACK_ENDPOINT);
   url.pathname += `/${encodeURIComponent(id)}/${action}`;
   const response = await fetch(url.href, {
     method: "POST",
-    credentials: "omit",
+    credentials: "same-origin",
+    redirect: "error",
+    cache: "no-store",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+      "X-Expected-User": expectedUser,
     },
     body: JSON.stringify(
       action === "visibility" ? { public: enabled } : { voted: enabled }
@@ -81,21 +85,23 @@ export async function updateFeedbackPost(
 export async function submitComment(
   characterId: string,
   body: string,
-  getToken: () => Promise<string>
+  ensureSession: () => Promise<string>
 ): Promise<void> {
-  let token: string;
+  let expectedUser: string;
   try {
-    token = await getToken();
+    expectedUser = await ensureSession();
   } catch {
     throw new CommentError(401);
   }
-  if (!token) throw new CommentError(401);
+  if (!expectedUser) throw new CommentError(401);
   const response = await fetch(communityUrl(characterId).href, {
     method: "POST",
-    credentials: "omit",
+    credentials: "same-origin",
+    redirect: "error",
+    cache: "no-store",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+      "X-Expected-User": expectedUser,
     },
     body: JSON.stringify({ body: body.trim() }),
   });

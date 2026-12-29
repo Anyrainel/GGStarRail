@@ -38,16 +38,14 @@ Login returns through the Star Rail callback to the originating Star Rail page.
 Browser sessions stay separate per origin; the identity provider supplies SSO.
 Authentication is independent of account imports.
 There is no cloud account backup API or upload/download menu in this product.
-Feedback and developer support are native Star Rail pages. Feedback sends an
-ID token to the existing GGArtifact feedback API with cookies omitted and
-`game: "HSR"`; both sites share `feedback_submissions`. Before publishing,
-push GenshinTools first and wait for its Cloudflare deployment to succeed.
-Its production `npm run build` automatically applies pending D1 migrations
-(including `0006_feedback_game.sql`) before deploying the shared API. Then
-publish this client. Historical feedback defaults to
-GI. Production needs no new feedback service or database binding here.
-For a local shared-API test, `VITE_FEEDBACK_API_ORIGIN` can override the default
-`https://ggartifact.com`; set it to the local Genshin Worker origin at build time.
+Install the GGArtifact Worker first. The Star Rail Worker uses its SITE_API
+service binding to reach the deployed ggartifact service in the same account.
+The builds remain independent. No database credentials belong in Star Rail.
+For integrated local testing run the two Workers with local bindings and
+synthetic accounts. A missing service leaves the authenticated website
+features unavailable. The import and game-account paths remain independent.
+Check session creation, a private feed read and logout on each origin before
+rollout. Never use production feedback writes as a smoke test.
 
 See [Logto's React integration guide](https://docs.logto.io/quick-starts/react).
 

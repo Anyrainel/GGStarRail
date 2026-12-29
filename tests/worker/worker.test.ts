@@ -528,10 +528,78 @@ describe("GGStarRail Worker", () => {
   });
 
   it("contains no credential logging or storage in the Worker boundary", () => {
-    const source = ["worker/index.ts", "worker/importProxy.ts"]
+    const source = [
+      "worker/index.ts",
+      "worker/importProxy.ts",
+      "worker/siteApi.ts",
+    ]
       .map((file) => fs.readFileSync(path.resolve(file), "utf8"))
       .join("\n");
     expect(source).not.toMatch(/console\.(log|info|warn|error)/);
     expect(source).not.toMatch(/localStorage|sessionStorage|indexedDB/);
   });
+});
+
+it("isolates same-origin website sessions from unrelated cookies and limits upstream routes", async () => {
+  const key = "a".repeat(43);
+  const upstream = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
+    Response.json(
+      { user: { id: "fixture" } },
+      {
+        headers: {
+          "Set-Cookie":
+            "ggartifact_session=" +
+            key +
+            "; Path=/; Max-Age=30; HttpOnly; Secure",
+        },
+      }
+    )
+  );
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() => {
+      throw new Error("No external requests");
+    })
+  );
+  const origin = "https://hsr.ggartifact.com";
+  const live = {
+    ...env,
+    ALLOWED_ORIGIN: origin,
+    SITE_API: { fetch: upstream },
+  };
+  const post = (path: string, extra: Record<string, string>) =>
+    worker.fetch(
+      new Request(origin + path, {
+        method: "POST",
+        headers: { Origin: origin, ...extra },
+      }),
+      live
+    );
+  const response = await post("/api/auth/session", {
+    Authorization: "Bearer synthetic",
+    Cookie: "unrelated=secret",
+  });
+  expect(response.headers.get("Set-Cookie")).toContain(
+    "__Host-ggstarrail_session=" +
+      key +
+      "; Path=/; HttpOnly; Secure; SameSite=Lax"
+  );
+  expect(new Headers(upstream.mock.calls[0][1]?.headers).has("Cookie")).toBe(
+    false
+  );
+  const posted = await post("/api/feedback/v1/submissions", {
+    "X-Expected-User": "fixture",
+    Cookie: `unrelated=secret; __Host-ggstarrail_session=${key}`,
+    "Content-Type": "application/json",
+  });
+  expect(posted.headers.has("Set-Cookie")).toBe(false);
+  expect(new Headers(upstream.mock.calls[1][1]?.headers).get("Cookie")).toBe(
+    `ggartifact_session=${key}`
+  );
+  expect(
+    (await post("/api/auth/session", { Origin: "https://other.test" })).status
+  ).toBe(403);
+  await post("/api/backup/v1/commit", {});
+  expect(upstream).toHaveBeenCalledTimes(2);
+  vi.unstubAllGlobals();
 });

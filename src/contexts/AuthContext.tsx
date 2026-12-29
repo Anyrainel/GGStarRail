@@ -9,13 +9,14 @@ import {
 import { AUTH_CALLBACK_PATH, AUTH_CONFIG } from "@/config/auth";
 import { StarRailAuthClient } from "@/providers/auth/client";
 import { rememberAuthReturnPath } from "@/services/auth/navigation";
+import { endSession, exchangeSession } from "../../contracts/siteSession";
 
 interface AuthState {
   isAuthenticated: boolean;
   isLoading: boolean;
   label: string | null;
   accountId: string | null;
-  getFeedbackToken: () => Promise<string>;
+  ensureSiteSession: () => Promise<string>;
   error: boolean;
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -26,7 +27,7 @@ const unavailable: AuthState = {
   isLoading: false,
   label: null,
   accountId: null,
-  getFeedbackToken: async () => {
+  ensureSiteSession: async () => {
     throw new Error("AUTH_REQUIRED");
   },
   error: false,
@@ -72,12 +73,17 @@ function ConnectedAuthProvider({ children }: { children: ReactNode }) {
         isLoading: auth.isLoading,
         label,
         accountId,
-        getFeedbackToken: async () => {
+        ensureSiteSession: async () => {
           // Refresh the default token when needed before reading its ID token.
           await auth.getAccessToken();
           const token = await auth.getIdToken();
           if (!token) throw new Error("AUTH_REQUIRED");
-          return token;
+          const response = await exchangeSession(token);
+          if (!response.ok) throw new Error("AUTH_REQUIRED");
+          const data: { user?: { id?: unknown } } = await response.json();
+          if (typeof data.user?.id !== "string" || !data.user.id)
+            throw new Error("AUTH_REQUIRED");
+          return data.user.id;
         },
         error: Boolean(auth.error),
         signIn: async () => {
@@ -87,6 +93,7 @@ function ConnectedAuthProvider({ children }: { children: ReactNode }) {
           );
         },
         signOut: async () => {
+          await endSession().catch(() => undefined);
           await auth.signOut(new URL("/", window.location.origin).href);
         },
       }}

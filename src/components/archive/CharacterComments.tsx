@@ -33,7 +33,7 @@ export function CharacterComments({ characterId }: { characterId: string }) {
             setBusy(true);
             setError(null);
             try {
-              await submitComment(characterId, body, auth.getFeedbackToken);
+              await submitComment(characterId, body, auth.ensureSiteSession);
               setBody("");
               setRevision((value) => value + 1);
               setRequiresSignIn(false);

@@ -60,7 +60,7 @@ function AuthActions() {
       </button>
       <button
         type="button"
-        onClick={() => void auth.getFeedbackToken().then(sdk.tokenReceived)}
+        onClick={() => void auth.ensureSiteSession().then(sdk.tokenReceived)}
       >
         Feedback token
       </button>
@@ -110,6 +110,10 @@ describe("Star Rail website authentication", () => {
     expect(
       await screen.findByText("trailblazer@example.test")
     ).toBeInTheDocument();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({}))
+    );
     fireEvent.click(screen.getByText("Logout"));
     await waitFor(() =>
       expect(sdk.signOut).toHaveBeenCalledWith(`${window.location.origin}/`)
@@ -131,15 +135,26 @@ describe("Star Rail website authentication", () => {
     expect(await storage.getItem("idToken")).toBeNull();
   });
 
-  it("refreshes the default token before acquiring the shared feedback ID token", async () => {
+  it("exchanges the refreshed ID token only at the session endpoint", async () => {
     render(
       <AuthProvider>
         <AuthActions />
       </AuthProvider>
     );
+    const exchange = vi.fn(async () =>
+      Response.json({ user: { id: "site-user" } })
+    );
+    vi.stubGlobal("fetch", exchange);
     fireEvent.click(screen.getByText("Feedback token"));
     await waitFor(() =>
-      expect(sdk.tokenReceived).toHaveBeenCalledWith("synthetic-id-token")
+      expect(sdk.tokenReceived).toHaveBeenCalledWith("site-user")
+    );
+    expect(exchange).toHaveBeenCalledWith(
+      "/api/auth/session",
+      expect.objectContaining({
+        credentials: "same-origin",
+        headers: { Authorization: "Bearer synthetic-id-token" },
+      })
     );
     expect(sdk.getAccessToken.mock.invocationCallOrder[0]).toBeLessThan(
       sdk.getIdToken.mock.invocationCallOrder[0]!

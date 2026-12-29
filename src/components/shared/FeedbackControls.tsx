@@ -24,7 +24,7 @@ export function FeedbackControls({ post }: { post: CommunityPost }) {
           post.id,
           action,
           enabled,
-          auth.getFeedbackToken
+          auth.ensureSiteSession
         )
       );
     } catch {

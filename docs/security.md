@@ -38,14 +38,15 @@ restricted to the current origin and cannot point back to the callback route.
 Website tokens never enter account stores, imports, or exported files. This
 is separate from the one-request HoYoLAB credential contract above.
 
-No authenticated Star Rail Worker API or cloud backup is implemented. Feedback
-uses the shared GGArtifact API and feedback table. The browser sends its Logto
-ID token only to that configured API, in the Authorization header with cookies
-omitted. It is never persisted in the feedback draft or sent in a URL. The API
-validates issuer, audience and signature through the existing auth boundary.
-The automatically supplied GI/HSR label is validated as a known game but is not
-a security boundary. Cooldown remains per authenticated user across both games.
-Support is a local page with the same developer support images.
+Both sites exchange the Logto ID token at their own /api/auth/session endpoint.
+The GGArtifact Worker validates the token and owns session creation, expiry
+and revocation. Star Rail uses a host-only Secure, HttpOnly, SameSite=Lax
+cookie. The Star Rail Worker forwards only the designated session cookie via
+the SITE_API binding. It limits the handshake, logout, feedback and comments
+to fixed paths. It exposes no backup routes. Public reads omit credentials.
+Authenticated community calls carry the user ID returned by the handshake.
+The server rejects writes if the cookie now belongs to a different user.
+The game label only selects content. Cooldown remains per authenticated user.
 Live sign-in requires deployment
 redirect configuration and a real-user check; mocked callback tests do not establish
 the tenant's redirect allowlist or production build configuration.
@@ -113,3 +114,9 @@ the extension. Deletions apply only to matching account-scoped capture keys in
 the UID-routed destination, before the partial merge. These observations are
 ephemeral and never enter account snapshots or backups; ordinary file imports
 do not apply them. A malformed observation cannot partially mutate an account.
+
+## Contract updates
+
+Use GenshinTools/scripts/sync-site-contracts.mjs to refresh the local feedback,
+session and scanner lifecycle contracts. Validate both checkouts. Build and
+test commands never require a sibling repository.

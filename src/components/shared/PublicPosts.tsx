@@ -22,8 +22,8 @@ export function PublicPosts({
 }
 function PostList({ characterId }: { characterId?: string }) {
   const auth = useAuth();
-  const getToken =
-    !characterId && auth.isAuthenticated ? auth.getFeedbackToken : undefined;
+  const ensureSession =
+    !characterId && auth.isAuthenticated ? auth.ensureSiteSession : undefined;
   const { t, locale } = useI18n();
   const [history, setHistory] = useState<(string | null)[]>([null]);
   const [request, setRequest] = useState({
@@ -36,7 +36,12 @@ function PostList({ characterId }: { characterId?: string }) {
     const controller = new AbortController();
     setResult(null);
     setFailed(false);
-    fetchPosts(characterId, request.cursor, controller.signal, getToken).then(
+    fetchPosts(
+      characterId,
+      request.cursor,
+      controller.signal,
+      ensureSession
+    ).then(
       (data) => {
         if (!controller.signal.aborted) setResult(data);
       },
@@ -45,7 +50,7 @@ function PostList({ characterId }: { characterId?: string }) {
       }
     );
     return () => controller.abort();
-  }, [characterId, request, getToken]);
+  }, [characterId, request, ensureSession]);
   return (
     <div className="space-y-3" aria-live="polite">
       {failed ? (
