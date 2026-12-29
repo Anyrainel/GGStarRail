@@ -1589,7 +1589,7 @@ export const messagesEn = {
   "teamCharacters.unavailable": "Coming soon",
   "continuous.defaultProfile": "Default",
   "continuous.routing":
-    "Automatically receive GGScanner captures: matching UID → its account; no UID → Default.",
+    "Sync to the matching UID. New UIDs first link an unbound Default profile. Scans without a UID update Default.",
   "accountProfiles.open": "Accounts",
   "accountProfiles.title": "Manage Profiles",
   "accountProfiles.import": "Import Data",

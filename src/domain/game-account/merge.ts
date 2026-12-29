@@ -1,3 +1,4 @@
+import { profileNickname } from "./profilePolicy";
 import {
   type AccountSnapshot,
   AccountSnapshotSchema,
@@ -390,7 +391,6 @@ function mergeAccountSections(
     profileId: current.profileId,
     uid: incoming.uid ?? current.uid,
     region: incoming.region ?? current.region,
-    nickname: incoming.nickname ?? current.nickname,
     trailblazeLevel: incoming.trailblazeLevel ?? current.trailblazeLevel,
     characters,
     lightCones,
@@ -423,12 +423,26 @@ export function applyAccountImport(
   mode: AccountImportMode
 ): AccountSnapshot {
   const identity = resolveAccountImportIdentity(current, incoming);
-  if (mode === "replace" || identity === "empty-workspace") {
-    return AccountSnapshotSchema.parse(incoming);
-  }
-  if (!current) return AccountSnapshotSchema.parse(incoming);
-  if (identity === "different-uid") {
+  if (mode === "merge" && identity === "different-uid") {
     throw new Error("ACCOUNT_IMPORT_DIFFERENT_UID_REQUIRES_REPLACEMENT");
   }
-  return mergeAccountSections(current, incoming);
+  const previous = identity === "different-uid" ? null : current;
+  const uid = incoming.uid ?? previous?.uid;
+  const enriched = {
+    ...incoming,
+    profileId:
+      previous?.uid || mode === "merge"
+        ? (previous?.profileId ?? incoming.profileId)
+        : incoming.profileId,
+    uid,
+    nickname: uid
+      ? profileNickname(
+          { uid, nickname: incoming.nickname },
+          previous?.nickname
+        )
+      : (incoming.nickname ?? previous?.nickname),
+  };
+  return mode === "merge" && previous
+    ? mergeAccountSections(previous, enriched)
+    : AccountSnapshotSchema.parse(enriched);
 }

@@ -2,6 +2,7 @@ import { Radio, Settings, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useScannerSync } from "@/contexts/ScannerSyncContext";
+import { accountLabel } from "@/domain/game-account/accountProfiles";
 import { useI18n } from "@/i18n/I18nContext";
 import type { MessageKey } from "@/i18n/messages.en";
 import { cn } from "@/lib/utils";
@@ -51,10 +52,13 @@ export function ScannerSyncStatus({
   const syncedAccount = useWorkspaceStore((state) =>
     targetProfileId ? state.accountProfiles[targetProfileId] : undefined
   );
-  const targetLabel = syncedAccount
-    ? [syncedAccount.nickname, syncedAccount.uid].filter(Boolean).join(" · ") ||
-      t("continuous.defaultProfile")
+  const label = syncedAccount
+    ? accountLabel(syncedAccount, t("continuous.defaultProfile"))
     : null;
+  const targetLabel =
+    syncedAccount?.uid && label !== syncedAccount.uid
+      ? `${label} · ${syncedAccount.uid}`
+      : label;
   if (!sync.enabled) return null;
   const attention = !["synced", "waiting", "connect"].includes(sync.status);
   const Icon = attention ? TriangleAlert : Radio;

@@ -257,8 +257,15 @@ at three-second intervals with an eight-second request deadline; revisions are
 deduplicated per server session. Unix-millisecond updatedAt is the import timestamp.
 
 Continuous sync is an explicit device-local setting. Once enabled, identified
-captures route by UID to an existing account profile or create a separate one,
-preserving anonymous Default data.
+captures and reviewed imports use the same policy. A matching UID wins, then
+an unbound Default is enriched in place, even when inactive. Only create a
+profile when neither exists. A UID profile displays its nickname or UID.
+Binding changes the collection key while retaining the provider profileId,
+settings, and any sections outside the incoming coverage. Use
+`importAccountProfile` for writes and `accountLabel` for display. The shared
+rules live in `src/domain/game-account/profilePolicy.ts`. After editing the
+policy or its contract test, run `node scripts/sync-profile-policy.mjs` here
+and validate both repositories. Each site builds offline from its own copy.
 Changing accounts and reconnecting do not require another review. The visible
 account does not determine the destination of an identified capture.
 
@@ -275,8 +282,7 @@ game data cannot enable automatic writes.
 Workspace v6 preserves every account profile and its selected active account.
 Legacy v1–v5 workspaces retain their account and local settings under Default;
 reviewed manual imports can bind it without discarding quests, achievements or
-other stored profiles. Continuous captures keep known and anonymous accounts
-separate, and a matching UID profile always wins.
+other stored profiles. A matching UID profile always wins.
 
 Capture exports marked `generator.itemIdentity=account-instance-v1` must contain
 a UID and unique opaque 64-character item IDs. These account-scoped identities

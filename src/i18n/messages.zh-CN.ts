@@ -1523,7 +1523,7 @@ export const messagesZhCn = {
   "teamCharacters.unavailable": "即将开放",
   "continuous.defaultProfile": "默认档案",
   "continuous.routing":
-    "自动接收 GGScanner 抓包数据：有 UID 同步至对应账号，无 UID 存入默认档案。",
+    "自动同步至对应 UID 的账号。新 UID 优先绑定未关联 UID 的默认档案。无 UID 时更新默认档案。",
   "accountProfiles.open": "账号管理",
   "accountProfiles.title": "管理账号档案",
   "accountProfiles.import": "导入数据",

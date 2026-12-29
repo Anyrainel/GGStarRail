@@ -17,17 +17,13 @@ import type {
   TriageRules,
 } from "@/domain/build/schemas";
 import {
+  importAccountProfile,
   replaceActiveAccountProfile,
-  routeCapturedAccount,
   selectAccountProfile,
   synchronizeAccountProfiles,
-  updateAccountProfile,
 } from "@/domain/game-account/accountProfiles";
 import type { CapturedInventoryDeletions } from "@/domain/game-account/capturedInventory";
-import {
-  type AccountImportMode,
-  applyAccountImport,
-} from "@/domain/game-account/merge";
+import type { AccountImportMode } from "@/domain/game-account/merge";
 import {
   type AccountSnapshot,
   AchievementCompletionSchema,
@@ -196,27 +192,21 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       syncCapturedAccount: (account, deletions) => {
         let profileId = "";
         set((state) => {
-          const routed = routeCapturedAccount(state, account, deletions);
+          const routed = importAccountProfile(state, account, {
+            source: "capture",
+            deletions,
+          });
           profileId = routed.profileId;
           return routed.state;
         });
         return profileId;
       },
       applyAccountImport: (account, mode) =>
-        set((state) => {
-          const current = synchronizeAccountProfiles(state);
-          if (mode === "replace") {
-            return replaceActiveAccountProfile(current, account);
-          }
-          const merged = applyAccountImport(current.account, account, mode);
-          return current.activeAccountProfileId
-            ? updateAccountProfile(
-                current,
-                current.activeAccountProfileId,
-                merged
-              )
-            : replaceActiveAccountProfile(current, merged);
-        }),
+        set(
+          (state) =>
+            importAccountProfile(state, account, { source: "manual", mode })
+              .state
+        ),
       setSeriesAchievementStatus: (
         seriesIds,
         achievementId,

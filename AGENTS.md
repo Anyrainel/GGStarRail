@@ -116,6 +116,11 @@ labels, and `src/app/App.tsx` for the actual route components.
 
 ## Error Handling And Imports
 
+- Route game-account imports through `importAccountProfile` and display labels
+  through `accountLabel`. Match the UID first, then bind an unbound Default,
+  then create. Never display Default for a UID. See `docs/account-imports.md`
+  for the shared policy and sync command.
+
 - Throw for impossible internal states or corrupted bundled data. Use `null`
   only for expected absence or a normal infeasible result.
 - For recoverable parsing, validation, network, and batch failures, use the

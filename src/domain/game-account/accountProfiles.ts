@@ -1,9 +1,13 @@
-import { applyAccountImport } from "@/domain/game-account/merge";
+import {
+  type AccountImportMode,
+  applyAccountImport,
+} from "@/domain/game-account/merge";
 import type { AccountSnapshot } from "@/domain/game-account/schemas";
 import {
   type CapturedInventoryDeletions,
   removeCapturedInventory,
 } from "./capturedInventory";
+import { planProfile, profileLabel } from "./profilePolicy";
 
 export const DEFAULT_ACCOUNT_PROFILE_ID = "default";
 
@@ -35,11 +39,22 @@ function availableProfileId(
   return id;
 }
 
-function profileForUid(
+export function accountLabel(account: AccountSnapshot, fallback: string) {
+  return account.uid
+    ? profileLabel({ uid: account.uid, nickname: account.nickname })
+    : account.nickname || fallback;
+}
+
+function identifiedDestination(
   profiles: Record<string, AccountSnapshot>,
   uid: string
-): string | undefined {
-  return Object.keys(profiles).find((id) => profiles[id]?.uid === uid);
+) {
+  const candidate = storedProfile(profiles, DEFAULT_ACCOUNT_PROFILE_ID);
+  return planProfile(
+    Object.keys(profiles).find((id) => profiles[id]?.uid === uid),
+    candidate && !candidate.uid ? DEFAULT_ACCOUNT_PROFILE_ID : undefined,
+    () => availableProfileId(profiles, `uid:${uid}`)
+  );
 }
 
 function storedProfile(
@@ -65,7 +80,7 @@ export function synchronizeAccountProfiles(
   }
   const stored = active ? storedProfile(profiles, active) : undefined;
   if (active && stored) {
-    if (!stored.uid || !state.account.uid || stored.uid === state.account.uid) {
+    if (stored.uid === state.account.uid) {
       return {
         account: state.account,
         accountProfiles:
@@ -76,18 +91,20 @@ export function synchronizeAccountProfiles(
       };
     }
   }
-  const id = state.account.uid
-    ? (profileForUid(profiles, state.account.uid) ??
-      availableProfileId(profiles, `uid:${state.account.uid}`))
-    : availableProfileId(profiles, DEFAULT_ACCOUNT_PROFILE_ID);
-  return {
-    account: state.account,
-    accountProfiles: { ...profiles, [id]: state.account },
-    activeAccountProfileId: id,
-  };
+  // Legacy callers can supply only the projection. Identity changes must still
+  // go through the same binding and merge rules as a reviewed import.
+  return writeProfile(
+    {
+      account: stored ?? null,
+      accountProfiles: profiles,
+      activeAccountProfileId: stored ? active : null,
+    },
+    state.account,
+    { source: "manual", mode: "replace" }
+  ).state;
 }
 
-export function updateAccountProfile(
+function updateAccountProfile(
   state: AccountProfileState,
   id: string,
   account: AccountSnapshot,
@@ -115,87 +132,89 @@ export function selectAccountProfile(
   return { ...current, activeAccountProfileId: id, account };
 }
 
-/** Manual replacement retains other accounts instead of overwriting them. */
-export function replaceActiveAccountProfile(
-  state: AccountProfileState,
-  account: AccountSnapshot
-): AccountProfileState {
-  const current = synchronizeAccountProfiles(state);
-  const active = current.activeAccountProfileId;
-  const matching = account.uid
-    ? profileForUid(current.accountProfiles, account.uid)
-    : undefined;
-  const defaultAccount =
-    active === DEFAULT_ACCOUNT_PROFILE_ID
-      ? storedProfile(current.accountProfiles, DEFAULT_ACCOUNT_PROFILE_ID)
-      : undefined;
-  const bindDefault =
-    account.uid && !matching && defaultAccount && !defaultAccount.uid;
-  const target =
-    matching ??
-    (bindDefault ? DEFAULT_ACCOUNT_PROFILE_ID : !account.uid ? active : null) ??
-    availableProfileId(
-      current.accountProfiles,
-      account.uid ? `uid:${account.uid}` : DEFAULT_ACCOUNT_PROFILE_ID
-    );
-  const previous = storedProfile(current.accountProfiles, target);
-  return updateAccountProfile(
-    current,
-    target,
-    bindDefault
-      ? applyAccountImport(defaultAccount, account, "merge")
-      : previous && previous.profileId !== account.profileId
-        ? { ...account, profileId: previous.profileId }
-        : account,
-    true
-  );
+/** Rekey a binding or free a legacy bound Default for an anonymous scan. */
+function promoteDefault(current: AccountProfileState, uid: string) {
+  const { [DEFAULT_ACCOUNT_PROFILE_ID]: bound, ...others } =
+    current.accountProfiles;
+  if (!bound) throw new Error("MISSING_DEFAULT_PROFILE");
+  const id = availableProfileId(others, `uid:${uid}`);
+  return {
+    id,
+    state: {
+      ...current,
+      accountProfiles: { ...others, [id]: bound },
+      activeAccountProfileId:
+        current.activeAccountProfileId === DEFAULT_ACCOUNT_PROFILE_ID
+          ? id
+          : current.activeAccountProfileId,
+    },
+  };
 }
 
-export function routeCapturedAccount(
+type ProfileImport =
+  | { source: "manual"; mode: AccountImportMode }
+  | { source: "capture"; deletions?: CapturedInventoryDeletions };
+
+/** All inventory imports resolve identity before applying coverage or deletions. */
+export function importAccountProfile(
   state: AccountProfileState,
   incoming: AccountSnapshot,
-  deletions?: CapturedInventoryDeletions
+  request: ProfileImport
 ): { state: AccountProfileState; profileId: string } {
+  return writeProfile(synchronizeAccountProfiles(state), incoming, request);
+}
+
+function writeProfile(
+  current: AccountProfileState,
+  incoming: AccountSnapshot,
+  request: ProfileImport
+): { state: AccountProfileState; profileId: string } {
+  const manual = request.source === "manual";
+  const deletions = manual ? undefined : request.deletions;
   if (deletions && (!incoming.uid || deletions.uid !== incoming.uid)) {
     throw new Error("CAPTURE_DELETION_UID_MISMATCH");
   }
-  let current = synchronizeAccountProfiles(state);
-  let profiles = current.accountProfiles;
-  let profileId: string;
-  if (incoming.uid) {
-    const matching = profileForUid(profiles, incoming.uid);
-    profileId = matching ?? availableProfileId(profiles, `uid:${incoming.uid}`);
-  } else {
-    const previousDefault = storedProfile(profiles, DEFAULT_ACCOUNT_PROFILE_ID);
-    if (previousDefault?.uid) {
-      // Older workspaces and identified imports can bind Default to a UID.
-      // Keep that account and its settings identity before freeing Default.
-      const identifiedId = availableProfileId(
-        profiles,
-        `uid:${previousDefault.uid}`
-      );
-      const { [DEFAULT_ACCOUNT_PROFILE_ID]: _boundDefault, ...others } =
-        profiles;
-      profiles = { ...others, [identifiedId]: previousDefault };
-      current = {
-        ...current,
-        accountProfiles: profiles,
-        activeAccountProfileId:
-          current.activeAccountProfileId === DEFAULT_ACCOUNT_PROFILE_ID
-            ? identifiedId
-            : current.activeAccountProfileId,
-      };
-    }
-    profileId = DEFAULT_ACCOUNT_PROFILE_ID;
-  }
-  const previous = storedProfile(profiles, profileId);
+  const boundUid = current.accountProfiles[DEFAULT_ACCOUNT_PROFILE_ID]?.uid;
+  if (!manual && !incoming.uid && boundUid)
+    current = promoteDefault(current, boundUid).state;
+  const profiles = current.accountProfiles;
+  const target = incoming.uid
+    ? identifiedDestination(profiles, incoming.uid)
+    : undefined;
+  const sourceId =
+    target?.key ??
+    (manual ? current.activeAccountProfileId : null) ??
+    DEFAULT_ACCOUNT_PROFILE_ID;
+  const previous = storedProfile(profiles, sourceId);
   const baseline =
     previous && deletions
       ? removeCapturedInventory(previous, deletions)
       : previous;
-  const account = applyAccountImport(baseline ?? null, incoming, "merge");
+  // A first binding enriches the existing workspace even for a manual file.
+  const mode = manual && target?.kind !== "bind" ? request.mode : "merge";
+  const account = applyAccountImport(baseline ?? null, incoming, mode);
+  // Keep the provider profileId (settings key). Only the collection key moves.
+  const destination =
+    target?.kind === "bind" && incoming.uid
+      ? promoteDefault(current, incoming.uid)
+      : { state: current, id: sourceId };
   return {
-    profileId,
-    state: updateAccountProfile(current, profileId, account),
+    profileId: destination.id,
+    state: updateAccountProfile(
+      destination.state,
+      destination.id,
+      account,
+      manual
+    ),
   };
+}
+
+export function replaceActiveAccountProfile(
+  state: AccountProfileState,
+  account: AccountSnapshot
+): AccountProfileState {
+  return importAccountProfile(state, account, {
+    source: "manual",
+    mode: "replace",
+  }).state;
 }
