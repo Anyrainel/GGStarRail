@@ -603,3 +603,89 @@ it("isolates same-origin website sessions from unrelated cookies and limits upst
   expect(upstream).toHaveBeenCalledTimes(2);
   vi.unstubAllGlobals();
 });
+
+describe("website session boundaries", () => {
+  const origin = "https://hsr.ggartifact.com";
+  const feed = "/api/feedback/v1/submissions";
+  const cookie = `__Host-ggstarrail_session=${"b".repeat(43)}`;
+  const request = (
+    path: string,
+    headers: Record<string, string>,
+    method = "POST"
+  ) =>
+    new Request(origin + path, {
+      method,
+      headers: { Origin: origin, ...headers },
+    });
+
+  it("never forwards unpaired credentials or writes from a cross-site context", async () => {
+    const fetch = vi.fn();
+    const live = { ...env, ALLOWED_ORIGIN: origin, SITE_API: { fetch } };
+    for (const headers of [
+      { Cookie: cookie },
+      { "X-Expected-User": "user" },
+      {
+        Cookie: cookie,
+        "X-Expected-User": "user",
+        "Sec-Fetch-Site": "cross-site",
+      },
+    ] as Record<string, string>[]) {
+      const response = await worker.fetch(
+        request(feed, { ...headers, "Content-Type": "application/json" }),
+        live
+      );
+      expect(response.status).toBe(headers["Sec-Fetch-Site"] ? 403 : 401);
+    }
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("keeps public reads anonymous and scopes private reads to the expected user and game", async () => {
+    const fetch = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
+      Response.json({})
+    );
+    const live = { ...env, ALLOWED_ORIGIN: origin, SITE_API: { fetch } };
+    for (const expected of [false, true]) {
+      const headers: Record<string, string> = {
+        Cookie: cookie,
+        Authorization: "Bearer synthetic",
+      };
+      if (expected) headers["X-Expected-User"] = "fixture";
+      const result = await worker.fetch(
+        request(`${feed}?game=GI&cursor=next&extra=drop`, headers, "GET"),
+        live
+      );
+      expect(result.status).toBe(200);
+      expect(result.headers.get("Cache-Control")).toBe("no-store");
+      const [url, init] = fetch.mock.calls[expected ? 1 : 0];
+      expect(url).toBe(`https://ggartifact.com${feed}?game=HSR&cursor=next`);
+      const sent = new Headers(init?.headers);
+      expect(sent.has("Authorization")).toBe(false);
+      expect(sent.get("X-Expected-User")).toBe(expected ? "fixture" : null);
+      expect(sent.get("Cookie")).toBe(
+        expected ? `ggartifact_session=${"b".repeat(43)}` : null
+      );
+    }
+  });
+
+  it("rejects a missing upstream cookie and clears local authority even during a logout outage", async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({}))
+      .mockRejectedValueOnce(new Error("offline"));
+    const live = { ...env, ALLOWED_ORIGIN: origin, SITE_API: { fetch } };
+    const exchange = await worker.fetch(
+      request("/api/auth/session", { Authorization: "Bearer synthetic" }),
+      live
+    );
+    expect(exchange.status).toBe(502);
+    expect(exchange.headers.has("Set-Cookie")).toBe(false);
+    const logout = await worker.fetch(
+      request("/api/auth/logout", { Cookie: cookie }),
+      live
+    );
+    expect(logout.status).toBe(502);
+    expect(logout.headers.get("Set-Cookie")).toContain(
+      "__Host-ggstarrail_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"
+    );
+  });
+});
