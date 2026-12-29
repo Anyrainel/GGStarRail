@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sameJob } from "../../../../contracts/scannerJob";
 import type { ManagerInstructionEnvelope } from "./instructions";
 import { serializeManagerInstructionEnvelope } from "./instructions";
 
@@ -42,6 +43,7 @@ const ResultSchema = z.object({
   ),
 });
 const FailureSchema = z.object({
+  jobId: z.string().optional(),
   error: TextSchema.extend({ details: z.string() }),
 });
 export type ScannerStatus = z.infer<typeof StatusSchema>;
@@ -97,7 +99,8 @@ export class ScannerManagerClient {
   private async request(
     path: string,
     signal?: AbortSignal,
-    body?: string
+    body?: string,
+    expectedJobId?: string
   ): Promise<unknown> {
     let response: Response;
     try {
@@ -108,7 +111,10 @@ export class ScannerManagerClient {
             ? undefined
             : { "Content-Type": "application/json" },
         body,
-        signal,
+        signal: signal
+          ? AbortSignal.any([signal, AbortSignal.timeout(5000)])
+          : AbortSignal.timeout(5000),
+        redirect: "error",
         cache: "no-store",
         credentials: "omit",
       });
@@ -122,7 +128,10 @@ export class ScannerManagerClient {
       );
       throw new ScannerManagerError(
         response.status === 409 ? "busy" : "request",
-        failure.success ? failure.data.error : undefined
+        failure.success &&
+          (!expectedJobId || sameJob(expectedJobId, failure.data.jobId))
+          ? failure.data.error
+          : undefined
       );
     }
     try {
@@ -203,13 +212,18 @@ export class ScannerManagerClient {
   async result(jobId: string, signal?: AbortSignal): Promise<ScannerResult> {
     const body = await this.request(
       `/result?jobId=${encodeURIComponent(jobId)}`,
-      signal
+      signal,
+      undefined,
+      jobId
     );
     const failure = FailureSchema.safeParse(body);
-    if (failure.success)
+    if (failure.success) {
+      if (!sameJob(jobId, failure.data.jobId))
+        throw new ScannerManagerError("response");
       throw new ScannerManagerError("operation", failure.data.error);
+    }
     const parsed = ResultSchema.safeParse(body);
-    if (!parsed.success || parsed.data.jobId !== jobId)
+    if (!parsed.success || !sameJob(jobId, parsed.data.jobId))
       throw new ScannerManagerError("response");
     return parsed.data;
   }

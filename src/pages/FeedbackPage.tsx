@@ -149,7 +149,7 @@ export default function FeedbackPage() {
     try {
       const result = await submitFeedback(
         { ...draft, rating: draft.rating },
-        auth.getFeedbackToken
+        auth.ensureSiteSession
       );
       saveCooldown(result.nextAllowedAt);
       setDraft(EMPTY_DRAFT);

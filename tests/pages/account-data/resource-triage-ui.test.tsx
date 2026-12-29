@@ -619,7 +619,7 @@ describe("Resource and Relic Triage views", () => {
       expect(metricValue(dialog, "Locked before discard")).toBe(1)
     );
     expect(metricValue(dialog, "Preview only")).toBeGreaterThanOrEqual(1);
-    expect(metricValue(dialog, "Blocked locked discards")).toBe(1);
+    expect(within(dialog).queryByText("Blocked locked discards")).toBeNull();
     expect(
       within(dialog).getByText(/Locked pieces are never marked for discard/i)
     ).toBeVisible();

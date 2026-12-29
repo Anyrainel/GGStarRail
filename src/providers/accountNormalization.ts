@@ -9,6 +9,7 @@ import type {
   PropertyDefinition,
   RelicSlotId,
 } from "@/providers/reference/types";
+import { routeUid } from "../../contracts/uidRouting";
 
 export function accountRelicSlot(slot: RelicSlotId): RelicSlot {
   return RELIC_SLOT_BY_CATALOG_SLOT[slot];
@@ -57,14 +58,5 @@ export function accountRelicKey(
 }
 
 export function starRailServerForUid(uid: string): string | null {
-  const servers: Readonly<Record<string, string>> = {
-    "1": "prod_gf_cn",
-    "2": "prod_gf_cn",
-    "5": "prod_qd_cn",
-    "6": "prod_official_usa",
-    "7": "prod_official_eur",
-    "8": "prod_official_asia",
-    "9": "prod_official_cht",
-  };
-  return /^\d{9}$/.test(uid) ? (servers[uid[0] ?? ""] ?? null) : null;
+  return routeUid(uid)?.server ?? null;
 }

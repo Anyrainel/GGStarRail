@@ -1,8 +1,9 @@
-export const FEEDBACK_TEXT_LIMIT = 1000;
-export const FEEDBACK_CONTACT_LIMIT = 200;
+import { feedbackBody, feedbackLimits } from "../../../contracts/feedback";
+export const FEEDBACK_TEXT_LIMIT = feedbackLimits.body;
+export const FEEDBACK_CONTACT_LIMIT = feedbackLimits.contact;
 export const FEEDBACK_ENDPOINT = new URL(
   "/api/feedback/v1/submissions",
-  import.meta.env.VITE_FEEDBACK_API_ORIGIN || "https://ggartifact.com"
+  globalThis.location.origin
 ).href;
 
 export interface FeedbackInput {
@@ -24,33 +25,28 @@ export class FeedbackError extends Error {
 
 export async function submitFeedback(
   input: FeedbackInput,
-  getToken: () => Promise<string>,
+  ensureSession: () => Promise<string>,
   fetchImpl: typeof fetch = globalThis.fetch.bind(globalThis)
 ): Promise<{ nextAllowedAt: number }> {
-  let token: string;
+  let expectedUser: string;
   try {
-    token = await getToken();
+    expectedUser = await ensureSession();
   } catch {
     throw new FeedbackError("signed-out");
   }
-  if (!token) throw new FeedbackError("signed-out");
+  if (!expectedUser) throw new FeedbackError("signed-out");
   let response: Response;
   try {
     response = await fetchImpl(FEEDBACK_ENDPOINT, {
       method: "POST",
-      credentials: "omit",
+      credentials: "same-origin",
+      redirect: "error",
+      cache: "no-store",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+        "X-Expected-User": expectedUser,
       },
-      body: JSON.stringify({
-        game: "HSR",
-        public: !input.hidden,
-        rating: input.rating,
-        suggestion: input.suggestion.trim() || undefined,
-        bugReport: input.bugReport.trim() || undefined,
-        contactMethod: input.contactMethod.trim() || undefined,
-      }),
+      body: feedbackBody("HSR", input),
     });
   } catch {
     throw new FeedbackError("unavailable");

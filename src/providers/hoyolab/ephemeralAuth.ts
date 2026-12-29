@@ -205,6 +205,8 @@ async function defaultHoYoLabTransport(
   const response = await fetch(`/api/hoyolab/${request.region}/avatar/info`, {
     method: "POST",
     credentials: "omit",
+    cache: "no-store",
+    redirect: "error",
     headers: {
       Accept: "application/json",
       "Content-Type": "application/json",

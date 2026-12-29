@@ -39,20 +39,20 @@ describe("Public posts", () => {
     expect(fetcher.mock.calls[0][1]).toMatchObject({ credentials: "omit" });
     expect(fetcher.mock.calls[0][1]).not.toHaveProperty("headers");
   });
-  it("uses the shared bearer identity only for posting and preserves recoverable errors", async () => {
+  it("uses the shared session identity only for posting and preserves recoverable errors", async () => {
     const fetcher = vi.fn(async () => Response.json({}, { status: 429 }));
     vi.stubGlobal("fetch", fetcher);
     await expect(
-      submitComment("1001", "  Hello  ", async () => "synthetic-token")
+      submitComment("1001", "  Hello  ", async () => "synthetic-user")
     ).rejects.toMatchObject({ status: 429 });
     expect(fetcher).toHaveBeenCalledWith(
       expect.stringContaining("game=HSR"),
       expect.objectContaining({
-        credentials: "omit",
+        credentials: "same-origin",
         body: JSON.stringify({ body: "Hello" }),
         headers: {
           "Content-Type": "application/json",
-          Authorization: "Bearer synthetic-token",
+          "X-Expected-User": "synthetic-user",
         },
       })
     );

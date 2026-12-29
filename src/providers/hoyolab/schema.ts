@@ -15,10 +15,10 @@ import {
   accountRelicKey,
   accountRelicSlot,
   inferPromotion,
-  starRailServerForUid,
 } from "@/providers/accountNormalization";
 import type { AccountImportCatalog } from "@/providers/importCatalog";
 import type { AccountImportDraft } from "@/providers/types";
+import { routeUid } from "../../../contracts/uidRouting";
 
 const HoYoLabPropertySchema = z
   .object({
@@ -280,9 +280,8 @@ export function normalizeHoYoLabAvatarInfo(
     throw new Error(`HOYOLAB_UPSTREAM_RETCODE_${result.data.retcode}`);
   }
 
-  const server = starRailServerForUid(request.uid);
-  const isCn = server === "prod_gf_cn" || server === "prod_qd_cn";
-  if (!server || (request.region === "cn") !== isCn) {
+  const route = routeUid(request.uid);
+  if (!route || request.region !== route.region) {
     throw new Error("HOYOLAB_IMPORT_REGION_MISMATCH");
   }
 
@@ -389,7 +388,7 @@ export function normalizeHoYoLabAvatarInfo(
     schemaVersion: 5,
     profileId: accountProfileKey(request.uid),
     uid: request.uid,
-    region: server,
+    region: route.server,
     characters,
     lightCones,
     relics,

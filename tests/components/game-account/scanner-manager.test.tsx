@@ -29,70 +29,78 @@ function response(body: unknown, status = 200) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("scanner manager connection", () => {
-  it("submits only after Apply, polls the same job and returns verified results once", async () => {
-    const envelope = ManagerInstructionEnvelopeSchema.parse(
-      JSON.parse(
-        readFileSync(
-          "tests/fixtures/scanner/manager-instructions-v1.json",
-          "utf8"
-        )
-      )
-    );
-    let applied = false;
-    const fetch = vi.fn((url: string, init?: RequestInit) => {
-      if (url.endsWith("/manage") && init?.method === "POST") {
-        applied = true;
-        return Promise.resolve(response({ game: "star-rail", jobId: "job-1" }));
-      }
-      if (url.includes("/result?"))
-        return Promise.resolve(
-          response({
-            jobId: "job-1",
-            kind: "manage",
-            verified: 1,
-            needsReview: 0,
-            skipped: 0,
-            total: 1,
-            entries: [],
-            instructions: [],
-          })
-        );
-      return Promise.resolve(
-        response(
-          applied
-            ? { ...idle, kind: "manage", jobId: "job-1", phase: "completed" }
-            : idle
+  it.each([0, 1])(
+    "submits only after Apply and reconciles once with %i failed result reads",
+    async (failedReads) => {
+      const envelope = ManagerInstructionEnvelopeSchema.parse(
+        JSON.parse(
+          readFileSync(
+            "tests/fixtures/scanner/manager-instructions-v1.json",
+            "utf8"
+          )
         )
       );
-    });
-    vi.stubGlobal("fetch", fetch);
-    const onResult = vi.fn((_result: unknown, _submitted: unknown) => true);
-    render(
-      <I18nProvider>
-        <ScannerManagerConnection envelope={envelope} onResult={onResult} />
-      </I18nProvider>
-    );
-    fireEvent.click(screen.getByRole("button", { name: /^(Connect|连接)$/ }));
-    const apply = screen.getByRole("button", {
-      name: /^(Apply to game|应用到游戏)$/,
-    });
-    await waitFor(() => expect(apply).toBeEnabled());
-    expect(applied).toBe(false);
-    fireEvent.click(apply);
-    await waitFor(() => expect(onResult).toHaveBeenCalledOnce(), {
-      timeout: 3000,
-    });
-    const posts = fetch.mock.calls.filter(
-      ([, init]) => init?.method === "POST"
-    );
-    expect(posts).toHaveLength(1);
-    expect(JSON.parse(String(posts[0][1]?.body))).toEqual(envelope);
-    expect(onResult.mock.calls[0][0]).toMatchObject({
-      jobId: "job-1",
-      verified: 1,
-    });
-    expect(screen.queryByText(/Previous task|上次任务/)).toBeNull();
-  });
+      let applied = false;
+      let reads = 0;
+      const fetch = vi.fn((url: string, init?: RequestInit) => {
+        if (url.endsWith("/manage") && init?.method === "POST") {
+          applied = true;
+          return Promise.resolve(
+            response({ game: "star-rail", jobId: "job-1" })
+          );
+        }
+        if (url.includes("/result?") && reads++ < failedReads)
+          return Promise.reject(new TypeError("offline"));
+        if (url.includes("/result?"))
+          return Promise.resolve(
+            response({
+              jobId: "job-1",
+              kind: "manage",
+              verified: 1,
+              needsReview: 0,
+              skipped: 0,
+              total: 1,
+              entries: [],
+              instructions: [],
+            })
+          );
+        return Promise.resolve(
+          response(
+            applied
+              ? { ...idle, kind: "manage", jobId: "job-1", phase: "completed" }
+              : idle
+          )
+        );
+      });
+      vi.stubGlobal("fetch", fetch);
+      const onResult = vi.fn((_result: unknown, _submitted: unknown) => true);
+      render(
+        <I18nProvider>
+          <ScannerManagerConnection envelope={envelope} onResult={onResult} />
+        </I18nProvider>
+      );
+      fireEvent.click(screen.getByRole("button", { name: /^(Connect|连接)$/ }));
+      const apply = screen.getByRole("button", {
+        name: /^(Apply to game|应用到游戏)$/,
+      });
+      await waitFor(() => expect(apply).toBeEnabled());
+      expect(applied).toBe(false);
+      fireEvent.click(apply);
+      await waitFor(() => expect(onResult).toHaveBeenCalledOnce(), {
+        timeout: 3000,
+      });
+      const posts = fetch.mock.calls.filter(
+        ([, init]) => init?.method === "POST"
+      );
+      expect(posts).toHaveLength(1);
+      expect(JSON.parse(String(posts[0][1]?.body))).toEqual(envelope);
+      expect(onResult.mock.calls[0][0]).toMatchObject({
+        jobId: "job-1",
+        verified: 1,
+      });
+      expect(screen.queryByText(/Previous task|上次任务/)).toBeNull();
+    }
+  );
   it("rejects the other game's manager before submitting anything", async () => {
     const fetch = vi
       .fn()
@@ -293,4 +301,19 @@ describe("scanner manager connection", () => {
       )
     ).toBe(true);
   });
+});
+
+it("never shows a terminal failure for a different scanner job", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(
+      response({
+        jobId: "other",
+        error: { zh: "错误", en: "Failure", details: "OTHER" },
+      })
+    )
+  );
+  await expect(
+    new ScannerManagerClient(8765).result("job")
+  ).rejects.toMatchObject({ code: "response" });
 });

@@ -1,3 +1,4 @@
+import { isUid, routeUid } from "../contracts/uidRouting";
 import { md5Hex } from "./md5";
 
 export interface ImportProxyEnv {
@@ -66,16 +67,6 @@ const HOYOLAB_FINGERPRINTS = {
   },
 } as const;
 
-const SERVER_BY_UID_PREFIX = {
-  "1": "prod_gf_cn",
-  "2": "prod_gf_cn",
-  "5": "prod_qd_cn",
-  "6": "prod_official_usa",
-  "7": "prod_official_eur",
-  "8": "prod_official_asia",
-  "9": "prod_official_cht",
-} as const;
-
 const MAX_REQUEST_BYTES = 16 * 1024;
 const MAX_RESPONSE_BYTES = 4 * 1024 * 1024;
 const UPSTREAM_TIMEOUT_MS = 15_000;
@@ -93,23 +84,6 @@ function hasExactKeys(
     keys.length === expected.length &&
     [...expected].sort().every((key, index) => key === keys[index])
   );
-}
-
-function isUid(value: unknown): value is string {
-  return typeof value === "string" && /^\d{9}$/.test(value);
-}
-
-function serverForUid(uid: string): string | null {
-  return (
-    SERVER_BY_UID_PREFIX[uid[0] as keyof typeof SERVER_BY_UID_PREFIX] ?? null
-  );
-}
-
-function regionMatchesUid(region: HoYoLabRegion, uid: string): boolean {
-  const server = serverForUid(uid);
-  if (!server) return false;
-  const isCn = server === "prod_gf_cn" || server === "prod_qd_cn";
-  return (region === "cn") === isCn;
 }
 
 function hasUnsafeMaterialCharacter(value: string): boolean {
@@ -205,7 +179,7 @@ function parseHoYoLabBody(
         : ["uid", "credentials", "device"]
     ) ||
     !isUid(value.uid) ||
-    !regionMatchesUid(region, value.uid)
+    routeUid(value.uid)?.region !== region
   ) {
     return null;
   }
@@ -544,7 +518,7 @@ async function fetchHoYoLab(
   | { ok: true; body: Record<string, unknown>; transport: string }
   | { ok: false; status: number }
 > {
-  const server = serverForUid(body.uid);
+  const server = routeUid(body.uid)?.server;
   if (!server) return { ok: false, status: 400 };
   const query = new URLSearchParams({
     role_id: body.uid,

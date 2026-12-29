@@ -4,6 +4,7 @@ import {
   evaluateAccountCompletion,
   evaluateBuildCompletion,
 } from "@/domain/build/completion";
+import { enumerateBuildSetAssignments } from "@/domain/build/evaluation";
 import type { BuildConfiguration, ScoreProfile } from "@/domain/build/schemas";
 import type { RelicScoringContext } from "@/domain/build/scoring";
 import type { Relic, RelicSlot } from "@/domain/game-account/schemas";
@@ -248,4 +249,11 @@ describe("Relic leveling potential", () => {
       50
     );
   });
+});
+
+it("enumerates six unique balanced cavern assignments", () => {
+  const plans = enumerateBuildSetAssignments(build);
+  expect(new Set(plans.map((plan) => JSON.stringify([...plan]))).size).toBe(6);
+  for (const plan of plans)
+    expect([...plan.values()].filter((id) => id === "set:b")).toHaveLength(2);
 });

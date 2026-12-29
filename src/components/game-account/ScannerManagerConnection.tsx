@@ -12,6 +12,7 @@ import {
   type ScannerStatus,
 } from "@/providers/scanner/companion/client";
 import type { ManagerInstructionEnvelope } from "@/providers/scanner/companion/instructions";
+import { retryScannerRead } from "../../../contracts/scannerJob";
 
 const reasons: Record<string, MessageKey> = {
   noOpAlreadyDesired: "manager.alreadyDesired",
@@ -86,8 +87,10 @@ export function ScannerManagerConnection({
     if (!client) return;
     const abort = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
+    let failures = 0;
     async function poll() {
       if (!client) return;
+      let readingResult: string | null = null;
       try {
         const next = await client.status(abort.signal);
         if (abort.signal.aborted) return;
@@ -98,9 +101,10 @@ export function ScannerManagerConnection({
           (next.phase === "completed" || next.phase === "failed") &&
           resultJob.current !== next.jobId
         ) {
-          resultJob.current = next.jobId;
+          readingResult = next.jobId;
           const completed = await client.result(next.jobId, abort.signal);
           if (abort.signal.aborted) return;
+          resultJob.current = next.jobId;
           setResult({
             ...completed,
             previous: submitted.current?.jobId !== completed.jobId,
@@ -115,9 +119,16 @@ export function ScannerManagerConnection({
             submitted.current = null;
           }
         }
+        failures = 0;
       } catch (failure) {
         if (abort.signal.aborted) return;
         const feedback = asError(failure);
+        if (feedback.code === "connect" && retryScannerRead(++failures)) {
+          timer = setTimeout(() => void poll(), 700);
+          return;
+        }
+        if (feedback.code === "operation" && readingResult)
+          resultJob.current = readingResult;
         setError(feedback);
         if (feedback.code !== "operation") {
           setClient(null);

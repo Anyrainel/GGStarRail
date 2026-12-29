@@ -862,7 +862,6 @@ export const messagesZhCn = {
   "triage.managerNoInstructions": "当前整理结果没有提出锁定或弃置标记变更。",
   "triage.managerFreshEvidence":
     "每条指令都包含完整扫描导入的操作前状态；GOODScanner 执行前仍会重新核对画面可见信息。",
-  "triage.managerBlockedLockedDiscard": "已拦截的锁定弃置",
   "triage.filterLabel": "整理结果分类",
   "triage.keep": "保留",
   "triage.review": "人工复核",

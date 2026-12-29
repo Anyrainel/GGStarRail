@@ -4,7 +4,11 @@ import type {
   RelicSlot,
 } from "@/domain/game-account/schemas";
 import { buildMainStats } from "./configuration";
-import { BUILD_SLOT_ORDER, buildSlots } from "./evaluation";
+import {
+  BUILD_SLOT_ORDER,
+  buildSlots,
+  enumerateBuildSetAssignments,
+} from "./evaluation";
 import {
   deriveBuildFilters,
   evaluateBuildFilter,
@@ -110,31 +114,6 @@ export function estimateRelicPotential(
   );
 }
 
-function assignments(
-  build: BuildConfiguration
-): ReadonlyMap<RelicSlot, string>[] {
-  const slots = buildSlots(build);
-  if (build.category === "planar")
-    return [new Map(slots.map((slot) => [slot, build.planarSetId]))];
-  const plan = build.cavern;
-  if (plan.mode === "four-piece")
-    return [new Map(slots.map((slot) => [slot, plan.setId]))];
-  const result: ReadonlyMap<RelicSlot, string>[] = [];
-  for (let first = 0; first < 4; first += 1) {
-    for (let second = first + 1; second < 4; second += 1) {
-      result.push(
-        new Map(
-          slots.map((slot, index) => [
-            slot,
-            plan.setIds[index === first || index === second ? 0 : 1],
-          ])
-        )
-      );
-    }
-  }
-  return result;
-}
-
 /** Each build is an independent inventory possibility; pieces may be shared by
  * different builds. Cavern assignments always reserve exactly two slots per set. */
 export function evaluateBuildCompletion(
@@ -210,7 +189,7 @@ export function evaluateBuildCompletion(
       })
     );
   }
-  const choices = assignments(build).map((assignment) => {
+  const choices = enumerateBuildSetAssignments(build).map((assignment) => {
     const slots = BUILD_SLOT_ORDER.flatMap((slot) => {
       const candidate = candidates
         .get(slot)

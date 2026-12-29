@@ -6,7 +6,7 @@ import { I18nProvider } from "@/i18n/I18nContext";
 const auth = vi.hoisted(() => ({
   isAuthenticated: true,
   accountId: "author",
-  getFeedbackToken: async () => "synthetic-token",
+  ensureSiteSession: async () => "synthetic-user",
 }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
 describe("Signed-in feedback", () => {
@@ -36,8 +36,8 @@ describe("Signed-in feedback", () => {
     expect(fetcher).toHaveBeenCalledWith(
       expect.stringContaining("game=HSR"),
       expect.objectContaining({
-        credentials: "omit",
-        headers: { Authorization: "Bearer synthetic-token" },
+        credentials: "same-origin",
+        headers: { "X-Expected-User": "synthetic-user" },
       })
     );
     fireEvent.click(screen.getByRole("button", { name: "Make public" }));
@@ -47,10 +47,10 @@ describe("Signed-in feedback", () => {
     expect(fetcher).toHaveBeenCalledWith(
       expect.stringContaining("/mine/visibility"),
       expect.objectContaining({
-        credentials: "omit",
+        credentials: "same-origin",
         headers: {
           "Content-Type": "application/json",
-          Authorization: "Bearer synthetic-token",
+          "X-Expected-User": "synthetic-user",
         },
         body: '{"public":true}',
       })

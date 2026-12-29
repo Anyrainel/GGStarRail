@@ -16,7 +16,7 @@ const auth = vi.hoisted(() => ({
   isLoading: false,
   accountId: "synthetic-subject",
   signIn: vi.fn(async () => undefined),
-  getFeedbackToken: vi.fn(async () => "synthetic-token"),
+  ensureSiteSession: vi.fn(async () => "synthetic-user"),
 }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
 vi.mock("@/providers/community/client", async (importOriginal) => ({
@@ -39,7 +39,7 @@ function fillFeedback() {
 }
 
 describe("shared feedback client", () => {
-  it("sends HSR feedback with a bearer token and no cross-origin cookies", async () => {
+  it("sends HSR feedback with the same-origin app session", async () => {
     const fetchImpl = vi.fn(async () =>
       Response.json({ nextAllowedAt: 123 }, { status: 201 })
     );
@@ -50,16 +50,16 @@ describe("shared feedback client", () => {
         bugReport: "",
         contactMethod: " QQ 123 ",
       },
-      async () => "synthetic-token",
+      async () => "synthetic-user",
       fetchImpl
     );
     expect(fetchImpl).toHaveBeenCalledWith(
       FEEDBACK_ENDPOINT,
       expect.objectContaining({
-        credentials: "omit",
+        credentials: "same-origin",
         headers: {
           "Content-Type": "application/json",
-          Authorization: "Bearer synthetic-token",
+          "X-Expected-User": "synthetic-user",
         },
         body: JSON.stringify({
           game: "HSR",
@@ -72,7 +72,7 @@ describe("shared feedback client", () => {
     );
   });
 
-  it("does not send feedback when token acquisition fails", async () => {
+  it("does not send feedback when session creation fails", async () => {
     const fetchImpl = vi.fn();
     await expect(
       submitFeedback(
@@ -97,7 +97,7 @@ describe("shared feedback client", () => {
             bugReport: "",
             contactMethod: "",
           },
-          async () => "synthetic-token",
+          async () => "synthetic-user",
           vi.fn(async () => Response.json({ retryAt: 123 }, { status }))
         )
       ).rejects.toEqual(
@@ -140,7 +140,7 @@ describe("Star Rail feedback and support pages", () => {
   beforeEach(() => {
     auth.isAuthenticated = true;
     auth.signIn.mockClear();
-    auth.getFeedbackToken.mockResolvedValue("synthetic-token");
+    auth.ensureSiteSession.mockResolvedValue("synthetic-user");
   });
 
   it("gates feedback behind sign-in within the Star Rail site", async () => {
