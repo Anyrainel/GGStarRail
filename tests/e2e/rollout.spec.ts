@@ -64,3 +64,69 @@ test("production routes work without import map support", async ({ page }) => {
   ).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("two parallel combat workers complete using the built team page modules", async ({
+  page,
+}) => {
+  let url = "";
+  page.on("response", async (response) => {
+    if (
+      response.request().resourceType() !== "script" ||
+      !response.url().startsWith(`${new URL(page.url()).origin}/assets/`)
+    )
+      return;
+    const code = await response.text().catch(() => "");
+    const entry = code.match(/\/assets\/combat\.worker-[\w-]+\.js/);
+    if (entry) url = entry[0];
+  });
+  await page.goto("/team-damage");
+  await expect.poll(() => url, { timeout: 15000 }).not.toBe("");
+  const results = await page.evaluate(
+    async ({ url, request }) => {
+      function run() {
+        return new Promise<number>((resolve, reject) => {
+          const worker = new Worker(url, { type: "module" });
+          worker.onerror = (e) => {
+            worker.terminate();
+            reject(new Error(e.message));
+          };
+          worker.onmessage = ({ data }) => {
+            worker.terminate();
+            if (data.error) reject(new Error(data.error));
+            else resolve(data.result?.report?.total);
+          };
+          worker.postMessage(request);
+        });
+      }
+      return Promise.all([run(), run()]);
+    },
+    {
+      url,
+      request: {
+        id: 1,
+        beta: false,
+        locale: "en",
+        job: {
+          kind: "simulate",
+          request: {
+            team: {
+              id: "demo",
+              members: [
+                { characterId: "1102", options: {}, skill: "kit" },
+                null,
+                null,
+                null,
+              ],
+              scenario: "singleBoss",
+              cycles: 3,
+              enemyLevel: 90,
+            },
+            sources: { account: null, builds: [], characterLightConeIds: {} },
+          },
+        },
+      },
+    }
+  );
+  expect(results[0]).toBeGreaterThan(0);
+  expect(results[1]).toBe(results[0]);
+});

@@ -4,7 +4,11 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import { bundleCache } from "./contracts/bundleCache";
+import {
+  bundleCache,
+  pageImportMap,
+  preloadDependencies,
+} from "./contracts/bundleCache.ts";
 
 const localDevPort = Number(process.env.VITE_DEV_PORT ?? 5173);
 
@@ -112,10 +116,12 @@ export default defineConfig({
   },
   build: {
     chunkImportMap: true,
+    modulePreload: { resolveDependencies: preloadDependencies },
     copyPublicDir: false,
     manifest: true,
     assetsInlineLimit: 0,
     rolldownOptions: {
+      experimental: { chunkImportMap: pageImportMap },
       output: {
         codeSplitting: {
           // Highest-priority React ownership prevents UI dependency groups

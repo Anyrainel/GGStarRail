@@ -25,7 +25,13 @@ importers byte-identical. The build writes forwarding modules for browsers
 that ignore import maps. Keep these stable aliases revalidated. Only hashed
 output files present in that release get long-lived JS and CSS cache headers.
 The build reserves the existing public rules and uses the remaining Cloudflare
-header slots for startup files, then the largest remaining chunks.
+header slots for startup and worker files, then the largest remaining chunks.
+
+The client build emits module workers as extra entries. Shared imports use
+the same hashed URLs on the page and in workers. Workers lack a document
+import map, so the build checks their dependency graph for aliases. Keep
+page-only aliases out of that graph and exercise the parallel simulation
+test after changing chunk rules.
 
 Compare two production builds after a small change to a lazy page. Compare
 hashed outputs referenced by the import map and check the HTML entry and
