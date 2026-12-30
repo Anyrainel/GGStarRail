@@ -97,7 +97,7 @@ describe("GGArtifact family shell", () => {
       name: "Import game account data",
     });
     expect(
-      within(dialog).getByRole("link", { name: "Download GGScanner" })
+      await within(dialog).findByRole("link", { name: "Download GGScanner" })
     ).toHaveAttribute("href", APP_PATHS.scannerDownload);
     expect(
       within(dialog)

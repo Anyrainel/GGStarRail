@@ -18,6 +18,22 @@ validation keeps direct Node unit tests and adds workerd integration tests with
 real bindings, static assets and outbound requests mocked by MSW. Build the app
 before running the runtime tests so their assets match the production output.
 
+## Checking a rollout
+
+Vite emits an inline import map so a change to a lazy page can leave its
+importers byte-identical. The build writes forwarding modules for browsers
+that ignore import maps. Keep these stable aliases revalidated. Only hashed
+output files present in that release get long-lived JS and CSS cache headers.
+The build reserves the existing public rules and uses the remaining Cloudflare
+header slots for startup files, then the largest remaining chunks.
+
+Compare two production builds after a small change to a lazy page. Compare
+hashed outputs referenced by the import map and check the HTML entry and
+preloads. Run `tests/e2e/rollout.spec.ts` against the preview. After deployment,
+check a deep link and its modules with a fresh browser. A missing script must
+return 404 without immutable caching. The initial load can retry once. An
+older tab can still reference a retired file.
+
 ## Website sign-in
 
 Both game sites share the existing Logto **Single Page App**

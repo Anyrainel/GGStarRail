@@ -45,6 +45,7 @@ describe("production static asset routing", () => {
       environment()
     );
     expect(response.status).toBe(404);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(await response.text()).not.toContain("<html>");
   });
 

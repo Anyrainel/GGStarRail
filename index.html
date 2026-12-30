@@ -11,9 +11,47 @@
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <title>GGArtifact</title>
+    <script>
+      // A module dependency can fail before React mounts. Retry a single
+      // navigation, never loop or automatically abandon an edited page.
+      (() => {
+        const key = "ggstarrail:rollout-retry";
+        let retrying = false;
+        let edited = false;
+        window.addEventListener("input", () => { edited = true; }, { once: true });
+        function retry() {
+          if (retrying || edited || location.pathname === "/callback") return;
+          try {
+            if (sessionStorage.getItem(key)) return;
+            sessionStorage.setItem(key, "1");
+          } catch { return; }
+          retrying = true;
+          setTimeout(() => { if (!edited) location.reload(); }, 2000);
+        }
+        window.addEventListener("vite:preloadError", (event) => {
+          if (/dynamically imported module|module script|importing a module|preload CSS/i.test(event.payload?.message ?? "")) retry();
+        });
+        document.addEventListener("error", (event) => {
+          if (!event.target.matches?.('script[type="module"][src^="/assets/index-"]')) return;
+          document.getElementById("load-failure").hidden = false;
+          retry();
+        }, true);
+        window.addEventListener("load", () => {
+          setTimeout(() => {
+            if (!retrying && document.querySelector("#root main")) {
+              try { sessionStorage.removeItem(key); } catch { /* disabled */ }
+            }
+          }, 60000);
+        }, { once: true });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <div id="load-failure" hidden style="padding:3rem;text-align:center">
+      <p>The app could not load. / 页面加载失败。</p>
+      <button type="button" onclick="location.reload()">Reload / 刷新</button>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -32,6 +32,18 @@ async function verifyDirectory(relative = "") {
       continue;
     const source = await readFile(path.join(publicDirectory, asset));
     const published = await readFile(path.join(outputDirectory, asset));
+    if (asset === "_headers") {
+      assert(published.subarray(0, source.length).equals(source));
+      const rules = published
+        .toString()
+        .split("\n")
+        .filter((line) => line.startsWith("/"));
+      assert(
+        rules.length <= 100 &&
+          rules.some((rule) => rule.startsWith("/assets/index-"))
+      );
+      continue;
+    }
     assert(source.equals(published), `Public asset differs in build: ${asset}`);
     checked++;
   }

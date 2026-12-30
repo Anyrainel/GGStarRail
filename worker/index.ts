@@ -35,6 +35,7 @@ export default {
         if (assetResponse.headers.get("Content-Type")?.includes("text/html")) {
           const response = new Response(assetResponse.body, assetResponse);
           response.headers.set("Cache-Control", "no-cache, must-revalidate");
+          response.headers.set("CDN-Cache-Control", "no-store");
           return response;
         }
         return assetResponse;
@@ -57,11 +58,13 @@ export default {
         const index = await env.ASSETS.fetch(new Request(indexUrl, request));
         const response = new Response(index.body, index);
         response.headers.set("Cache-Control", "no-cache, must-revalidate");
+        response.headers.set("CDN-Cache-Control", "no-store");
         response.headers.set("X-Content-Type-Options", "nosniff");
         return response;
       }
       const missing = new Response(assetResponse.body, assetResponse);
       missing.headers.set("Cache-Control", "no-store");
+      missing.headers.set("CDN-Cache-Control", "no-store");
       return missing;
     }
     const requestOrigin = approvedRequestOrigin(request, env);

@@ -59,7 +59,7 @@ describe("Fresh workspace actions", () => {
       name: "Import game account data",
     });
     expect(dialog).toBeInTheDocument();
-    const methodHeadings = screen.getAllByRole("heading", { level: 3 });
+    const methodHeadings = await screen.findAllByRole("heading", { level: 3 });
     expect(methodHeadings).toHaveLength(3);
     expect(methodHeadings[0]).toHaveTextContent("JSON file import");
     expect(methodHeadings[1]).toHaveTextContent("UID profile showcase");

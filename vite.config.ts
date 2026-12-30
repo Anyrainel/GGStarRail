@@ -4,11 +4,13 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { bundleCache } from "./contracts/bundleCache";
 
 const localDevPort = Number(process.env.VITE_DEV_PORT ?? 5173);
 
 export default defineConfig({
   plugins: [
+    bundleCache(),
     react(),
     tailwindcss(),
     cloudflare({ inspectorPort: false, remoteBindings: false }),
@@ -109,6 +111,7 @@ export default defineConfig({
     format: "es",
   },
   build: {
+    chunkImportMap: true,
     copyPublicDir: false,
     manifest: true,
     assetsInlineLimit: 0,
@@ -127,6 +130,11 @@ export default defineConfig({
               name: "vendor-radix",
               test: /[/\\]node_modules[/\\](@radix-ui|radix-ui)[/\\]/,
               priority: 90,
+            },
+            {
+              name: "vendor-auth",
+              test: /[/\\]node_modules[/\\]@logto[/\\]/,
+              priority: 85,
             },
             {
               name: "vendor-dnd",

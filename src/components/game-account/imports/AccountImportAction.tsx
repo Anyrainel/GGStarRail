@@ -1,15 +1,14 @@
 import {
   type ComponentProps,
   createContext,
+  lazy,
   type ReactNode,
+  Suspense,
   useCallback,
   useContext,
   useState,
 } from "react";
-import {
-  type AccountImportMethod,
-  AccountImportPanel,
-} from "@/components/game-account/imports/AccountImportPanel";
+import type { AccountImportMethod } from "@/components/game-account/imports/AccountImportPanel";
 import { ImportIcon } from "@/components/shared/importExportIcons";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +20,12 @@ import {
 } from "@/components/ui/responsive-dialog";
 import { useI18n } from "@/i18n/I18nContext";
 import { cn } from "@/lib/utils";
+
+const AccountImportPanel = lazy(() =>
+  import("./AccountImportPanel").then(({ AccountImportPanel }) => ({
+    default: AccountImportPanel,
+  }))
+);
 
 const AccountImportHostContext = createContext<
   ((method?: AccountImportMethod) => void) | null
@@ -131,7 +136,9 @@ export function AccountImportDialog({
             </ResponsiveDialogTitle>
           </ResponsiveDialogHeader>
           <div className="mt-4">
-            <AccountImportPanel initialMethod={initialMethod} />
+            <Suspense fallback={<p role="status">{t("common.loading")}</p>}>
+              <AccountImportPanel initialMethod={initialMethod} />
+            </Suspense>
           </div>
         </ResponsiveDialogContent>
       )}

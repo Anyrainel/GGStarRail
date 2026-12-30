@@ -125,6 +125,8 @@ describe("deployed Worker runtime", () => {
       { headers: { Accept: "text/html" } }
     );
     expect(response.status).toBe(404);
+    if (pathname.endsWith(".js"))
+      expect(response.headers.get("Cache-Control")).toContain("no-store");
     expect(response.headers.get("Content-Type") ?? "").not.toContain(
       "text/html"
     );
