@@ -11,6 +11,9 @@
 /assets/ggstarrail/webp/*
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/home-*.webp
+  Cache-Control: public, max-age=2592000
+
 # Brand assets have stable, unhashed URLs.
 /logo-*.svg
   Cache-Control: no-cache, must-revalidate

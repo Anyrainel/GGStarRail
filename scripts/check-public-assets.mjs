@@ -56,8 +56,21 @@ for (const image of expectedImages) {
   );
   await readFile(path.join(outputDirectory, "assets/ggstarrail", image));
 }
-const outputImages = await readdir(
-  path.join(outputDirectory, "assets/ggstarrail/webp")
+const outputImages = (
+  await readdir(path.join(outputDirectory, "assets/ggstarrail/webp"))
+).filter((name) => name !== "small-v1");
+const portraits = lookup.entries
+  .filter(([kind, , image]) => kind === "character" && image)
+  .map(([, , image]) => "webp/" + path.basename(image));
+assert.deepEqual(
+  new Set(
+    (
+      await readdir(
+        path.join(outputDirectory, "assets/ggstarrail/webp/small-v1")
+      )
+    ).map((name) => "webp/" + name)
+  ),
+  new Set(portraits)
 );
 assert.deepEqual(
   new Set(outputImages.map((name) => `webp/${name}`)),

@@ -9,6 +9,7 @@ import { useI18n } from "@/i18n/I18nContext";
 import AuthCallbackPage from "@/pages/AuthCallbackPage";
 import HomePage from "@/pages/HomePage";
 import NotFoundPage from "@/pages/NotFoundPage";
+import { loadBuildReferences } from "@/services/catalog/buildReferences";
 
 const CharacterView = lazy(() => import("@/pages/game-account/CharacterView"));
 const InventoryView = lazy(() => import("@/pages/game-account/InventoryView"));
@@ -40,7 +41,14 @@ const RelicFiltersView = lazy(() => import("@/pages/builds/RelicFiltersView"));
 const CharacterBuildView = lazy(
   () => import("@/pages/builds/CharacterBuildView")
 );
-const TeamDamagePage = lazy(() => import("@/pages/teams/TeamDamagePage"));
+const TeamDamagePage = lazy(() => {
+  // Start the independent catalog requests while the analysis UI downloads.
+  // The loader shares in-flight requests and evicts failures for a normal retry.
+  void loadBuildReferences().catch(() => {
+    /* The page reports loading failures. */
+  });
+  return import("@/pages/teams/TeamDamagePage");
+});
 const CharacterTierListView = lazy(
   () => import("@/pages/tier-list/CharacterTierListView")
 );

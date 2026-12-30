@@ -29,10 +29,11 @@ export const HSR_REFERENCE_REVISION = manifestJson.source_revision;
 
 async function loadMember<T>(
   collection: string,
-  locale: ReferenceLocale
+  locale: ReferenceLocale,
+  archive = false
 ): Promise<T> {
   const [document] = await Promise.all([
-    loadGameMember(collection, locale) as Promise<
+    loadGameMember(collection, locale, archive) as Promise<
       MemberDocument<T, RuntimeReferenceManifest["schema_version"]>
     >,
     loadCatalogAssetLookup(),
@@ -48,9 +49,10 @@ async function loadMember<T>(
 
 async function loadDefinitions<T extends { id: string | number }>(
   collection: string,
-  locale: ReferenceLocale
+  locale: ReferenceLocale,
+  archive = false
 ): Promise<DefinitionCatalog<T, RuntimeReferenceManifest["schema_version"]>> {
-  const values = await loadMember<readonly T[]>(collection, locale);
+  const values = await loadMember<readonly T[]>(collection, locale, archive);
   return {
     schemaVersion: HSR_REFERENCE_MANIFEST.schema_version,
     values,
@@ -80,10 +82,14 @@ export async function loadAchievementIds(): Promise<ReadonlySet<number>> {
     )
   );
 }
-export async function loadCharacters(locale = getReferenceLocale()) {
+export async function loadCharacters(
+  locale = getReferenceLocale(),
+  { includeCurrencyWar = false } = {}
+) {
   const catalog = await loadDefinitions<CharacterDefinition>(
     "characters",
-    locale
+    locale,
+    includeCurrencyWar
   );
   // Canonical identities enumerate each playable kit once. Provider variants
   // retain exact game IDs and Trace metadata for imports and existing builds.

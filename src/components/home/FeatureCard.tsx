@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useNearViewport } from "@/hooks/useNearViewport";
 import { getAssetUrl } from "@/lib/assets/urls";
 import { cn } from "@/lib/utils";
 import "./FeatureCard.css";
@@ -36,6 +37,8 @@ export function FeatureCard({
   ctaText,
   featured = false,
 }: FeatureCardProps) {
+  const { ref, visible } = useNearViewport<HTMLImageElement>(featured);
+  const variants: Record<string, string> | undefined = import.meta.env.HOME_ART;
   return (
     <Link
       data-wn-card
@@ -48,17 +51,28 @@ export function FeatureCard({
       )}
     >
       <div className="absolute inset-y-0 right-0 z-0 w-[65%] overflow-hidden">
-        <div
+        <img
+          ref={ref}
+          alt=""
+          draggable={false}
+          decoding="async"
+          fetchPriority={featured ? "high" : "auto"}
+          src={visible ? getAssetUrl(bgImage) : undefined}
+          srcSet={visible ? variants?.[bgImage] : undefined}
+          sizes={
+            featured
+              ? "(max-width: 640px) 240px, 60vw"
+              : "(max-width: 640px) 240px, 34vw"
+          }
           style={
             {
-              backgroundImage: `url('${getAssetUrl(bgImage)}')`,
-              backgroundPosition: bgPosition,
+              objectPosition: bgPosition,
               "--image-scale": bgScale,
               "--image-offset-x": bgOffsetX,
               "--image-offset-y": bgOffsetY,
             } as CSSProperties
           }
-          className="home-card-image absolute inset-0 bg-cover transition-transform duration-700"
+          className="home-card-image absolute inset-0 w-full h-full object-cover transition-transform duration-700"
         />
         <div
           className="absolute inset-0"

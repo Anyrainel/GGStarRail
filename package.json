@@ -30,6 +30,7 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "test": "vitest run",
+    "test:cache": "node scripts/check-bundle-cache.mjs 350",
     "test:e2e": "playwright test",
     "test:data-sources": "node --test scripts/crawl-sources.test.mjs scripts/validate-current-reference.test.mjs",
     "test:worker": "vitest run -c vitest.worker.config.ts && vitest run -c vitest.worker-runtime.config.ts",

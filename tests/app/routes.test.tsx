@@ -74,7 +74,7 @@ describe("HSR route foundation", () => {
         document.querySelectorAll<HTMLElement>(".home-card-image");
       expect(cardArt).toHaveLength(5);
       for (const art of cardArt) {
-        expect(art.style.backgroundImage).toContain("/assets/ggstarrail/home/");
+        expect(art.getAttribute("src")).toContain("/assets/ggstarrail/home/");
       }
       expect(document.querySelectorAll("[data-asset-source]")).toHaveLength(0);
     }

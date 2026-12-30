@@ -9,11 +9,22 @@ import {
   pageImportMap,
   preloadDependencies,
 } from "./contracts/bundleCache.ts";
+import { characterAssets } from "./contracts/characterAssets.ts";
+import { homeArt } from "./contracts/homeArt.ts";
 
 const localDevPort = Number(process.env.VITE_DEV_PORT ?? 5173);
 
 export default defineConfig({
   plugins: [
+    characterAssets(),
+    homeArt("src/pages/HomePage.tsx", async () => {
+      const { entries } = JSON.parse(
+        await readFile("src/generated/assets/runtime-lookup.json", "utf8")
+      ) as { entries: [string, string, string | null][] };
+      return entries.flatMap(([kind, , image]) =>
+        kind === "character" && image ? [`assets/ggstarrail/${image}`] : []
+      );
+    }),
     bundleCache(),
     react(),
     tailwindcss(),
@@ -127,6 +138,16 @@ export default defineConfig({
           // Highest-priority React ownership prevents UI dependency groups
           // from pulling React into a chunk that depends on its own runtime.
           groups: [
+            {
+              name: "ui-base",
+              test: /[/\\]src[/\\](?:lib[/\\]utils|components[/\\]ui[/\\]badge)\.tsx?$/,
+              priority: 7,
+            },
+            {
+              name: "ui-controls",
+              test: /[/\\]components[/\\](shared[/\\](FilterChip|FilterChipGroup|FieldControls|CategoryChip|Checkbox|Switch|SegmentedTabs)|ui[/\\](card|popover|lightweight-select))\.tsx$/,
+              priority: 5,
+            },
             {
               name: "vendor-react",
               test: /[/\\]node_modules[/\\](react|react-dom|react-router|react-router-dom|scheduler)[/\\]/,

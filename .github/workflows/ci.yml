@@ -21,5 +21,6 @@ jobs:
       - run: npm run data:restore
       - run: npm run assets:webp
       - run: npm run check
+      - run: npm run test:cache
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

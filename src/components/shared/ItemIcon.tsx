@@ -220,6 +220,9 @@ export const ItemIcon = forwardRef<HTMLDivElement, ItemIconProps>(
         }}
       >
         <AssetImage
+          smallPortrait={
+            kind === "character" && (size === "sm" || size === "xs")
+          }
           kind={kind}
           id={id}
           sourcePath={sourcePath}

@@ -12,12 +12,33 @@ for (const locale of ["en", "zh-CN"] as const) {
     const requests: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("request", (request) => requests.push(request.url()));
+    await page.goto("/team-damage");
+    await page.waitForLoadState("networkidle");
+    expect(requests.some((url) => url.includes("/characters_stats-"))).toBe(
+      true
+    );
+    expect(
+      requests.some(
+        (url) =>
+          url.includes("/character_war-") || url.includes("/character_war_")
+      )
+    ).toBe(false);
     await page.goto("/archive/characters");
     await expect(
       page.getByRole("region", {
         name: locale === "en" ? "Character catalog results" : "角色图鉴结果",
       })
     ).toBeVisible();
+    expect(requests.some((url) => url.includes("/character_war_stats-"))).toBe(
+      true
+    );
+    expect(
+      requests.some((url) =>
+        url.includes(
+          locale === "en" ? "/character_war_en-" : "/character_war_zh-"
+        )
+      )
+    ).toBe(true);
     // Release-order sorting and virtualization need not mount an older
     // Character until the player searches for it.
     await page
@@ -34,7 +55,7 @@ for (const locale of ["en", "zh-CN"] as const) {
     expect(
       requests.filter((url) =>
         new RegExp(
-          `/(characters|property_tables|light_cones|relic_sets|relic_pieces)_${other}-`
+          `/(characters|character_war|property_tables|light_cones|relic_sets|relic_pieces)_${other}-`
         ).test(url)
       )
     ).toEqual([]);

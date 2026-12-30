@@ -21,6 +21,15 @@ const urls = import.meta.glob<string>(
   }
 );
 
+const warUrls = import.meta.glob<string>(
+  "../../generated/catalog/characters_{stats,zh,en}.json",
+  {
+    eager: true,
+    query: "?url&war",
+    import: "default",
+  }
+);
+
 const pending = new Map<string, Promise<unknown>>();
 const files = new Map<string, Promise<unknown>>();
 const betaIds = new Map<string, ReadonlySet<string>>();
@@ -55,7 +64,10 @@ function fetchJson(path: string): Promise<unknown> {
 }
 
 async function fetchFile(path: string): Promise<unknown> {
-  const url = urls[`../../generated/catalog/${path}`];
+  const war = path.startsWith("war/");
+  const url = (war ? warUrls : urls)[
+    `../../generated/catalog/${war ? path.slice(4) : path}`
+  ];
   if (!url) throw new Error(`Missing game data file: ${path}`);
   const response = await fetch(url);
   if (!response.ok) {
@@ -83,33 +95,62 @@ function textMap(value: unknown, path: string): Record<string, unknown> {
 async function loadPartition(
   member: string,
   beta: boolean,
-  locale: ReferenceLocale
+  locale: ReferenceLocale,
+  archive: boolean
 ): Promise<unknown> {
   const prefix = beta ? `${member}_beta` : member;
   const suffix = beta ? ".json.gz" : ".json";
-  const [stats, text] = await Promise.all(
-    ["stats", locale === "en" ? "en" : "zh"].map((part) =>
-      fetchJson(`${prefix}_${part}${suffix}`)
-    )
+  const paths = ["stats", locale === "en" ? "en" : "zh"].map(
+    (part) => `${prefix}_${part}${suffix}`
   );
+  const includeWar =
+    import.meta.env.PROD && archive && member === "characters" && !beta;
+  const [base, text, roles, roleText] = await Promise.all([
+    ...paths.map(fetchJson),
+    ...(includeWar ? paths.map((path) => fetchJson(`war/${path}`)) : []),
+  ]);
+  let stats = base;
+  let strings = textMap(text, prefix);
+  if (includeWar) {
+    const doc = textMap(base, prefix);
+    if (
+      !Array.isArray(doc.value) ||
+      !Array.isArray(roles) ||
+      roles.length !== doc.value.length
+    )
+      throw new Error("Invalid character partitions");
+    stats = {
+      ...doc,
+      value: doc.value.map((row, index) => {
+        if (
+          row.id !== roles[index]?.id ||
+          !Array.isArray(roles[index].currency_war)
+        )
+          throw new Error("Mismatched character variants");
+        return { ...row, currency_war: roles[index].currency_war };
+      }),
+    };
+    strings = { ...strings, ...textMap(roleText, prefix) };
+  }
   return restoreSourceRevision(
-    restoreLocalizedText(stats, { [locale]: textMap(text, prefix) }),
+    restoreLocalizedText(stats, { [locale]: strings }),
     manifest.source_revision
   );
 }
 
 export function loadGameMember(
   member: string,
-  locale = getReferenceLocale()
+  locale = getReferenceLocale(),
+  archive = false
 ): Promise<unknown> {
   const includeBeta = betaEnabled();
-  const key = `${member}:${includeBeta}:${locale}`;
+  const key = `${member}:${includeBeta}:${locale}:${archive}`;
   let promise = pending.get(key);
   if (!promise) {
     promise = (async () => {
-      const released = await loadPartition(member, false, locale);
+      const released = await loadPartition(member, false, locale, archive);
       if (!includeBeta) return released;
-      const beta = await loadPartition(member, true, locale);
+      const beta = await loadPartition(member, true, locale, archive);
       const releasedIds = entityIds(released);
       betaIds.set(
         member,

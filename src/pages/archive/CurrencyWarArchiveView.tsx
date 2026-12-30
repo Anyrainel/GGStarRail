@@ -99,7 +99,7 @@ const qualityLabels: Readonly<Record<string, MessageKey>> = {
 async function loadArchive() {
   const [catalog, characters, properties] = await Promise.all([
     loadCurrencyWarCatalog(),
-    loadCharacters(),
+    loadCharacters(undefined, { includeCurrencyWar: true }),
     loadPropertyTables(),
   ]);
   return { catalog, characters: characters.values, properties };

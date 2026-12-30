@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useCatalogResource } from "@/hooks/useCatalogResource";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useNearViewport } from "@/hooks/useNearViewport";
 import { TRAILBLAZER_TERMS } from "@/i18n/gameTerms";
 import { useI18n } from "@/i18n/I18nContext";
 import { compareReleaseVersionsDescending } from "@/lib/game/releaseVersion";
@@ -50,7 +51,7 @@ import { CurrencyWarText, currencyWarSearchText } from "./CurrencyWarDetails";
 
 async function loadCharacterArchiveData() {
   const [characters, propertyTables] = await Promise.all([
-    loadCharacters(),
+    loadCharacters(undefined, { includeCurrencyWar: true }),
     loadPropertyTables(),
   ]);
   return { characters, propertyTables };
@@ -415,25 +416,31 @@ function CharacterGridTile({
   selected: boolean;
   onSelect: () => void;
 }) {
+  const { ref, visible } = useNearViewport<HTMLButtonElement>();
   const { locale, t } = useI18n();
   const name = characterCatalogName(character, locale, t("terms.trailblazer"));
   return (
     <button
+      ref={ref}
       type="button"
       data-character-id={character.id}
       aria-pressed={selected}
       onClick={onSelect}
       className="flex min-w-0 flex-col items-center gap-1 rounded-lg p-1 outline-hidden transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <ItemIcon
-        kind="character"
-        id={character.id}
-        sourcePath={character.icon_path}
-        alt={name}
-        rarity={character.rarity}
-        size="sm"
-        imageClassName="object-cover object-top"
-      />
+      {visible ? (
+        <ItemIcon
+          kind="character"
+          id={character.id}
+          sourcePath={character.icon_path}
+          alt={name}
+          rarity={character.rarity}
+          size="sm"
+          imageClassName="object-cover object-top"
+        />
+      ) : (
+        <span className="h-[55px] w-12" />
+      )}
       <span className="flex w-full min-w-0 items-center justify-center gap-1">
         <span className="min-w-0 truncate text-center text-xs text-foreground">
           {name}

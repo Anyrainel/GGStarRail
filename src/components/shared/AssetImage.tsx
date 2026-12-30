@@ -9,9 +9,12 @@ import { resolveCatalogAsset } from "@/lib/assets/urls";
 
 export interface AssetImageProps
   extends CatalogAssetRef,
-    Omit<ImgHTMLAttributes<HTMLImageElement>, "id" | "onError" | "src"> {}
+    Omit<ImgHTMLAttributes<HTMLImageElement>, "id" | "onError" | "src"> {
+  smallPortrait?: boolean;
+}
 
 export function AssetImage({
+  smallPortrait = false,
   kind,
   id,
   sourcePath,
@@ -26,6 +29,11 @@ export function AssetImage({
     [id, kind, sourcePath, variant]
   );
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const thumbnail =
+    import.meta.env.PROD && smallPortrait
+      ? resolved.src.replace("/webp/", "/webp/small-v1/")
+      : resolved.src;
+  const src = failedSrc === thumbnail ? resolved.src : thumbnail;
   const usesFallback =
     resolved.startsWithFallback || failedSrc === resolved.src;
 
@@ -35,9 +43,11 @@ export function AssetImage({
       alt={alt}
       decoding={decoding}
       loading={loading}
-      src={usesFallback ? resolved.fallbackSrc : resolved.src}
+      src={usesFallback ? resolved.fallbackSrc : src}
       data-asset-source={usesFallback ? "generated-fallback" : "local-cache"}
-      onError={() => setFailedSrc(resolved.src)}
+      onError={() => {
+        if (!usesFallback) setFailedSrc(src);
+      }}
     />
   );
 }
