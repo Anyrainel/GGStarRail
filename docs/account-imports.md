@@ -254,7 +254,11 @@ global status bar shows the destination and opens the same Accounts settings.
 Disabling sync, importing another source, or leaving
 the site aborts requests and clears timers. GET /continuous is serialized
 at three-second intervals with an eight-second request deadline; revisions are
-deduplicated per server session. Unix-millisecond updatedAt is the import timestamp.
+deduplicated per server session. During an active sync, waiting, connection
+failures and Retry preserve the last accepted revision in memory. Older
+revisions from that session cannot overwrite inventory. A new scanner session
+can restart numbering. Turning sync off or reloading the page clears this
+in-memory check. Unix-millisecond updatedAt is the import timestamp.
 
 Continuous sync is an explicit device-local setting. Once enabled, identified
 captures and reviewed imports use the same policy. A matching UID wins, then

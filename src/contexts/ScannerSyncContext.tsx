@@ -56,6 +56,12 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [syncedProfileId, setSyncedProfileId] = useState<string | null>(null);
   const stop = useRef<(() => void) | null>(null);
+  // Reconnecting or retrying does not start a new scanner session.
+  const accepted = useRef<{
+    sessionId: string;
+    revision: number;
+    content: string;
+  } | null>(null);
   const setEnabled = useCallback((next: boolean) => {
     if (!next) stop.current?.();
     useScannerSyncStore.getState().configure({ enabled: next });
@@ -71,6 +77,7 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: Retry deliberately starts a fresh connection.
   useEffect(() => {
     if (!enabled) {
+      accepted.current = null;
       setStatus("off");
       setIsRequesting(false);
       setRequestStartedAt(null);
@@ -83,9 +90,6 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
     let requestAbort: AbortController | undefined;
     let client: ScannerManagerClient;
     let verified = false;
-    let session: string | undefined;
-    let revision = -1;
-    let content: string | undefined;
     setStatus("connect");
     setDetails(undefined);
     setIsRequesting(false);
@@ -114,16 +118,15 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
         }
         const snapshot = await client.continuous(requestAbort.signal);
         if (abort.signal.aborted) return;
-        if (session === snapshot.sessionId && snapshot.revision < revision)
+        const previous =
+          accepted.current?.sessionId === snapshot.sessionId
+            ? accepted.current
+            : null;
+        if (previous && snapshot.revision < previous.revision)
           throw new ContinuousCaptureError("response");
-        if (session !== snapshot.sessionId) {
-          session = snapshot.sessionId;
-          revision = -1;
-          content = undefined;
-        }
-        if (snapshot.revision !== revision) {
+        if (snapshot.revision !== previous?.revision) {
           const nextContent = JSON.stringify(snapshot.data);
-          if (content !== nextContent) {
+          if (previous?.content !== nextContent) {
             const draft = await parseVersionedScannerExport(
               snapshot.data,
               new Date(snapshot.updatedAt)
@@ -139,8 +142,11 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
               .syncCapturedAccount(incoming, deletions);
             setSyncedProfileId(target);
           }
-          revision = snapshot.revision;
-          content = nextContent;
+          accepted.current = {
+            sessionId: snapshot.sessionId,
+            revision: snapshot.revision,
+            content: nextContent,
+          };
         }
         setStatus("synced");
         setLastSyncedAt(Date.now());
@@ -159,8 +165,6 @@ export function ScannerSyncProvider({ children }: { children: ReactNode }) {
                   ? "connect"
                   : "response"
               );
-        revision = -1;
-        content = undefined;
         setStatus(wrongGame ? "wrong-game" : failure.code);
         setDetails(
           failure.details ? redactDiagnostic(failure.details) : undefined

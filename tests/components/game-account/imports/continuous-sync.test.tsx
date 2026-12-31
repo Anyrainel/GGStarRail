@@ -427,6 +427,67 @@ describe("hands-off continuous scanner capture", () => {
     ).toHaveLength(2);
     expect(screen.queryByText("Review")).not.toBeInTheDocument();
   });
+  it.each(["waiting", "offline", "timeout", "failed"])(
+    "keeps the latest relic lock when the same session goes backwards after %s",
+    async (gap) => {
+      vi.useFakeTimers();
+      const latest = account();
+      latest.relics[0]!.locked = true;
+      mockAccount(latest);
+      let current: Response | null = response(snapshot(5));
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (url: string, { signal }: { signal: AbortSignal }) => {
+          if (!url.endsWith("/continuous")) return response(idle);
+          if (current) return current.clone();
+          if (gap === "timeout")
+            return new Promise<Response>((_, reject) => {
+              signal.addEventListener("abort", () => reject(signal.reason));
+            });
+          throw new TypeError("offline");
+        })
+      );
+      await start();
+      const locked = () =>
+        useWorkspaceStore.getState().account?.relics[0]?.locked;
+      expect(locked()).toBe(true);
+      current =
+        gap === "offline" || gap === "timeout"
+          ? null
+          : response(
+              {
+                error:
+                  gap === "failed"
+                    ? "continuous_capture_failed"
+                    : "continuous_capture_no_data",
+              },
+              503
+            );
+      await tick(gap === "timeout" ? 11000 : 3000);
+      const older = account();
+      older.relics[0]!.locked = false;
+      mockAccount(older);
+      current = response(snapshot(4));
+      if (gap === "failed") {
+        fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+        await tick();
+      } else {
+        await tick(3000);
+      }
+      expect(locked()).toBe(true);
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "incompatible response"
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+      await tick();
+      expect(locked()).toBe(true);
+      current = response(snapshot(6));
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+      await tick();
+      expect(locked()).toBe(false);
+      expect(screen.getByRole("status")).toHaveTextContent("Inventory synced");
+    }
+  );
   it("resumes through login gaps and fresh sessions without renewed approval", async () => {
     vi.useFakeTimers();
     mockAccount(account());
